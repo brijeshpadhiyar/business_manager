@@ -11,6 +11,7 @@ import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/entities/auth_entities.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:business_manager/features/business_profile/presentation/widgets/business_profile_percent.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
@@ -167,14 +168,19 @@ final class SettingsHomePage extends StatelessWidget {
                   const AppDivider(indent: 52),
                   GuideTarget(
                     id: GuideTargetId.settingsBusinessProfileTile,
-                    child: _SettingsTile(
-                      icon: AppIcons.business,
-                      iconBg: colorScheme.primaryContainer,
-                      iconColor: colorScheme.onPrimaryContainer,
-                      title: l10n.settingsBusinessTitle,
-                      subtitle: l10n.settingsBusinessSubtitle,
-                      onTap: () =>
-                          context.push(RoutePaths.settingsBusinessProfile),
+                    child: BusinessProfilePercentBuilder(
+                      builder: (context, percent) => _SettingsTile(
+                        icon: AppIcons.business,
+                        iconBg: colorScheme.primaryContainer,
+                        iconColor: colorScheme.onPrimaryContainer,
+                        title: l10n.settingsBusinessTitle,
+                        subtitle: percent == null
+                            ? l10n.settingsBusinessSubtitle
+                            : '${l10n.profileCompletePercent(percent)} • '
+                                  '${l10n.settingsBusinessSubtitle}',
+                        onTap: () =>
+                            context.push(RoutePaths.settingsBusinessProfile),
+                      ),
                     ),
                   ),
                   const AppDivider(indent: 52),

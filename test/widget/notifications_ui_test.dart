@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/security/app_lock_cubit_test.dart';
+import '../helpers/business_setup_fixture.dart';
 
 final class _FakeLocalNotificationService implements LocalNotificationService {
   NotificationPermissionStatus status =
@@ -83,6 +84,7 @@ void main() {
 
     await getIt.unregister<AppDatabase>();
     getIt.registerSingleton<AppDatabase>(testDb);
+    await markBusinessConfigured(testDb);
     await getIt.unregister<LocalNotificationService>();
     getIt.registerSingleton<LocalNotificationService>(fakeNotif);
     await getIt.unregister<MediaStorageService>();

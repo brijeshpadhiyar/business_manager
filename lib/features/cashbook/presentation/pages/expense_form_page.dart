@@ -6,6 +6,7 @@ import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
@@ -108,22 +109,64 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
     final l10n = context.l10n;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final parsed = AppValidators.parseRupeesToPaiseExact(_amountCtrl.text);
-    if (!parsed.validation.isValid || parsed.paise == null || parsed.paise! <= 0) {
+    if (!parsed.validation.isValid ||
+        parsed.paise == null ||
+        parsed.paise! <= 0) {
       AppFeedback.showError(context, l10n.validationPositiveAmount);
       return;
     }
 
+    final allowNonCash = PermissionGate.hasPermission(
+      context,
+      AppPermission.recordNonCashExpenseAndTransfers,
+    );
+    final effectiveStatus = allowNonCash ? _status : ExpensePaymentStatus.paid;
+    final effectiveMode = effectiveStatus == ExpensePaymentStatus.paid
+        ? (allowNonCash ? _mode : PaymentMode.cash)
+        : null;
+
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmCreateTitle,
+      rows: [
+        ConfirmRow(
+          l10n.cashbookExpenseTitleLabel,
+          '${DomainLabelLocalizer.expenseCategory(l10n, _category)} • ${_titleCtrl.text.trim()}',
+        ),
+        ConfirmRow(
+          l10n.accountingAmountLabel,
+          MoneyFormatter.formatPaise(parsed.paise!),
+        ),
+        if (_payeeCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.cashbookExpensePayeeLabel, _payeeCtrl.text.trim()),
+        ConfirmRow(
+          l10n.cashbookExpenseStatusLabel,
+          effectiveStatus == ExpensePaymentStatus.paid
+              ? l10n.cashbookExpenseStatusPaid
+              : l10n.cashbookExpenseStatusUnpaid,
+        ),
+        if (effectiveMode != null)
+          ConfirmRow(
+            l10n.accountingPaymentModeLabel,
+            DomainLabelLocalizer.paymentMode(l10n, effectiveMode),
+          ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _txUtcMillis,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_refCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.accountingReferenceLabel, _refCtrl.text.trim()),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.lotNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
+
     setState(() => _saving = true);
     try {
-      final allowNonCash = PermissionGate.hasPermission(
-        context,
-        AppPermission.recordNonCashExpenseAndTransfers,
-      );
-      final effectiveStatus = allowNonCash ? _status : ExpensePaymentStatus.paid;
-      final effectiveMode = effectiveStatus == ExpensePaymentStatus.paid
-          ? (allowNonCash ? _mode : PaymentMode.cash)
-          : null;
-
       await getIt<CashbookRepository>().recordExpense(
         RecordExpenseInput(
           category: _category,

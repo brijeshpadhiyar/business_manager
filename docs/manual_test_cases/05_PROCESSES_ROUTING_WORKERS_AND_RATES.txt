@@ -1,0 +1,186 @@
+================================================================================
+FILE 05: WORK STAGES (PROCESSES), ROUTING, WORKERS & HISTORICAL RATES
+================================================================================
+Module Scope    : ProcessListPage, ProcessFormPage, ProcessDetailPage,
+                  JobProcessRoutingPage, WorkerListPage, WorkerFormPage,
+                  WorkerDetailPage, WorkerAssignmentsPage, RateHistoryPage,
+                  RateFormPage
+Routes Covered  : '/processes', '/processes/new', '/processes/:id',
+                  '/processes/:id/edit', '/lots/:id/routing', '/workers',
+                  '/workers/new', '/workers/:id', '/workers/:id/edit',
+                  '/workers/:id/assignments', '/workers/:id/rates',
+                  '/workers/:id/rates/new', '/workers/:id/rates/:rateId/edit'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-PROC-001: Work Stages CRUD, Duplicate Guard & Active/Inactive Toggle
+--------------------------------------------------------------------------------
+Precondition    : Open `More -> Work Stages` (`/processes`).
+Steps           :
+  1. Tap `New Work Stage` (`/processes/new`).
+  2. Leave Name blank -> Save -> verify required error.
+  3. Create stage `"Overlock"`, Default Rate `15.00`, Pricing Unit `PER_PIECE`,
+     Active ON -> Save.
+  4. Try creating `"overlock"` (lowercase duplicate) -> Save -> verify
+     `duplicate_process_name` error!
+  5. Edit `"Overlock"` -> change Default Rate to `18.00` or Pricing Unit to
+     `PER_DOZEN` -> Save.
+  6. Open `ProcessDetailPage` (`/processes/:id`) -> tap `Deactivate Work Stage`
+     -> confirm dialog -> verify status changes to Inactive & audit log records
+     `DEACTIVATE`. Reactivate it (`REACTIVATE`).
+  7. Check `Work Stage Production Details` tabs (`Lot-Wise`, `Worker-Wise`,
+     `Date-Wise`, `Pending Work`) & `Assigned Workers`.
+Expected Result :
+  - Zero hardcoded stage order; duplicate active stage names blocked case-
+    insensitively; inactive stages stay hidden from new issue pickers.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-ROUTE-001: Job Process Routing — Add Stage, Pending vs Immediate & Sequence
+--------------------------------------------------------------------------------
+Precondition    : Lot with Design+Colour having `60 pcs` Available Good Stock.
+                  Workers assigned to Cutting & Stitching.
+Steps           :
+  1. Open Lot Detail -> tap `Work Stage Routing & Handovers` (`/lots/:id/routing`).
+  2. Tap `Add Work Stage`:
+     - Select SKU (`60 pcs` available), Stage `Cutting`, Worker `Kiran`, Qty
+       `40`, turn OFF `Dispatch immediately from Factory` -> Save.
+  3. Verify `Cutting` card shows status `Pending`, Planned `40`, Dispatched `0`,
+     and button `Issue (40)`. Available Good remains `60 pcs`.
+  4. Tap `Issue (40)` on the card -> verify Available Good drops `60 -> 20`,
+     status becomes `Dispatched`, and `Work Stage History` shows `DSP-...`
+     handover (`PENDING_RECEIPT`).
+  5. Tap `Add Work Stage` again with `Dispatch immediately` ON for `20 pcs`
+     -> verify sequence increments (`#1`, `#2`) and `0 pcs` Factory Ready.
+  6. Attempt to dispatch `10 pcs` when `0` Factory Ready -> verify blocked
+     (`insufficient_good_stock`).
+Expected Result :
+  - Unlimited custom stages & repeated stages supported cleanly.
+  - Sequence increments chronologically (`sequenceOrder`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-ROUTE-002: Confirm Receipt, Direct Transfer, Return, Reassign & Charges
+--------------------------------------------------------------------------------
+Precondition    : Active dispatched operation `#1` (`40 pcs` `DISPATCHED`,
+                  `PENDING_RECEIPT`) on `JobProcessRoutingPage`.
+Steps           :
+  1. **Partial Handover Receipt**: On `DSP-...` handover row, tap confirm receipt
+     -> enter `25` (of 40) -> Save. Verify handover becomes `PARTIALLY_RECEIVED`
+     and operation `#1` becomes `In Progress`. Try receiving `20` more (`25+20 >
+     40`) -> verify blocked (`exceeds_dispatched_quantity`). Receive remaining `15`
+     -> handover becomes `RECEIVED`.
+  2. **Direct Worker-to-Worker Transfer**: On operation `#1` (`40 pcs` pending),
+     tap `Direct Transfer`:
+     - Try transferring `50 pcs` (> 40 held) -> verify blocked
+       (`exceeds_held_quantity`).
+     - Try transferring to the SAME Worker + SAME Process -> verify blocked
+       (`same_worker_and_process`).
+     - Transfer `25 pcs` to `Stitching` -> `Rajesh`, `Auto-confirm receipt` OFF,
+       with custom overridden rate `30.00` (check empty Override Reason is
+       blocked, enter `"Heavy embroidery"`, Save).
+     - Verify `#1` Pending drops `40 -> 15`, `#1` status becomes
+       `Partially Completed`, `TRF-...` handover appears, and `#1` worker earns
+       FIFO labour for `25 pcs`!
+  3. **Return to Factory**: On `#1` remaining `15 pcs`, tap `Return to Factory`
+     -> enter Good `12`, Damaged `3`, leave Reason blank -> Save -> verify
+     blocked (`reason_required`). Enter Reason `"Corner snagged"` -> Save.
+     - Verify `#1` Pending becomes `0` (`Completed`), Factory Ready rises by
+       `12`, Damaged rises by `3`, `RET-...` handover logged.
+  4. **Additional Charges (Extra & Deduction)**: On `#1`, add Extra Charge `₹50`
+     (`"Express rush"`) and Deduction `₹20` (`"Thread stain"`).
+     - Verify `Worker Payable Summary` adjusts (`+50 - 20`) and entries appear
+       in Worker Ledger (`worker_ledger_adjustments`).
+  5. **Reassign from Factory**: With `12 pcs` Factory Ready, tap `Reassign from
+     Factory` -> send `12 pcs` to Finishing -> `Meena` -> verify `RAS-...`
+     handover created and Factory Ready returns to `0`.
+  6. **Complete & Cancel Guards**:
+     - On an operation with `pending > 0`, try `Mark Completed` -> blocked
+       (`unaccounted_quantity_remaining`); try `Cancel` -> blocked
+       (`cannot_cancel_with_pending_stock`).
+     - On a `Pending` (0 dispatched) operation, tap `Cancel` with empty reason
+       -> blocked; enter reason `"Order changed"` -> status becomes `Cancelled`.
+Expected Result :
+  - All 6 routing validation rules hold atomically; stock movements & labour
+    entries stay 100% synchronized with Stock tab and Worker Ledger.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-WRK-001: Worker List, Mobile Cards & Form Validation + Custom Rate Badges
+--------------------------------------------------------------------------------
+Precondition    : Open `Workers` tab (`/workers`). At least 2 active Work Stages
+                  (one with default rate `₹20`, one with `₹0` rate).
+Steps           :
+  1. Tap `New Worker` FAB (`/workers/new`).
+  2. Test Name required + Phone validation:
+     - Enter `"12345"` (invalid) -> verify rejected (`mobileInvalidIndian`).
+     - Enter `"5876543210"` (starts with 5) -> verify rejected.
+     - Enter `"9876543210"` or `"+91 98765-43210"` -> verify accepted.
+     - Enter valid international E.164 `"+1 415 555 2671"` -> verify accepted.
+  3. In **Section 2 (Processes & Labour Rates)**:
+     - Toggle stage with default rate `₹20`: observe badge `"Inherits Default"`
+       (`info`) -> enter Custom Rate `22.50` -> observe badge flips to `"Custom
+       Rate"` (`good`) on a narrow 360dp phone with NO overflow!
+     - Toggle stage with `₹0` default: observe badge `"Rate Optional"`.
+     - Tap `New Work Stage` link -> create a new stage -> pop back -> verify
+       new stage appears immediately in Section 2 list!
+  4. Save worker -> verify appears in `Workers` list. Test search by name,
+     phone, address, notes, and `All`/`Active`/`Inactive` chips.
+  5. Edit same worker -> uncheck one previously selected process -> Save -> open
+     `WorkerAssignmentsPage` -> confirm removed stage moved to `Deactivated`
+     (non-destructive).
+Expected Result :
+  - Badge layout fits cleanly on narrow 360dp screens (verify commit `61bc571`
+    `WorkerFormPage` fix).
+  - Assignments and initial rates save in one atomic transaction.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-WRK-002: Worker Detail, Assignments Removal + 6s Undo & Deactivation
+--------------------------------------------------------------------------------
+Precondition    : Worker with at least 1 assignment and 1 open pending issue.
+Steps           :
+  1. Open Worker Detail (`/workers/:id`).
+  2. Check 4 KPI tiles (`Pending w/ Workers`, `Earned Labour`, `Advance Credit`
+     or `Outstanding Payable`, `Good Returned`), Open Pending Work cards (with
+     age badge & `Receive Return` button), Recent Payments, Assigned Stages &
+     Current Rates, and Worker Production History.
+  3. Tap `Manage Assignments` (`/workers/:id/assignments`):
+     - Tap Remove (`delete`) on an active assignment -> confirm dialog.
+     - Within 6 seconds, tap `"Undo"` on snackbar -> verify assignment restores!
+     - Remove again without Undo -> verify it moves to `Deactivated
+       Assignments`, then tap `Reactivate` -> verify restored.
+  4. Return to Worker Detail -> Overflow Menu -> `Deactivate Worker` -> confirm
+     -> verify Inactive badge, and verify `Manage Assignments` blocks adding new
+     stages to an inactive worker! Reactivate worker after check.
+Expected Result :
+  - Deactivating worker or removing assignment never erases past rates/ledger.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-RATE-001: Effective-Dated Historical Rates, Overlap & Auto-Close Logic
+--------------------------------------------------------------------------------
+Precondition    : Worker assigned to `Stitching`.
+Steps           :
+  1. Open Worker Detail -> `Rate History` -> `Add Rate` (`/workers/:id/rates/new`).
+  2. Add Rate #1: `₹20.00`, Effective From `2026-10-01`, Effective To
+     `2026-10-31` -> Save.
+  3. Try adding Rate #2 with Effective From `2026-10-20` (overlapping Oct 1..31):
+     -> Save -> verify blocked (`overlappingPeriod`).
+  4. Try entering Effective To `2026-09-30` (< Effective From `2026-10-15`):
+     -> verify `isoDateRangeValidator` blocks with date order error!
+  5. Add Rate #2: `₹22.00`, Effective From `2026-11-01`, Effective To blank
+     (Ongoing) -> Save (succeeds, no overlap).
+  6. Add Rate #3: `₹25.00`, Effective From `2026-11-20`, Effective To blank
+     -> Save -> verify **Auto-Close Confirmation Dialog** appears offering to
+     close Rate #2 at `2026-11-19`. Confirm -> verify Rate #2 shows
+     `2026-11-01 -> 2026-11-19` and Rate #3 shows `2026-11-20 -> Ongoing` with
+     `Current Rate` badge.
+  7. Issue stock using Rate #3, then tap Edit on Rate #3 -> verify
+     `ratesLockedByHistoryError` disables all inputs and Save button!
+  8. Edit an unused rate (e.g., Rate #1 if never used) -> verify editing works.
+Expected Result :
+  - Date overlaps & multiple open-ended rates are impossible.
+  - Historical rates used by stock movements are strictly immutable.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

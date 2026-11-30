@@ -15,6 +15,7 @@ import 'package:business_manager/features/settings/presentation/pages/stock_labo
 import 'package:business_manager/features/workers/domain/repositories/worker_repository.dart';
 import 'package:business_manager/features/workers/presentation/pages/worker_form_page.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
+import 'package:business_manager/core/widgets/app_confirm_changes.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -174,6 +175,8 @@ void main() {
       // Pinned Save button is immediately visible without extra scrolling
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+      await tester.pumpAndSettle();
       // Drain the 3s success toast auto-dismiss timer cleanly.
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -240,6 +243,8 @@ void main() {
       // Pinned Save button is always visible
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+      await tester.pumpAndSettle();
 
       final workers = await getIt<WorkerRepository>().getWorkers();
       expect(workers.length, 1);
@@ -250,4 +255,28 @@ void main() {
       expect(detail!.assignedProcesses.length, 2);
     },
   );
+
+  testWidgets('WorkerFormPage: Cancel on the confirmation saves nothing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(wrapWithRouter(const WorkerFormPage()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Cancel Master');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppConfirmChanges.confirmKey), findsOneWidget);
+
+    await tester.tap(find.byKey(AppConfirmChanges.cancelKey));
+    await tester.pumpAndSettle();
+
+    final workers = await getIt<WorkerRepository>().getWorkers();
+    expect(workers, isEmpty);
+    expect(find.text('Cancel Master'), findsOneWidget);
+  });
 }

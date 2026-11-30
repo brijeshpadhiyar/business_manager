@@ -86,6 +86,13 @@ final class _StockLabourSettingsPageState
         isDestructive: true,
       );
       if (confirmed != true || !mounted) return;
+    } else {
+      final ok = await AppConfirmChanges.show(
+        context,
+        title: l10n.confirmReactivateTitle,
+        rows: [ConfirmRow(l10n.processNameLabel, proc.name)],
+      );
+      if (!ok || !mounted) return;
     }
 
     setState(() => _busyProcessId = proc.id);
@@ -113,6 +120,36 @@ final class _StockLabourSettingsPageState
     required bool includeDamagedInLabour,
   }) async {
     if (_busyProcessId != null) return;
+    final l10n = context.l10n;
+    String billing(ProcessBillingModeOverride? v) => switch (v?.dbValue) {
+      'RECEIVED_QTY' => l10n.billingModeReceivedQty,
+      'GIVEN_QTY' => l10n.billingModeGivenQty,
+      _ => l10n.processBillingInheritGlobal,
+    };
+    String yesNo(bool v) => v ? l10n.confirmYes : l10n.confirmNo;
+    final ok = await AppConfirmChanges.showDiff(
+      context,
+      title: l10n.confirmSaveTitle,
+      info: [ConfirmRow(l10n.processNameLabel, proc.name)],
+      rows: [
+        ConfirmRow.diff(
+          l10n.processBillingOverrideLabel,
+          billing(proc.billingModeOverride),
+          billing(billingModeOverride),
+        ),
+        ConfirmRow.diff(
+          l10n.processIncludeDamagedLabel,
+          yesNo(proc.includeDamagedInLabour),
+          yesNo(includeDamagedInLabour),
+        ),
+      ],
+    );
+    if (!mounted) return;
+    if (!ok) {
+      // Rebuild so the dropdown/switch shows the saved value again.
+      setState(() {});
+      return;
+    }
     setState(() => _busyProcessId = proc.id);
     try {
       await _processRepo.updateProcess(

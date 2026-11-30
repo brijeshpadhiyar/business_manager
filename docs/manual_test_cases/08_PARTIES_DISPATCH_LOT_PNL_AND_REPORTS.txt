@@ -1,0 +1,208 @@
+================================================================================
+FILE 08: PARTIES (BUYERS), DISPATCH, BUYER RETURNS, LOT P&L & BUSINESS REPORTS
+================================================================================
+Module Scope    : PartiesListPage, PartyFormPage, PartyDetailPage,
+                  DispatchChallanFormPage, DispatchChallanDetailPage,
+                  BuyerReturnFormPage, PartyPaymentFormPage, LotPnlSection,
+                  ReportsPage, DailySummaryPage, ReportExportSheet
+Routes Covered  : '/parties', '/parties/new', '/parties/:id',
+                  '/parties/:id/edit', '/parties/:id/return',
+                  '/parties/:id/payment', '/dispatch/new', '/dispatch/:id',
+                  '/reports', '/daily-summary'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-PRTY-001: Parties Directory, Party Form & Signed Opening Balances
+--------------------------------------------------------------------------------
+Precondition    : Open `More -> Parties & Dispatch` (`/parties`).
+Steps           :
+  1. Verify Header Summary Strip (`Total Receivable`, `Total Advance Credit`).
+  2. Tap `Add Party` (`/parties/new`):
+     - Enter Name `"Shree Fashion"`, Type `Buyer`, Phone `"9825011223"`,
+       GSTIN `"24AABCS1122F1Z8"` (verify auto-uppercase), Opening Balance
+       `3000.00` (due) -> Save.
+     - Try creating duplicate `"shree fashion"` -> verify blocked!
+     - Create second party `"Meera Wholesalers"`, Type `Job Client`, Opening
+       Balance `-2000.00` (advance credit) -> Save.
+  3. On `PartiesListPage`, test search by name/phone, and filter chips: `All`,
+     `Receivable Due`, `Advance Credit`.
+  4. On `< 600dp` mobile, verify quick Collect Payment icon button appears on
+     cards with `outstandingReceivablePaise > 0`.
+  5. On `>= 840dp` tablet landscape, verify `AppMasterDetailSplit` opens
+     `PartyDetailPage` inline on the right!
+Expected Result :
+  - Negative opening balance shows under `Advance Credit` (`info`), positive
+    shows under `Receivable Due` (`pending`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-PRTY-002: Multi-Line Dispatch Challan, Stock Deduction & Discount Guard
+--------------------------------------------------------------------------------
+Precondition    : Active Lot SKU A (`50 pcs` Available) and Lot SKU B (`30 pcs`
+                  Available). Active Party `"Shree Fashion"`.
+Steps           :
+  1. Tap `New Dispatch` (`/dispatch/new`). Verify Challan # auto-suggests
+     `DC-0001` (or next sequence).
+  2. Line 1: Select SKU A, observe Rate auto-fills from SKU unit price. Use
+     `AppQuantityField` to enter `60` (> `50`) -> verify clamped / validation
+     blocks! Change to `40`, Rate `500.00` (Line Total = ₹20,000).
+  3. Tap `Add Item` -> Line 2: Select SKU B, Qty `10`, Rate `300.00` (Line Total
+     = ₹3,000).
+  4. Enter Discount `25000` (> Gross `23000`) -> Save -> verify rejected
+     (`discount_exceeds_gross`)!
+  5. Change Discount to `500`, Other Charges `200`. Verify sticky bar shows
+     Gross `₹23,000.00`, Net `₹22,700.00` -> Save Dispatch!
+  6. Tap `Share Slip` in success snackbar -> verify Party Dispatch Challan slip.
+  7. Check Stock balances: SKU A Available drops `50 -> 10`; SKU B drops `30 -> 20`.
+Expected Result :
+  - Multi-line challan updates SKU physical stock and increases Party receivable.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-PRTY-003: Buyer Returns (Good vs Damaged) & Challan Reversal Guard
+--------------------------------------------------------------------------------
+Precondition    : Active Challan `DC-0001` with SKU A (`40 pcs @ ₹500`) and SKU B
+                  (`10 pcs @ ₹300`).
+Steps           :
+  1. Open `DC-0001` (`/dispatch/:id`) -> tap `Record Return` (`/parties/:id/return`).
+  2. Verify Return # auto-suggests `BR-0001`.
+  3. Pick SKU A line item -> try entering Qty `45` (> `40` dispatched) -> Save
+     -> verify blocked (`return_exceeds_dispatched`).
+  4. Return 1: Condition = `Good`, Qty `5`, Rate `500`, empty Reason -> verify
+     mandatory reason blocked! Enter Reason `"Extra stock"` -> Save.
+     - Verify SKU A Available Good rises `10 -> 15 pcs`, Damaged stays `0`.
+  5. Return 2: Condition = `Damaged`, Qty `3`, Rate `500`, Reason `"Box wet"`
+     -> Save.
+     - Verify SKU A Available Good stays `15`, Damaged Bucket rises `0 -> 3`.
+  6. Open `DC-0001` -> tap `Reverse Challan` -> confirm with reason -> verify
+     BLOCKED (`active_buyer_return_exists`) because BR-0001/BR-0002 exist!
+  7. Open `PartyDetailPage -> Returns` -> reverse both buyer returns (verify
+     Available drops `15 -> 10`, Damaged drops `3 -> 0`), then reverse `DC-0001`
+     -> verify challan reverses cleanly and SKU A returns to `50`, SKU B to `30`!
+Expected Result :
+  - Good returns restore saleable stock; Damaged returns enter Damaged Bucket;
+    challans with active returns cannot be reversed until returns are reversed.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-PRTY-004: Party Khata Ledger, Receipts/Advances/Refunds & Slip Sharing
+--------------------------------------------------------------------------------
+Precondition    : Party with net receivable `₹15,000.00`.
+Steps           :
+  1. Open `PartyDetailPage` (`/parties/:id`). Observe contextual primary button
+     shows `Collect Payment` when receivable > 0 (vs `New Dispatch` when <= 0).
+  2. Tap `Collect Payment` (`/parties/:id/payment`):
+     - Type = `Receipt`, tap `Collect Full` chip -> change to `10000`, verify
+       `Balance After` badge = `₹5,000.00`, Mode = `UPI` -> Save.
+     - Verify `Share Receipt` snackbar action opens Party Payment Receipt slip.
+  3. Record `Advance` ₹8,000 via `Cash` -> verify Net Balance flips to
+     `Advance Credit: ₹3,000.00`.
+  4. Record `Refund` ₹1,000 via `Cash` -> verify Advance Credit becomes `₹2,000.00`.
+  5. Inspect all 4 sections on `PartyDetailPage`:
+     - `Ledger` (grouped by IST day via `AppDateGroupHeader`, signed debit/credit,
+       running balance)
+     - `Challans`
+     - `Returns` (with `Reverse`)
+     - `Payments` (with `Share Receipt` and `Reverse`)
+  6. Tap AppBar `Share Khata` -> verify Party Khata Statement in EN & GU.
+Expected Result :
+  - Party Khata matches Golden Equation #3; payments sync live to Cashbook.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-PRTY-005: Lot Direct Costs & Multi-Lot Proportional P&L Verification
+--------------------------------------------------------------------------------
+Precondition    : Lot A (`LOT-A`) and Lot B (`LOT-B`). Multi-lot Challan `DC-0002`
+                  contains `LOT-A` (line ₹10,000) + `LOT-B` (line ₹10,000) with
+                  Discount `₹1,000` (Net = ₹19,000).
+Steps           :
+  1. Open `LOT-A` Detail -> scroll to `Profit & Loss` (`LotPnlSection`).
+  2. Tap `Add Direct Cost` -> add `Fabric` `₹5,000`, `Transport` `₹500`.
+  3. Inspect `LOT-A` P&L metrics & `AppProportionBar`:
+     - Attributed Revenue = `19,000 * (10,000 / 20,000) = ₹9,500.00` (50% share!).
+     - Direct Costs = `₹5,500.00`, Worker Labour = sum of payable labour for LOT-A.
+     - Net Profit & Margin % compute accurately.
+  4. Tap Reverse icon on `Transport` `₹500` cost -> confirm with reason ->
+     verify Direct Costs drop to `₹5,000` and Net Profit increases by `₹500`!
+Expected Result :
+  - Multi-lot challan discounts/charges allocate proportionally; reversing
+    direct costs updates P&L immediately.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-RPT-001: Reports — All 8 Categories, Filters & Interactive Trend Chart
+--------------------------------------------------------------------------------
+Precondition    : Populated data across Workers, Stages, Lots, Parties, Cashbook.
+Steps           :
+  1. Open `More -> Reports` (`/reports`). Default preset = `This Month`.
+  2. Test `ReportFilterBar`:
+     - Cycle presets: `Today`, `Yesterday`, `This Week`, `This Month`,
+       `Previous Month`, `All Time`, `Custom` (enter `From > To` -> verify
+       blocked!).
+     - Expand `Filters`: pick Worker, Stage, then Lot -> verify Design dropdown
+       cascades -> pick Design -> verify Colour dropdown cascades -> clear Lot
+       and verify Design & Colour reset!
+     - Type in Search (`250ms` debounce) -> tap `Clear Filters` -> resets to
+       `This Month`.
+  3. Inspect all **8 Categories**:
+     - `0. Daily Workshop`: 6 KPIs + paginated table/mobile cards; tap row ->
+       opens `/daily-summary?dayUtcMillis=...`.
+     - `1. Worker Performance`: Period Flow vs Current Standing, Defect Rate
+       (`> 5%` red badge), expandable stage breakdown, tap to Worker Ledger.
+     - `2. Process Performance`: Pending, Issued, Good, Labour Cost, Avg
+       Turnaround Hours `(n=...)`, expandable worker contributions.
+     - `3. Inventory`: 4 sub-tabs (`Summary` [7 KPIs + Ref Stock Value], `Lots`,
+       `Colours`, `Movement History` with `Include Reversed` switch, max 200).
+     - `4. Labour & Financial`: 4 KPIs + 3 sub-tabs (`Labour Entries`, `Worker
+       Summary`, `Payments` with Mode chip filter).
+     - `5. Business Insights`:
+       * Tap & drag on `ReportTrendChart` -> inspect interactive tooltip pill
+         (`label: issued / good`) and <= 14 buckets on mobile!
+       * Verify `Period Comparison`, `Process Bottlenecks` (tap -> filtered
+         Receive Return), `Worker Productivity Trends`, `Labour Share by
+         Process`, `Top Defect Reasons`.
+     - `6. Parties & Lot P&L`: party receivables & Lot P&L cards with `AppProportionBar`.
+     - `7. Cashbook & Net Profit`: True Net Profit, Cashflow Summary, Expense
+       Category `AppProportionBar` & table.
+     *Note: Parties/Lot P&L category ignores date/search filter by design.*
+Expected Result :
+  - Zero crashes or overflows on 360dp portrait across all 8 categories.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-RPT-002: Daily Workshop Summary (`/daily-summary`)
+--------------------------------------------------------------------------------
+Precondition    : Transactions on Today and Yesterday IST.
+Steps           :
+  1. Open `Dashboard -> Daily Summary` (`/daily-summary`).
+  2. Switch between `Today`, `Yesterday`, and a Custom IST date picker.
+  3. Verify 6 KPI tiles, Stage Activity rows, Worker Activity cards (tap ->
+     Worker Ledger), and Live Pending Snapshot quick actions.
+Expected Result :
+  - Strictly groups movements, payable labour, and payments by IST day bounds.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-RPT-003: Report Export (Print/PDF Gujarati, Category XLSX, Full 10-Sheet, CSV)
+--------------------------------------------------------------------------------
+Precondition    : Reports screen open in both EN and GU languages.
+Steps           :
+  1. Tap `Export / Print` icon in Reports AppBar -> `ReportExportSheet` opens.
+     *(If > 1000 rows, verify large-export notice banner appears.)*
+  2. Tap `Print / Save PDF`:
+     - Verify Android Print preview displays KPI cards + tables cleanly with
+       Noto Sans Gujarati fonts when app is in Gujarati (`gu`)!
+  3. Tap `Excel (.xlsx)` (category export):
+     - Share/save `.xlsx` file -> open in Excel / Google Sheets on mobile ->
+       verify formatting & sheet name `<= 31` chars.
+  4. Tap `Full Excel Workbook (.xlsx)`:
+     - Verify all 10 production/inventory/labour/QC sheets generate cleanly in
+       background isolate without UI freeze.
+  5. Tap `CSV (UTF-8 BOM)`:
+     - Open `.csv` in Excel/viewer -> verify Gujarati characters display without
+       mojibake (UTF-8 BOM `\uFEFF` present).
+  6. Confirm returning from OS Share Sheet does NOT lock App PIN prematurely.
+Expected Result :
+  - All 4 export options generate valid, readable files offline.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

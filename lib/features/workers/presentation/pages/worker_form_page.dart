@@ -62,6 +62,15 @@ final class _WorkerFormPageState extends State<WorkerFormPage> {
   final _processRepo = getIt<ProcessRepository>();
 
   bool _isActive = true;
+  ({
+    String name,
+    String? phone,
+    String? address,
+    String? notes,
+    bool active,
+    Map<String, int?> rates,
+  })?
+  _original;
   List<ProcessEntity> _availableProcesses = const [];
   final Set<String> _selectedProcessIds = <String>{};
   final Map<String, TextEditingController> _rateControllers =
@@ -132,6 +141,17 @@ final class _WorkerFormPageState extends State<WorkerFormPage> {
           _initialCustomRateByProcessId[procId] = existingRatePaise;
           _rateControllerFor(procId, initialPaise: existingRatePaise);
         }
+        _original = (
+          name: w.name,
+          phone: w.phone,
+          address: w.address,
+          notes: w.notes,
+          active: w.isActive,
+          rates: {
+            for (final s in detail.assignedProcesses)
+              s.assignment.processId: s.currentRate?.ratePaise,
+          },
+        );
       }
 
       // Show all active processes plus any currently assigned inactive ones
@@ -235,6 +255,79 @@ final class _WorkerFormPageState extends State<WorkerFormPage> {
         ),
       );
     }
+
+    final l10n = context.l10n;
+    const t = AppConfirmChanges.text;
+    String activeLabel(bool v) => v ? l10n.statusActive : l10n.statusInactive;
+    String rateLabel(Map<String, int?> rates, String procId) {
+      if (!rates.containsKey(procId)) return '—';
+      final paise = rates[procId];
+      return paise == null
+          ? l10n.confirmAssignedDefaultRate
+          : MoneyFormatter.formatPaise(paise);
+    }
+
+    final newRates = {for (final c in configs) c.processId: c.customRatePaise};
+    final o = _original;
+    final ok = (widget.isEdit && o != null)
+        ? await AppConfirmChanges.showDiff(
+            context,
+            title: l10n.confirmSaveTitle,
+            isDestructive: o.active && !_isActive,
+            rows: [
+              ConfirmRow.diff(
+                l10n.workerNameLabel,
+                o.name.trim(),
+                _nameCtrl.text.trim(),
+              ),
+              ConfirmRow.diff(
+                l10n.workerPhoneLabel,
+                t(o.phone),
+                t(_phoneCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.workerAddressLabel,
+                t(o.address),
+                t(_addressCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.workerNotesLabel,
+                t(o.notes),
+                t(_notesCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.confirmFieldStatus,
+                activeLabel(o.active),
+                activeLabel(_isActive),
+              ),
+              for (final procId in {...o.rates.keys, ...newRates.keys})
+                ConfirmRow.diff(
+                  procNameById[procId] ?? procId,
+                  rateLabel(o.rates, procId),
+                  rateLabel(newRates, procId),
+                ),
+            ],
+          )
+        : await AppConfirmChanges.show(
+            context,
+            title: l10n.confirmCreateTitle,
+            rows: [
+              ConfirmRow(l10n.workerNameLabel, _nameCtrl.text.trim()),
+              if (_phoneCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.workerPhoneLabel, _phoneCtrl.text.trim()),
+              if (_addressCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.workerAddressLabel, _addressCtrl.text.trim()),
+              if (_notesCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.workerNotesLabel, _notesCtrl.text.trim()),
+              ConfirmRow(l10n.confirmFieldStatus, activeLabel(_isActive)),
+              for (final procId in newRates.keys)
+                ConfirmRow(
+                  procNameById[procId] ?? procId,
+                  rateLabel(newRates, procId),
+                ),
+            ],
+          );
+    if (!ok || !mounted) return;
 
     setState(() {
       _isSaving = true;

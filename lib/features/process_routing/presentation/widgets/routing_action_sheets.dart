@@ -17,6 +17,12 @@ import 'package:material_ui/material_ui.dart';
 abstract final class RoutingActionSheets {
   static const _pricingCalc = ProcessPricingCalculator();
 
+  static String _processName(JobRoutingOverview o, String id) =>
+      o.availableProcesses.where((p) => p.id == id).firstOrNull?.name ?? '-';
+
+  static String _workerName(JobRoutingOverview o, String id) =>
+      o.availableWorkers.where((w) => w.id == id).firstOrNull?.name ?? '-';
+
   static int _parseRupeesToPaise(String raw, {bool allowZero = true}) {
     final parsed = AppValidators.parseRupeesToPaiseExact(
       raw,
@@ -297,6 +303,63 @@ abstract final class RoutingActionSheets {
                               );
                               return;
                             }
+                            final sku = overview.skuBalances.firstWhere(
+                              (e) => e.designColourId == selectedSkuId,
+                            );
+                            final ok = await AppConfirmChanges.show(
+                              ctx,
+                              title: isReassign
+                                  ? l10n.confirmTransferTitle
+                                  : (dispatchNow
+                                        ? l10n.confirmDispatchTitle
+                                        : l10n.confirmCreateTitle),
+                              confirmLabel: isReassign
+                                  ? l10n.routingConfirmReassignmentAction
+                                  : null,
+                              rows: [
+                                ConfirmRow(
+                                  l10n.routingVariantLabel,
+                                  formatVariantLabel(
+                                    sku.designName,
+                                    sku.colourName,
+                                  ),
+                                ),
+                                ConfirmRow(
+                                  l10n.routingOperationLabel,
+                                  _processName(overview, selectedProcessId),
+                                ),
+                                ConfirmRow(
+                                  l10n.routingAssignWorkerLabel,
+                                  _workerName(overview, selectedWorkerId),
+                                ),
+                                ConfirmRow(
+                                  l10n.confirmFieldQty,
+                                  '$qty ${l10n.piecesUnit}',
+                                ),
+                                ConfirmRow(
+                                  l10n.routingPricingUnitLabel,
+                                  '${MoneyFormatter.formatPaise(paise)} • ${ProcessPricingCalculator.unitLabel(selectedUnit)}',
+                                ),
+                                if (!isReassign)
+                                  ConfirmRow(
+                                    l10n.routingDispatchImmediatelyTitle,
+                                    dispatchNow
+                                        ? l10n.confirmYes
+                                        : l10n.confirmNo,
+                                  ),
+                                if (overrideReasonCtrl.text.trim().isNotEmpty)
+                                  ConfirmRow(
+                                    l10n.routingRateOverrideReasonLabel,
+                                    overrideReasonCtrl.text.trim(),
+                                  ),
+                                if (notesCtrl.text.trim().isNotEmpty)
+                                  ConfirmRow(
+                                    l10n.routingNotesOptionalLabel,
+                                    notesCtrl.text.trim(),
+                                  ),
+                              ],
+                            );
+                            if (!ok || !sheetCtx.mounted) return;
                             setSheetState(() {
                               saving = true;
                               error = null;
@@ -538,6 +601,51 @@ abstract final class RoutingActionSheets {
                               );
                               return;
                             }
+                            final ok = await AppConfirmChanges.show(
+                              ctx,
+                              title: l10n.confirmTransferTitle,
+                              confirmLabel:
+                                  l10n.routingConfirmDirectTransferAction,
+                              rows: [
+                                ConfirmRow(
+                                  l10n.routingVariantLabel,
+                                  source.variantLabel,
+                                ),
+                                ConfirmRow(
+                                  l10n.routingDestinationWorkerLabel,
+                                  '${source.workerName ?? '-'} → ${_workerName(overview, destWorkerId)}',
+                                ),
+                                ConfirmRow(
+                                  l10n.routingNextOperationLabel,
+                                  _processName(overview, destProcessId),
+                                ),
+                                ConfirmRow(
+                                  l10n.confirmFieldQty,
+                                  '$qty ${l10n.piecesUnit}',
+                                ),
+                                ConfirmRow(
+                                  l10n.confirmFieldRate,
+                                  MoneyFormatter.formatPaise(paise),
+                                ),
+                                ConfirmRow(
+                                  l10n.routingMarkReceivedImmediatelyTitle,
+                                  autoConfirm
+                                      ? l10n.confirmYes
+                                      : l10n.confirmNo,
+                                ),
+                                if (reasonCtrl.text.trim().isNotEmpty)
+                                  ConfirmRow(
+                                    l10n.routingRateOverrideReasonLabel,
+                                    reasonCtrl.text.trim(),
+                                  ),
+                                if (notesCtrl.text.trim().isNotEmpty)
+                                  ConfirmRow(
+                                    l10n.routingTransferNotesLabel,
+                                    notesCtrl.text.trim(),
+                                  ),
+                              ],
+                            );
+                            if (!ok || !sheetCtx.mounted) return;
                             setSheetState(() {
                               saving = true;
                               error = null;
@@ -672,6 +780,38 @@ abstract final class RoutingActionSheets {
                           final good = int.tryParse(goodCtrl.text.trim()) ?? 0;
                           final dmg =
                               int.tryParse(damagedCtrl.text.trim()) ?? 0;
+                          final ok = await AppConfirmChanges.show(
+                            ctx,
+                            title: l10n.confirmStockReturnTitle,
+                            confirmLabel:
+                                l10n.routingConfirmFactoryReturnAction,
+                            rows: [
+                              ConfirmRow(
+                                l10n.routingVariantLabel,
+                                '${source.workerName ?? '-'} • ${source.processName} (${source.variantLabel})',
+                              ),
+                              ConfirmRow(
+                                l10n.routingGoodReturnedLabel,
+                                '$good ${l10n.piecesUnit}',
+                              ),
+                              if (dmg > 0)
+                                ConfirmRow(
+                                  l10n.routingDamagedOptionalLabel,
+                                  '$dmg ${l10n.piecesUnit}',
+                                ),
+                              if (reasonCtrl.text.trim().isNotEmpty)
+                                ConfirmRow(
+                                  l10n.stockSettlementReasonLabel,
+                                  reasonCtrl.text.trim(),
+                                ),
+                              if (notesCtrl.text.trim().isNotEmpty)
+                                ConfirmRow(
+                                  l10n.routingVerificationNotesLabel,
+                                  notesCtrl.text.trim(),
+                                ),
+                            ],
+                          );
+                          if (!ok || !sheetCtx.mounted) return;
                           setSheetState(() {
                             saving = true;
                             error = null;
@@ -794,6 +934,30 @@ abstract final class RoutingActionSheets {
                             );
                             return;
                           }
+                          final ok = await AppConfirmChanges.show(
+                            ctx,
+                            title: l10n.confirmCreateTitle,
+                            rows: [
+                              ConfirmRow(
+                                l10n.routingVariantLabel,
+                                '${jp.workerName ?? '-'} • ${jp.processName} (${jp.variantLabel})',
+                              ),
+                              ConfirmRow(
+                                l10n.routingChargeTypeLabel,
+                                chargeType.label,
+                              ),
+                              if (descCtrl.text.trim().isNotEmpty)
+                                ConfirmRow(
+                                  l10n.routingChargeDescLabel,
+                                  descCtrl.text.trim(),
+                                ),
+                              ConfirmRow(
+                                l10n.accountingAmountLabel,
+                                MoneyFormatter.formatPaise(paise),
+                              ),
+                            ],
+                          );
+                          if (!ok || !sheetCtx.mounted) return;
                           setSheetState(() {
                             saving = true;
                             error = null;
@@ -903,6 +1067,26 @@ abstract final class RoutingActionSheets {
                             );
                             return;
                           }
+                          final ok = await AppConfirmChanges.show(
+                            ctx,
+                            title: l10n.routingConfirmReceiptTitle,
+                            confirmLabel: l10n.routingConfirmReceiptAction,
+                            rows: [
+                              ConfirmRow(
+                                handover.transferReference,
+                                '${handover.fromLocationLabel} → ${handover.toLocationLabel}',
+                              ),
+                              ConfirmRow(
+                                l10n.routingVariantLabel,
+                                handover.variantLabel,
+                              ),
+                              ConfirmRow(
+                                l10n.confirmFieldQty,
+                                '$qty ${l10n.piecesUnit}',
+                              ),
+                            ],
+                          );
+                          if (!ok || !sheetCtx.mounted) return;
                           setSheetState(() {
                             saving = true;
                             error = null;

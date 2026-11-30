@@ -2,6 +2,7 @@ import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/error/exceptions.dart';
+import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
@@ -344,16 +345,46 @@ final class _StockIssuePageState extends State<StockIssuePage> {
     if (daysBackdated > 7) {
       warnings.add(l10n.stockUnusualBackdatedWarning(daysBackdated));
     }
-    if (warnings.isNotEmpty) {
-      final confirmed = await AppDialog.showConfirmation(
-        context,
-        title: l10n.stockUnusualConfirmTitle,
-        message: warnings.map((w) => '• $w').join('\n'),
-        confirmLabel: l10n.stockConfirmIssueAction,
-        cancelLabel: l10n.actionCancel,
-      );
-      if (confirmed != true || !mounted) return;
-    }
+    final ratePaise = overridePaise ?? _effectiveRatePaise;
+    final confirmed = await AppConfirmChanges.show(
+      context,
+      title: warnings.isNotEmpty
+          ? l10n.stockUnusualConfirmTitle
+          : l10n.confirmStockIssueTitle,
+      confirmLabel: l10n.stockConfirmIssueAction,
+      warnings: warnings,
+      rows: [
+        ConfirmRow(
+          '${l10n.lotLabelShort} / ${l10n.designNameLabel} / ${l10n.colourNameLabel}',
+          '${balance.lotNumber} • ${balance.designName} • ${balance.colourName}',
+        ),
+        ConfirmRow(l10n.processNameLabel, proc.name),
+        ConfirmRow(l10n.workerNameLabel, worker.workerName),
+        ConfirmRow(l10n.stockIssueQuantityLabel, '$qty ${l10n.piecesUnit}'),
+        if (ratePaise != null)
+          ConfirmRow(
+            l10n.stockResolvedRateLabel,
+            '${MoneyFormatter.formatPaise(ratePaise)} ${l10n.ratesPerPieceSuffix}',
+          ),
+        ConfirmRow(
+          l10n.stockBillingModePreviewLabel,
+          DomainLabelLocalizer.billingMode(l10n, _effectiveBillingMode),
+        ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAtUtc,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (ratePaise != null)
+          ConfirmRow(
+            l10n.stockExpectedLabourLabel,
+            MoneyFormatter.formatPaise(qty * ratePaise),
+          ),
+      ],
+    );
+    if (!confirmed || !mounted) return;
 
     setState(() {
       _saving = true;

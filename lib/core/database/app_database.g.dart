@@ -763,6 +763,206 @@ class $BusinessProfilesTable extends BusinessProfiles
         requiredDuringInsert: false,
         defaultValue: const Constant('RECEIVED_QTY'),
       );
+  static const VerificationMeta _isConfiguredMeta = const VerificationMeta(
+    'isConfigured',
+  );
+  @override
+  late final GeneratedColumn<int> isConfigured = GeneratedColumn<int>(
+    'is_configured',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _businessTypeMeta = const VerificationMeta(
+    'businessType',
+  );
+  @override
+  late final GeneratedColumn<String> businessType = GeneratedColumn<String>(
+    'business_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gstinMeta = const VerificationMeta('gstin');
+  @override
+  late final GeneratedColumn<String> gstin = GeneratedColumn<String>(
+    'gstin',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _panMeta = const VerificationMeta('pan');
+  @override
+  late final GeneratedColumn<String> pan = GeneratedColumn<String>(
+    'pan',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _udyamNoMeta = const VerificationMeta(
+    'udyamNo',
+  );
+  @override
+  late final GeneratedColumn<String> udyamNo = GeneratedColumn<String>(
+    'udyam_no',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _whatsappMeta = const VerificationMeta(
+    'whatsapp',
+  );
+  @override
+  late final GeneratedColumn<String> whatsapp = GeneratedColumn<String>(
+    'whatsapp',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cityMeta = const VerificationMeta('city');
+  @override
+  late final GeneratedColumn<String> city = GeneratedColumn<String>(
+    'city',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stateCodeMeta = const VerificationMeta(
+    'stateCode',
+  );
+  @override
+  late final GeneratedColumn<String> stateCode = GeneratedColumn<String>(
+    'state_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pinCodeMeta = const VerificationMeta(
+    'pinCode',
+  );
+  @override
+  late final GeneratedColumn<String> pinCode = GeneratedColumn<String>(
+    'pin_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankAccountNameMeta = const VerificationMeta(
+    'bankAccountName',
+  );
+  @override
+  late final GeneratedColumn<String> bankAccountName = GeneratedColumn<String>(
+    'bank_account_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankAccountNoMeta = const VerificationMeta(
+    'bankAccountNo',
+  );
+  @override
+  late final GeneratedColumn<String> bankAccountNo = GeneratedColumn<String>(
+    'bank_account_no',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankIfscMeta = const VerificationMeta(
+    'bankIfsc',
+  );
+  @override
+  late final GeneratedColumn<String> bankIfsc = GeneratedColumn<String>(
+    'bank_ifsc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankNameMeta = const VerificationMeta(
+    'bankName',
+  );
+  @override
+  late final GeneratedColumn<String> bankName = GeneratedColumn<String>(
+    'bank_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _upiIdMeta = const VerificationMeta('upiId');
+  @override
+  late final GeneratedColumn<String> upiId = GeneratedColumn<String>(
+    'upi_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _challanPrefixMeta = const VerificationMeta(
+    'challanPrefix',
+  );
+  @override
+  late final GeneratedColumn<String> challanPrefix = GeneratedColumn<String>(
+    'challan_prefix',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _slipFooterMeta = const VerificationMeta(
+    'slipFooter',
+  );
+  @override
+  late final GeneratedColumn<String> slipFooter = GeneratedColumn<String>(
+    'slip_footer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -795,6 +995,25 @@ class $BusinessProfilesTable extends BusinessProfiles
     address,
     logoAttachmentId,
     defaultBillingMode,
+    isConfigured,
+    businessType,
+    gstin,
+    pan,
+    udyamNo,
+    email,
+    whatsapp,
+    city,
+    stateCode,
+    pinCode,
+    latitude,
+    longitude,
+    bankAccountName,
+    bankAccountNo,
+    bankIfsc,
+    bankName,
+    upiId,
+    challanPrefix,
+    slipFooter,
     createdAt,
     updatedAt,
   ];
@@ -863,6 +1082,135 @@ class $BusinessProfilesTable extends BusinessProfiles
         ),
       );
     }
+    if (data.containsKey('is_configured')) {
+      context.handle(
+        _isConfiguredMeta,
+        isConfigured.isAcceptableOrUnknown(
+          data['is_configured']!,
+          _isConfiguredMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_type')) {
+      context.handle(
+        _businessTypeMeta,
+        businessType.isAcceptableOrUnknown(
+          data['business_type']!,
+          _businessTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gstin')) {
+      context.handle(
+        _gstinMeta,
+        gstin.isAcceptableOrUnknown(data['gstin']!, _gstinMeta),
+      );
+    }
+    if (data.containsKey('pan')) {
+      context.handle(
+        _panMeta,
+        pan.isAcceptableOrUnknown(data['pan']!, _panMeta),
+      );
+    }
+    if (data.containsKey('udyam_no')) {
+      context.handle(
+        _udyamNoMeta,
+        udyamNo.isAcceptableOrUnknown(data['udyam_no']!, _udyamNoMeta),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('whatsapp')) {
+      context.handle(
+        _whatsappMeta,
+        whatsapp.isAcceptableOrUnknown(data['whatsapp']!, _whatsappMeta),
+      );
+    }
+    if (data.containsKey('city')) {
+      context.handle(
+        _cityMeta,
+        city.isAcceptableOrUnknown(data['city']!, _cityMeta),
+      );
+    }
+    if (data.containsKey('state_code')) {
+      context.handle(
+        _stateCodeMeta,
+        stateCode.isAcceptableOrUnknown(data['state_code']!, _stateCodeMeta),
+      );
+    }
+    if (data.containsKey('pin_code')) {
+      context.handle(
+        _pinCodeMeta,
+        pinCode.isAcceptableOrUnknown(data['pin_code']!, _pinCodeMeta),
+      );
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    }
+    if (data.containsKey('bank_account_name')) {
+      context.handle(
+        _bankAccountNameMeta,
+        bankAccountName.isAcceptableOrUnknown(
+          data['bank_account_name']!,
+          _bankAccountNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bank_account_no')) {
+      context.handle(
+        _bankAccountNoMeta,
+        bankAccountNo.isAcceptableOrUnknown(
+          data['bank_account_no']!,
+          _bankAccountNoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bank_ifsc')) {
+      context.handle(
+        _bankIfscMeta,
+        bankIfsc.isAcceptableOrUnknown(data['bank_ifsc']!, _bankIfscMeta),
+      );
+    }
+    if (data.containsKey('bank_name')) {
+      context.handle(
+        _bankNameMeta,
+        bankName.isAcceptableOrUnknown(data['bank_name']!, _bankNameMeta),
+      );
+    }
+    if (data.containsKey('upi_id')) {
+      context.handle(
+        _upiIdMeta,
+        upiId.isAcceptableOrUnknown(data['upi_id']!, _upiIdMeta),
+      );
+    }
+    if (data.containsKey('challan_prefix')) {
+      context.handle(
+        _challanPrefixMeta,
+        challanPrefix.isAcceptableOrUnknown(
+          data['challan_prefix']!,
+          _challanPrefixMeta,
+        ),
+      );
+    }
+    if (data.containsKey('slip_footer')) {
+      context.handle(
+        _slipFooterMeta,
+        slipFooter.isAcceptableOrUnknown(data['slip_footer']!, _slipFooterMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -920,6 +1268,82 @@ class $BusinessProfilesTable extends BusinessProfiles
         DriftSqlType.string,
         data['${effectivePrefix}default_billing_mode'],
       )!,
+      isConfigured: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_configured'],
+      )!,
+      businessType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_type'],
+      ),
+      gstin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gstin'],
+      ),
+      pan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pan'],
+      ),
+      udyamNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}udyam_no'],
+      ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      whatsapp: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}whatsapp'],
+      ),
+      city: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city'],
+      ),
+      stateCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state_code'],
+      ),
+      pinCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_code'],
+      ),
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      ),
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      ),
+      bankAccountName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_account_name'],
+      ),
+      bankAccountNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_account_no'],
+      ),
+      bankIfsc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_ifsc'],
+      ),
+      bankName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_name'],
+      ),
+      upiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upi_id'],
+      ),
+      challanPrefix: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}challan_prefix'],
+      ),
+      slipFooter: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slip_footer'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -947,6 +1371,29 @@ class BusinessProfileRow extends DataClass
   final String? address;
   final String? logoAttachmentId;
   final String defaultBillingMode;
+
+  /// 1 once the owner has completed first-launch setup.
+  final int isConfigured;
+  final String? businessType;
+  final String? gstin;
+  final String? pan;
+  final String? udyamNo;
+  final String? email;
+  final String? whatsapp;
+  final String? city;
+
+  /// Two-digit GST state code, e.g. '24' for Gujarat.
+  final String? stateCode;
+  final String? pinCode;
+  final double? latitude;
+  final double? longitude;
+  final String? bankAccountName;
+  final String? bankAccountNo;
+  final String? bankIfsc;
+  final String? bankName;
+  final String? upiId;
+  final String? challanPrefix;
+  final String? slipFooter;
   final int createdAt;
   final int updatedAt;
   const BusinessProfileRow({
@@ -958,6 +1405,25 @@ class BusinessProfileRow extends DataClass
     this.address,
     this.logoAttachmentId,
     required this.defaultBillingMode,
+    required this.isConfigured,
+    this.businessType,
+    this.gstin,
+    this.pan,
+    this.udyamNo,
+    this.email,
+    this.whatsapp,
+    this.city,
+    this.stateCode,
+    this.pinCode,
+    this.latitude,
+    this.longitude,
+    this.bankAccountName,
+    this.bankAccountNo,
+    this.bankIfsc,
+    this.bankName,
+    this.upiId,
+    this.challanPrefix,
+    this.slipFooter,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -980,6 +1446,61 @@ class BusinessProfileRow extends DataClass
       map['logo_attachment_id'] = Variable<String>(logoAttachmentId);
     }
     map['default_billing_mode'] = Variable<String>(defaultBillingMode);
+    map['is_configured'] = Variable<int>(isConfigured);
+    if (!nullToAbsent || businessType != null) {
+      map['business_type'] = Variable<String>(businessType);
+    }
+    if (!nullToAbsent || gstin != null) {
+      map['gstin'] = Variable<String>(gstin);
+    }
+    if (!nullToAbsent || pan != null) {
+      map['pan'] = Variable<String>(pan);
+    }
+    if (!nullToAbsent || udyamNo != null) {
+      map['udyam_no'] = Variable<String>(udyamNo);
+    }
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || whatsapp != null) {
+      map['whatsapp'] = Variable<String>(whatsapp);
+    }
+    if (!nullToAbsent || city != null) {
+      map['city'] = Variable<String>(city);
+    }
+    if (!nullToAbsent || stateCode != null) {
+      map['state_code'] = Variable<String>(stateCode);
+    }
+    if (!nullToAbsent || pinCode != null) {
+      map['pin_code'] = Variable<String>(pinCode);
+    }
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
+    }
+    if (!nullToAbsent || bankAccountName != null) {
+      map['bank_account_name'] = Variable<String>(bankAccountName);
+    }
+    if (!nullToAbsent || bankAccountNo != null) {
+      map['bank_account_no'] = Variable<String>(bankAccountNo);
+    }
+    if (!nullToAbsent || bankIfsc != null) {
+      map['bank_ifsc'] = Variable<String>(bankIfsc);
+    }
+    if (!nullToAbsent || bankName != null) {
+      map['bank_name'] = Variable<String>(bankName);
+    }
+    if (!nullToAbsent || upiId != null) {
+      map['upi_id'] = Variable<String>(upiId);
+    }
+    if (!nullToAbsent || challanPrefix != null) {
+      map['challan_prefix'] = Variable<String>(challanPrefix);
+    }
+    if (!nullToAbsent || slipFooter != null) {
+      map['slip_footer'] = Variable<String>(slipFooter);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -1003,6 +1524,57 @@ class BusinessProfileRow extends DataClass
           ? const Value.absent()
           : Value(logoAttachmentId),
       defaultBillingMode: Value(defaultBillingMode),
+      isConfigured: Value(isConfigured),
+      businessType: businessType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessType),
+      gstin: gstin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gstin),
+      pan: pan == null && nullToAbsent ? const Value.absent() : Value(pan),
+      udyamNo: udyamNo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(udyamNo),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      whatsapp: whatsapp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whatsapp),
+      city: city == null && nullToAbsent ? const Value.absent() : Value(city),
+      stateCode: stateCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stateCode),
+      pinCode: pinCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinCode),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
+      bankAccountName: bankAccountName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountName),
+      bankAccountNo: bankAccountNo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountNo),
+      bankIfsc: bankIfsc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankIfsc),
+      bankName: bankName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankName),
+      upiId: upiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(upiId),
+      challanPrefix: challanPrefix == null && nullToAbsent
+          ? const Value.absent()
+          : Value(challanPrefix),
+      slipFooter: slipFooter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(slipFooter),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -1024,6 +1596,25 @@ class BusinessProfileRow extends DataClass
       defaultBillingMode: serializer.fromJson<String>(
         json['defaultBillingMode'],
       ),
+      isConfigured: serializer.fromJson<int>(json['isConfigured']),
+      businessType: serializer.fromJson<String?>(json['businessType']),
+      gstin: serializer.fromJson<String?>(json['gstin']),
+      pan: serializer.fromJson<String?>(json['pan']),
+      udyamNo: serializer.fromJson<String?>(json['udyamNo']),
+      email: serializer.fromJson<String?>(json['email']),
+      whatsapp: serializer.fromJson<String?>(json['whatsapp']),
+      city: serializer.fromJson<String?>(json['city']),
+      stateCode: serializer.fromJson<String?>(json['stateCode']),
+      pinCode: serializer.fromJson<String?>(json['pinCode']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
+      bankAccountName: serializer.fromJson<String?>(json['bankAccountName']),
+      bankAccountNo: serializer.fromJson<String?>(json['bankAccountNo']),
+      bankIfsc: serializer.fromJson<String?>(json['bankIfsc']),
+      bankName: serializer.fromJson<String?>(json['bankName']),
+      upiId: serializer.fromJson<String?>(json['upiId']),
+      challanPrefix: serializer.fromJson<String?>(json['challanPrefix']),
+      slipFooter: serializer.fromJson<String?>(json['slipFooter']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -1040,6 +1631,25 @@ class BusinessProfileRow extends DataClass
       'address': serializer.toJson<String?>(address),
       'logoAttachmentId': serializer.toJson<String?>(logoAttachmentId),
       'defaultBillingMode': serializer.toJson<String>(defaultBillingMode),
+      'isConfigured': serializer.toJson<int>(isConfigured),
+      'businessType': serializer.toJson<String?>(businessType),
+      'gstin': serializer.toJson<String?>(gstin),
+      'pan': serializer.toJson<String?>(pan),
+      'udyamNo': serializer.toJson<String?>(udyamNo),
+      'email': serializer.toJson<String?>(email),
+      'whatsapp': serializer.toJson<String?>(whatsapp),
+      'city': serializer.toJson<String?>(city),
+      'stateCode': serializer.toJson<String?>(stateCode),
+      'pinCode': serializer.toJson<String?>(pinCode),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
+      'bankAccountName': serializer.toJson<String?>(bankAccountName),
+      'bankAccountNo': serializer.toJson<String?>(bankAccountNo),
+      'bankIfsc': serializer.toJson<String?>(bankIfsc),
+      'bankName': serializer.toJson<String?>(bankName),
+      'upiId': serializer.toJson<String?>(upiId),
+      'challanPrefix': serializer.toJson<String?>(challanPrefix),
+      'slipFooter': serializer.toJson<String?>(slipFooter),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -1054,6 +1664,25 @@ class BusinessProfileRow extends DataClass
     Value<String?> address = const Value.absent(),
     Value<String?> logoAttachmentId = const Value.absent(),
     String? defaultBillingMode,
+    int? isConfigured,
+    Value<String?> businessType = const Value.absent(),
+    Value<String?> gstin = const Value.absent(),
+    Value<String?> pan = const Value.absent(),
+    Value<String?> udyamNo = const Value.absent(),
+    Value<String?> email = const Value.absent(),
+    Value<String?> whatsapp = const Value.absent(),
+    Value<String?> city = const Value.absent(),
+    Value<String?> stateCode = const Value.absent(),
+    Value<String?> pinCode = const Value.absent(),
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
+    Value<String?> bankAccountName = const Value.absent(),
+    Value<String?> bankAccountNo = const Value.absent(),
+    Value<String?> bankIfsc = const Value.absent(),
+    Value<String?> bankName = const Value.absent(),
+    Value<String?> upiId = const Value.absent(),
+    Value<String?> challanPrefix = const Value.absent(),
+    Value<String?> slipFooter = const Value.absent(),
     int? createdAt,
     int? updatedAt,
   }) => BusinessProfileRow(
@@ -1067,6 +1696,31 @@ class BusinessProfileRow extends DataClass
         ? logoAttachmentId.value
         : this.logoAttachmentId,
     defaultBillingMode: defaultBillingMode ?? this.defaultBillingMode,
+    isConfigured: isConfigured ?? this.isConfigured,
+    businessType: businessType.present ? businessType.value : this.businessType,
+    gstin: gstin.present ? gstin.value : this.gstin,
+    pan: pan.present ? pan.value : this.pan,
+    udyamNo: udyamNo.present ? udyamNo.value : this.udyamNo,
+    email: email.present ? email.value : this.email,
+    whatsapp: whatsapp.present ? whatsapp.value : this.whatsapp,
+    city: city.present ? city.value : this.city,
+    stateCode: stateCode.present ? stateCode.value : this.stateCode,
+    pinCode: pinCode.present ? pinCode.value : this.pinCode,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
+    bankAccountName: bankAccountName.present
+        ? bankAccountName.value
+        : this.bankAccountName,
+    bankAccountNo: bankAccountNo.present
+        ? bankAccountNo.value
+        : this.bankAccountNo,
+    bankIfsc: bankIfsc.present ? bankIfsc.value : this.bankIfsc,
+    bankName: bankName.present ? bankName.value : this.bankName,
+    upiId: upiId.present ? upiId.value : this.upiId,
+    challanPrefix: challanPrefix.present
+        ? challanPrefix.value
+        : this.challanPrefix,
+    slipFooter: slipFooter.present ? slipFooter.value : this.slipFooter,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -1084,6 +1738,37 @@ class BusinessProfileRow extends DataClass
       defaultBillingMode: data.defaultBillingMode.present
           ? data.defaultBillingMode.value
           : this.defaultBillingMode,
+      isConfigured: data.isConfigured.present
+          ? data.isConfigured.value
+          : this.isConfigured,
+      businessType: data.businessType.present
+          ? data.businessType.value
+          : this.businessType,
+      gstin: data.gstin.present ? data.gstin.value : this.gstin,
+      pan: data.pan.present ? data.pan.value : this.pan,
+      udyamNo: data.udyamNo.present ? data.udyamNo.value : this.udyamNo,
+      email: data.email.present ? data.email.value : this.email,
+      whatsapp: data.whatsapp.present ? data.whatsapp.value : this.whatsapp,
+      city: data.city.present ? data.city.value : this.city,
+      stateCode: data.stateCode.present ? data.stateCode.value : this.stateCode,
+      pinCode: data.pinCode.present ? data.pinCode.value : this.pinCode,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      bankAccountName: data.bankAccountName.present
+          ? data.bankAccountName.value
+          : this.bankAccountName,
+      bankAccountNo: data.bankAccountNo.present
+          ? data.bankAccountNo.value
+          : this.bankAccountNo,
+      bankIfsc: data.bankIfsc.present ? data.bankIfsc.value : this.bankIfsc,
+      bankName: data.bankName.present ? data.bankName.value : this.bankName,
+      upiId: data.upiId.present ? data.upiId.value : this.upiId,
+      challanPrefix: data.challanPrefix.present
+          ? data.challanPrefix.value
+          : this.challanPrefix,
+      slipFooter: data.slipFooter.present
+          ? data.slipFooter.value
+          : this.slipFooter,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -1100,6 +1785,25 @@ class BusinessProfileRow extends DataClass
           ..write('address: $address, ')
           ..write('logoAttachmentId: $logoAttachmentId, ')
           ..write('defaultBillingMode: $defaultBillingMode, ')
+          ..write('isConfigured: $isConfigured, ')
+          ..write('businessType: $businessType, ')
+          ..write('gstin: $gstin, ')
+          ..write('pan: $pan, ')
+          ..write('udyamNo: $udyamNo, ')
+          ..write('email: $email, ')
+          ..write('whatsapp: $whatsapp, ')
+          ..write('city: $city, ')
+          ..write('stateCode: $stateCode, ')
+          ..write('pinCode: $pinCode, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('bankAccountName: $bankAccountName, ')
+          ..write('bankAccountNo: $bankAccountNo, ')
+          ..write('bankIfsc: $bankIfsc, ')
+          ..write('bankName: $bankName, ')
+          ..write('upiId: $upiId, ')
+          ..write('challanPrefix: $challanPrefix, ')
+          ..write('slipFooter: $slipFooter, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1107,7 +1811,7 @@ class BusinessProfileRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     nameEn,
     nameGu,
@@ -1116,9 +1820,28 @@ class BusinessProfileRow extends DataClass
     address,
     logoAttachmentId,
     defaultBillingMode,
+    isConfigured,
+    businessType,
+    gstin,
+    pan,
+    udyamNo,
+    email,
+    whatsapp,
+    city,
+    stateCode,
+    pinCode,
+    latitude,
+    longitude,
+    bankAccountName,
+    bankAccountNo,
+    bankIfsc,
+    bankName,
+    upiId,
+    challanPrefix,
+    slipFooter,
     createdAt,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1131,6 +1854,25 @@ class BusinessProfileRow extends DataClass
           other.address == this.address &&
           other.logoAttachmentId == this.logoAttachmentId &&
           other.defaultBillingMode == this.defaultBillingMode &&
+          other.isConfigured == this.isConfigured &&
+          other.businessType == this.businessType &&
+          other.gstin == this.gstin &&
+          other.pan == this.pan &&
+          other.udyamNo == this.udyamNo &&
+          other.email == this.email &&
+          other.whatsapp == this.whatsapp &&
+          other.city == this.city &&
+          other.stateCode == this.stateCode &&
+          other.pinCode == this.pinCode &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.bankAccountName == this.bankAccountName &&
+          other.bankAccountNo == this.bankAccountNo &&
+          other.bankIfsc == this.bankIfsc &&
+          other.bankName == this.bankName &&
+          other.upiId == this.upiId &&
+          other.challanPrefix == this.challanPrefix &&
+          other.slipFooter == this.slipFooter &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -1144,6 +1886,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
   final Value<String?> address;
   final Value<String?> logoAttachmentId;
   final Value<String> defaultBillingMode;
+  final Value<int> isConfigured;
+  final Value<String?> businessType;
+  final Value<String?> gstin;
+  final Value<String?> pan;
+  final Value<String?> udyamNo;
+  final Value<String?> email;
+  final Value<String?> whatsapp;
+  final Value<String?> city;
+  final Value<String?> stateCode;
+  final Value<String?> pinCode;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
+  final Value<String?> bankAccountName;
+  final Value<String?> bankAccountNo;
+  final Value<String?> bankIfsc;
+  final Value<String?> bankName;
+  final Value<String?> upiId;
+  final Value<String?> challanPrefix;
+  final Value<String?> slipFooter;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -1156,6 +1917,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.address = const Value.absent(),
     this.logoAttachmentId = const Value.absent(),
     this.defaultBillingMode = const Value.absent(),
+    this.isConfigured = const Value.absent(),
+    this.businessType = const Value.absent(),
+    this.gstin = const Value.absent(),
+    this.pan = const Value.absent(),
+    this.udyamNo = const Value.absent(),
+    this.email = const Value.absent(),
+    this.whatsapp = const Value.absent(),
+    this.city = const Value.absent(),
+    this.stateCode = const Value.absent(),
+    this.pinCode = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.bankAccountName = const Value.absent(),
+    this.bankAccountNo = const Value.absent(),
+    this.bankIfsc = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.upiId = const Value.absent(),
+    this.challanPrefix = const Value.absent(),
+    this.slipFooter = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1169,6 +1949,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.address = const Value.absent(),
     this.logoAttachmentId = const Value.absent(),
     this.defaultBillingMode = const Value.absent(),
+    this.isConfigured = const Value.absent(),
+    this.businessType = const Value.absent(),
+    this.gstin = const Value.absent(),
+    this.pan = const Value.absent(),
+    this.udyamNo = const Value.absent(),
+    this.email = const Value.absent(),
+    this.whatsapp = const Value.absent(),
+    this.city = const Value.absent(),
+    this.stateCode = const Value.absent(),
+    this.pinCode = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.bankAccountName = const Value.absent(),
+    this.bankAccountNo = const Value.absent(),
+    this.bankIfsc = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.upiId = const Value.absent(),
+    this.challanPrefix = const Value.absent(),
+    this.slipFooter = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -1184,6 +1983,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Expression<String>? address,
     Expression<String>? logoAttachmentId,
     Expression<String>? defaultBillingMode,
+    Expression<int>? isConfigured,
+    Expression<String>? businessType,
+    Expression<String>? gstin,
+    Expression<String>? pan,
+    Expression<String>? udyamNo,
+    Expression<String>? email,
+    Expression<String>? whatsapp,
+    Expression<String>? city,
+    Expression<String>? stateCode,
+    Expression<String>? pinCode,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<String>? bankAccountName,
+    Expression<String>? bankAccountNo,
+    Expression<String>? bankIfsc,
+    Expression<String>? bankName,
+    Expression<String>? upiId,
+    Expression<String>? challanPrefix,
+    Expression<String>? slipFooter,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -1198,6 +2016,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       if (logoAttachmentId != null) 'logo_attachment_id': logoAttachmentId,
       if (defaultBillingMode != null)
         'default_billing_mode': defaultBillingMode,
+      if (isConfigured != null) 'is_configured': isConfigured,
+      if (businessType != null) 'business_type': businessType,
+      if (gstin != null) 'gstin': gstin,
+      if (pan != null) 'pan': pan,
+      if (udyamNo != null) 'udyam_no': udyamNo,
+      if (email != null) 'email': email,
+      if (whatsapp != null) 'whatsapp': whatsapp,
+      if (city != null) 'city': city,
+      if (stateCode != null) 'state_code': stateCode,
+      if (pinCode != null) 'pin_code': pinCode,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (bankAccountName != null) 'bank_account_name': bankAccountName,
+      if (bankAccountNo != null) 'bank_account_no': bankAccountNo,
+      if (bankIfsc != null) 'bank_ifsc': bankIfsc,
+      if (bankName != null) 'bank_name': bankName,
+      if (upiId != null) 'upi_id': upiId,
+      if (challanPrefix != null) 'challan_prefix': challanPrefix,
+      if (slipFooter != null) 'slip_footer': slipFooter,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1213,6 +2050,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Value<String?>? address,
     Value<String?>? logoAttachmentId,
     Value<String>? defaultBillingMode,
+    Value<int>? isConfigured,
+    Value<String?>? businessType,
+    Value<String?>? gstin,
+    Value<String?>? pan,
+    Value<String?>? udyamNo,
+    Value<String?>? email,
+    Value<String?>? whatsapp,
+    Value<String?>? city,
+    Value<String?>? stateCode,
+    Value<String?>? pinCode,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
+    Value<String?>? bankAccountName,
+    Value<String?>? bankAccountNo,
+    Value<String?>? bankIfsc,
+    Value<String?>? bankName,
+    Value<String?>? upiId,
+    Value<String?>? challanPrefix,
+    Value<String?>? slipFooter,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -1226,6 +2082,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       address: address ?? this.address,
       logoAttachmentId: logoAttachmentId ?? this.logoAttachmentId,
       defaultBillingMode: defaultBillingMode ?? this.defaultBillingMode,
+      isConfigured: isConfigured ?? this.isConfigured,
+      businessType: businessType ?? this.businessType,
+      gstin: gstin ?? this.gstin,
+      pan: pan ?? this.pan,
+      udyamNo: udyamNo ?? this.udyamNo,
+      email: email ?? this.email,
+      whatsapp: whatsapp ?? this.whatsapp,
+      city: city ?? this.city,
+      stateCode: stateCode ?? this.stateCode,
+      pinCode: pinCode ?? this.pinCode,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      bankAccountName: bankAccountName ?? this.bankAccountName,
+      bankAccountNo: bankAccountNo ?? this.bankAccountNo,
+      bankIfsc: bankIfsc ?? this.bankIfsc,
+      bankName: bankName ?? this.bankName,
+      upiId: upiId ?? this.upiId,
+      challanPrefix: challanPrefix ?? this.challanPrefix,
+      slipFooter: slipFooter ?? this.slipFooter,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1259,6 +2134,63 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     if (defaultBillingMode.present) {
       map['default_billing_mode'] = Variable<String>(defaultBillingMode.value);
     }
+    if (isConfigured.present) {
+      map['is_configured'] = Variable<int>(isConfigured.value);
+    }
+    if (businessType.present) {
+      map['business_type'] = Variable<String>(businessType.value);
+    }
+    if (gstin.present) {
+      map['gstin'] = Variable<String>(gstin.value);
+    }
+    if (pan.present) {
+      map['pan'] = Variable<String>(pan.value);
+    }
+    if (udyamNo.present) {
+      map['udyam_no'] = Variable<String>(udyamNo.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (whatsapp.present) {
+      map['whatsapp'] = Variable<String>(whatsapp.value);
+    }
+    if (city.present) {
+      map['city'] = Variable<String>(city.value);
+    }
+    if (stateCode.present) {
+      map['state_code'] = Variable<String>(stateCode.value);
+    }
+    if (pinCode.present) {
+      map['pin_code'] = Variable<String>(pinCode.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (bankAccountName.present) {
+      map['bank_account_name'] = Variable<String>(bankAccountName.value);
+    }
+    if (bankAccountNo.present) {
+      map['bank_account_no'] = Variable<String>(bankAccountNo.value);
+    }
+    if (bankIfsc.present) {
+      map['bank_ifsc'] = Variable<String>(bankIfsc.value);
+    }
+    if (bankName.present) {
+      map['bank_name'] = Variable<String>(bankName.value);
+    }
+    if (upiId.present) {
+      map['upi_id'] = Variable<String>(upiId.value);
+    }
+    if (challanPrefix.present) {
+      map['challan_prefix'] = Variable<String>(challanPrefix.value);
+    }
+    if (slipFooter.present) {
+      map['slip_footer'] = Variable<String>(slipFooter.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -1282,6 +2214,25 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
           ..write('address: $address, ')
           ..write('logoAttachmentId: $logoAttachmentId, ')
           ..write('defaultBillingMode: $defaultBillingMode, ')
+          ..write('isConfigured: $isConfigured, ')
+          ..write('businessType: $businessType, ')
+          ..write('gstin: $gstin, ')
+          ..write('pan: $pan, ')
+          ..write('udyamNo: $udyamNo, ')
+          ..write('email: $email, ')
+          ..write('whatsapp: $whatsapp, ')
+          ..write('city: $city, ')
+          ..write('stateCode: $stateCode, ')
+          ..write('pinCode: $pinCode, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('bankAccountName: $bankAccountName, ')
+          ..write('bankAccountNo: $bankAccountNo, ')
+          ..write('bankIfsc: $bankIfsc, ')
+          ..write('bankName: $bankName, ')
+          ..write('upiId: $upiId, ')
+          ..write('challanPrefix: $challanPrefix, ')
+          ..write('slipFooter: $slipFooter, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -32457,6 +33408,25 @@ typedef $$BusinessProfilesTableCreateCompanionBuilder =
       Value<String?> address,
       Value<String?> logoAttachmentId,
       Value<String> defaultBillingMode,
+      Value<int> isConfigured,
+      Value<String?> businessType,
+      Value<String?> gstin,
+      Value<String?> pan,
+      Value<String?> udyamNo,
+      Value<String?> email,
+      Value<String?> whatsapp,
+      Value<String?> city,
+      Value<String?> stateCode,
+      Value<String?> pinCode,
+      Value<double?> latitude,
+      Value<double?> longitude,
+      Value<String?> bankAccountName,
+      Value<String?> bankAccountNo,
+      Value<String?> bankIfsc,
+      Value<String?> bankName,
+      Value<String?> upiId,
+      Value<String?> challanPrefix,
+      Value<String?> slipFooter,
       required int createdAt,
       required int updatedAt,
       Value<int> rowid,
@@ -32471,6 +33441,25 @@ typedef $$BusinessProfilesTableUpdateCompanionBuilder =
       Value<String?> address,
       Value<String?> logoAttachmentId,
       Value<String> defaultBillingMode,
+      Value<int> isConfigured,
+      Value<String?> businessType,
+      Value<String?> gstin,
+      Value<String?> pan,
+      Value<String?> udyamNo,
+      Value<String?> email,
+      Value<String?> whatsapp,
+      Value<String?> city,
+      Value<String?> stateCode,
+      Value<String?> pinCode,
+      Value<double?> latitude,
+      Value<double?> longitude,
+      Value<String?> bankAccountName,
+      Value<String?> bankAccountNo,
+      Value<String?> bankIfsc,
+      Value<String?> bankName,
+      Value<String?> upiId,
+      Value<String?> challanPrefix,
+      Value<String?> slipFooter,
       Value<int> createdAt,
       Value<int> updatedAt,
       Value<int> rowid,
@@ -32552,6 +33541,101 @@ class $$BusinessProfilesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get isConfigured => $composableBuilder(
+    column: $table.isConfigured,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessType => $composableBuilder(
+    column: $table.businessType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gstin => $composableBuilder(
+    column: $table.gstin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pan => $composableBuilder(
+    column: $table.pan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get udyamNo => $composableBuilder(
+    column: $table.udyamNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get whatsapp => $composableBuilder(
+    column: $table.whatsapp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stateCode => $composableBuilder(
+    column: $table.stateCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinCode => $composableBuilder(
+    column: $table.pinCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankAccountName => $composableBuilder(
+    column: $table.bankAccountName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankAccountNo => $composableBuilder(
+    column: $table.bankAccountNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankIfsc => $composableBuilder(
+    column: $table.bankIfsc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get upiId => $composableBuilder(
+    column: $table.upiId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get challanPrefix => $composableBuilder(
+    column: $table.challanPrefix,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slipFooter => $composableBuilder(
+    column: $table.slipFooter,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -32630,6 +33714,101 @@ class $$BusinessProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get isConfigured => $composableBuilder(
+    column: $table.isConfigured,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessType => $composableBuilder(
+    column: $table.businessType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gstin => $composableBuilder(
+    column: $table.gstin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pan => $composableBuilder(
+    column: $table.pan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get udyamNo => $composableBuilder(
+    column: $table.udyamNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get whatsapp => $composableBuilder(
+    column: $table.whatsapp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stateCode => $composableBuilder(
+    column: $table.stateCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinCode => $composableBuilder(
+    column: $table.pinCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankAccountName => $composableBuilder(
+    column: $table.bankAccountName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankAccountNo => $composableBuilder(
+    column: $table.bankAccountNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankIfsc => $composableBuilder(
+    column: $table.bankIfsc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get upiId => $composableBuilder(
+    column: $table.upiId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get challanPrefix => $composableBuilder(
+    column: $table.challanPrefix,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slipFooter => $composableBuilder(
+    column: $table.slipFooter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -32693,6 +33872,75 @@ class $$BusinessProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get defaultBillingMode => $composableBuilder(
     column: $table.defaultBillingMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get isConfigured => $composableBuilder(
+    column: $table.isConfigured,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get businessType => $composableBuilder(
+    column: $table.businessType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get gstin =>
+      $composableBuilder(column: $table.gstin, builder: (column) => column);
+
+  GeneratedColumn<String> get pan =>
+      $composableBuilder(column: $table.pan, builder: (column) => column);
+
+  GeneratedColumn<String> get udyamNo =>
+      $composableBuilder(column: $table.udyamNo, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get whatsapp =>
+      $composableBuilder(column: $table.whatsapp, builder: (column) => column);
+
+  GeneratedColumn<String> get city =>
+      $composableBuilder(column: $table.city, builder: (column) => column);
+
+  GeneratedColumn<String> get stateCode =>
+      $composableBuilder(column: $table.stateCode, builder: (column) => column);
+
+  GeneratedColumn<String> get pinCode =>
+      $composableBuilder(column: $table.pinCode, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get bankAccountName => $composableBuilder(
+    column: $table.bankAccountName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bankAccountNo => $composableBuilder(
+    column: $table.bankAccountNo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bankIfsc =>
+      $composableBuilder(column: $table.bankIfsc, builder: (column) => column);
+
+  GeneratedColumn<String> get bankName =>
+      $composableBuilder(column: $table.bankName, builder: (column) => column);
+
+  GeneratedColumn<String> get upiId =>
+      $composableBuilder(column: $table.upiId, builder: (column) => column);
+
+  GeneratedColumn<String> get challanPrefix => $composableBuilder(
+    column: $table.challanPrefix,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get slipFooter => $composableBuilder(
+    column: $table.slipFooter,
     builder: (column) => column,
   );
 
@@ -32764,6 +34012,25 @@ class $$BusinessProfilesTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<String?> logoAttachmentId = const Value.absent(),
                 Value<String> defaultBillingMode = const Value.absent(),
+                Value<int> isConfigured = const Value.absent(),
+                Value<String?> businessType = const Value.absent(),
+                Value<String?> gstin = const Value.absent(),
+                Value<String?> pan = const Value.absent(),
+                Value<String?> udyamNo = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> whatsapp = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String?> stateCode = const Value.absent(),
+                Value<String?> pinCode = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
+                Value<String?> bankAccountName = const Value.absent(),
+                Value<String?> bankAccountNo = const Value.absent(),
+                Value<String?> bankIfsc = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
+                Value<String?> upiId = const Value.absent(),
+                Value<String?> challanPrefix = const Value.absent(),
+                Value<String?> slipFooter = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -32776,6 +34043,25 @@ class $$BusinessProfilesTableTableManager
                 address: address,
                 logoAttachmentId: logoAttachmentId,
                 defaultBillingMode: defaultBillingMode,
+                isConfigured: isConfigured,
+                businessType: businessType,
+                gstin: gstin,
+                pan: pan,
+                udyamNo: udyamNo,
+                email: email,
+                whatsapp: whatsapp,
+                city: city,
+                stateCode: stateCode,
+                pinCode: pinCode,
+                latitude: latitude,
+                longitude: longitude,
+                bankAccountName: bankAccountName,
+                bankAccountNo: bankAccountNo,
+                bankIfsc: bankIfsc,
+                bankName: bankName,
+                upiId: upiId,
+                challanPrefix: challanPrefix,
+                slipFooter: slipFooter,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -32790,6 +34076,25 @@ class $$BusinessProfilesTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<String?> logoAttachmentId = const Value.absent(),
                 Value<String> defaultBillingMode = const Value.absent(),
+                Value<int> isConfigured = const Value.absent(),
+                Value<String?> businessType = const Value.absent(),
+                Value<String?> gstin = const Value.absent(),
+                Value<String?> pan = const Value.absent(),
+                Value<String?> udyamNo = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> whatsapp = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String?> stateCode = const Value.absent(),
+                Value<String?> pinCode = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
+                Value<String?> bankAccountName = const Value.absent(),
+                Value<String?> bankAccountNo = const Value.absent(),
+                Value<String?> bankIfsc = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
+                Value<String?> upiId = const Value.absent(),
+                Value<String?> challanPrefix = const Value.absent(),
+                Value<String?> slipFooter = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -32802,6 +34107,25 @@ class $$BusinessProfilesTableTableManager
                 address: address,
                 logoAttachmentId: logoAttachmentId,
                 defaultBillingMode: defaultBillingMode,
+                isConfigured: isConfigured,
+                businessType: businessType,
+                gstin: gstin,
+                pan: pan,
+                udyamNo: udyamNo,
+                email: email,
+                whatsapp: whatsapp,
+                city: city,
+                stateCode: stateCode,
+                pinCode: pinCode,
+                latitude: latitude,
+                longitude: longitude,
+                bankAccountName: bankAccountName,
+                bankAccountNo: bankAccountNo,
+                bankIfsc: bankIfsc,
+                bankName: bankName,
+                upiId: upiId,
+                challanPrefix: challanPrefix,
+                slipFooter: slipFooter,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

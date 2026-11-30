@@ -383,9 +383,24 @@ final class _DataHealthView extends StatelessWidget {
                               description: l10n.dataHealthCleanOrphansDesc,
                               busy: state.isMaintenanceBusy,
                               enabled: report.orphanMediaPaths.isNotEmpty,
-                              onRun: () => context
-                                  .read<DataHealthCubit>()
-                                  .cleanOrphanMedia(),
+                              onRun: () async {
+                                final cubit = context.read<DataHealthCubit>();
+                                final ok = await AppConfirmChanges.show(
+                                  context,
+                                  title: l10n.confirmCleanMediaTitle,
+                                  message: l10n.confirmCleanMediaMessage,
+                                  confirmLabel:
+                                      l10n.dataHealthCleanOrphansAction,
+                                  isDestructive: true,
+                                  rows: [
+                                    ConfirmRow(
+                                      l10n.confirmFieldQty,
+                                      '${report.orphanMediaPaths.length}',
+                                    ),
+                                  ],
+                                );
+                                if (ok) await cubit.cleanOrphanMedia();
+                              },
                             ),
                           ],
                           const AppDivider(height: AppSpacing.lg),

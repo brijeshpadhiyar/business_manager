@@ -1,0 +1,198 @@
+================================================================================
+FILE 04: LOTS, DESIGNS, COLOURS, VISUAL PICKER & INVENTORY OVERVIEW
+================================================================================
+Module Scope    : LotListPage, LotCreatePage, LotDetailPage, LotColourDetailPage,
+                  DesignsColoursPage, VisualColourPickerSheet,
+                  InventoryOverviewPage
+Routes Covered  : '/lots', '/lots/new', '/lots/:id', '/lots/:id/colours/:colourId',
+                  '/designs-colours', '/inventory'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-LOT-001: Lot List Search, Status Filters, Sorting & Archived Lot Isolation
+--------------------------------------------------------------------------------
+Precondition    : At least 2 Active lots, 1 Completed lot, and 1 Archived lot.
+Steps           :
+  1. Open `Lots` tab (`/lots`).
+  2. Verify summary strip shows `All`, `Active`, `Completed` counts.
+  3. Tap `All` filter chip -> verify Active + Completed lots show, Archived lot
+     does NOT appear under `All`.
+  4. Tap `Active`, `Completed`, and `Archived` filter chips one by one.
+  5. Type lot number, title, or notes text in search box (`220ms` debounce).
+  6. Test on Tablet/Foldable (`>= 840dp` width) for side-by-side detail pane.
+Expected Result :
+  - `All` excludes archived lots; `Archived` displays archived lots specifically.
+  - Default sort is newest Lot Date first; mobile (`< 600dp`) shows card list.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-002: Create Lot — Designs Mode, Colour-Only Mode & Validation
+--------------------------------------------------------------------------------
+Precondition    : On Lots tab. Tap FAB `New Lot` (`/lots/new`).
+Steps           :
+  1. Leave Lot Number blank and tap Save -> verify inline required validation
+     and focus jumps to invalid field.
+  2. Try whitespace-only `"   "` in Lot Number -> verify rejected.
+  3. Enter existing active Lot Number (exact match, e.g., `"LOT-101"`) -> Save ->
+     verify duplicate error `"An active lot with this lot number already exists."`
+     *Note: SQLite index `idx_lots_number_active` is exact-match on creation.*
+  4. Test **Empty Lot** creation (0 designs, 0 colours) with Lot Number
+     `"LOT-EMPTY"`, Title `"Sample"`, IST Date today -> Save -> verify allowed!
+  5. Create Lot `"LOT-D1"` in **With Design(s)** mode:
+     - Tap `Add New Design`, enter `"D-100"`, Default Price `350.50` -> Save.
+     - Try adding `"d-100"` again inside same lot -> verify duplicate blocked!
+     - Also test `Select Existing Design` dropdown (excludes `__NO_DESIGN__`).
+     - Tap `Colours` -> pick 2 colours in VisualColourPickerSheet -> test +/-
+       `AppQuantityField`, enter price `350.50`. Test invalid 3 decimals (`10.999`)
+       -> verify rejected (max 2 decimals).
+  6. Create Lot `"LOT-C1"` in **Colour-Only (No Design)** mode:
+     - Switch chip to `Colour-Only (No Design)` -> `Add Colours` -> pick Red
+       (50 pcs @ ₹300) -> Save.
+     - Verify top live summary updates Colours count, Total Qty, and Total Value.
+Expected Result :
+  - Both With-Designs and Colour-Only (`__NO_DESIGN__`) save cleanly.
+  - Initial quantities immediately credit `Available Good Stock`.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-003: Create Lot with Section 3 Initial Work Stage Assignments
+--------------------------------------------------------------------------------
+Precondition    : At least 1 active Work Stage (e.g., Cutting) and 1 active Worker.
+Steps           :
+  1. On `LotCreatePage`, add Design `"D-10"` with Colour `"Blue"` Qty `80`.
+  2. Notice `3. Initial Work Stage Assignments (Optional)` -> tap `Add Assignment`.
+  3. Select SKU `D-10 • Blue`, Stage `Cutting`, Worker `Kiran`, Qty `50`,
+     Locked Rate `12.00` -> Add.
+  4. Try adding another assignment for `40 pcs` on the same SKU (`50 + 40 > 80`)
+     -> Save Lot.
+  5. Adjust second assignment to `30 pcs` -> Save Lot.
+Expected Result :
+  - Step 4: Over-issuing across initial assignments (`90 > 80`) is blocked.
+  - Step 5: Lot saves atomically with `0` Available Good and `80` Pending w/
+    Workers, auto-creates `MemberProcesses` link if missing, creates `JobProcess`
+    (`DISPATCHED`) and `ProcessHandover` (`DSP-...`, `PENDING_RECEIPT`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-004: Lot Photos (Camera, Gallery, Zoom Viewer & Soft Delete)
+--------------------------------------------------------------------------------
+Precondition    : Lot Detail (`/lots/:id`) open on Android/iOS mobile.
+Steps           :
+  1. Tap `Camera` button -> take a photo -> verify App Lock does NOT trigger when
+     returning from Camera (`runWithSystemPicker`) -> verify thumbnail appears
+     in 112x112 horizontal strip.
+  2. Tap `Gallery` button -> pick an image -> verify second thumbnail appears.
+  3. Tap a thumbnail -> verify full-screen `InteractiveViewer` opens -> pinch
+     to zoom -> close dialog.
+  4. Tap `X` on a thumbnail -> confirm delete -> verify thumbnail disappears.
+Expected Result :
+  - Photos save privately in app media storage with SHA-256 checksums.
+  - Deleting soft-deletes attachment row + logs `SOFT_DELETE` audit entry.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-005: Lot Detail — Designs/Colours CRUD, Quantity Guard & Completed Guard
+--------------------------------------------------------------------------------
+Precondition    : Lot with Design `D-1` -> Colour `Navy` (Initial `50`, Issued `30`
+                  so `20` Available, `30` With Workers).
+Steps           :
+  1. Edit `Navy` colour -> change Initial Qty to `25` (below committed `30`).
+  2. Edit `Navy` colour -> change Initial Qty to `40` (above `30`) -> Save.
+  3. Try `Edit Lot` -> change Status from `Active` to `Completed` while `30 pcs`
+     are still pending with workers (or Pending QC).
+  4. Return/settle all 30 pcs so pending = 0 & Pending QC = 0 -> Edit Lot -> mark
+     `Completed` -> Save.
+  5. Test Search inside Lot Detail (filters designs/colours dynamically).
+  6. Tap `Add Design` and `Add Colour (No Design)` on Lot Detail; also test
+     Delete Design / Delete Colour confirmation dialogs.
+Expected Result :
+  - Step 1: Blocked with `quantity_below_committed_stock`!
+  - Step 2: Succeeds (`40 - 30 = 10` Available Good).
+  - Step 3: Blocked with `lot_has_unreconciled_quantities`!
+  - Step 4: Succeeds; lot status becomes `Completed`.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-006: Lot Archive, 6-Second Undo & Unarchive Conflict Guard
+--------------------------------------------------------------------------------
+Precondition    : Active Lot `"LOT-ARCH"` exists.
+Steps           :
+  1. Open `"LOT-ARCH"` -> tap Archive icon (or Overflow Menu -> Archive Lot) ->
+     confirm destructive dialog.
+  2. Within 6 seconds, tap `"Undo"` on the floating success snackbar.
+  3. Verify `"LOT-ARCH"` is active again!
+  4. Archive `"LOT-ARCH"` again (do NOT tap Undo).
+  5. Create a NEW active lot with number `"lot-arch"` (different case).
+  6. Go to Lots tab -> `Archived` filter chip -> tap `"LOT-ARCH"` -> confirm
+     Unarchive dialog.
+  7. Archive the conflicting `"lot-arch"` lot, then tap `"LOT-ARCH"` under
+     `Archived` -> confirm Unarchive.
+Expected Result :
+  - Step 2: 6-sec Undo immediately restores lot and writes `REACTIVATE` audit.
+  - Step 6: Unarchive blocks with `duplicate_lot_number` (case-insensitive!).
+  - Step 7: Unarchive succeeds once no active duplicate exists.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-007: Lot Colour Detail Page & Visual Colour Picker Sheet
+--------------------------------------------------------------------------------
+Precondition    : Lot with multiple designs/colours and active job process stages.
+Steps           :
+  1. On Lot Detail, tap any colour card (`_PremiumLotColourCard`) -> opens
+     `LotColourDetailPage` (`/lots/:id/colours/:colourId`).
+  2. Verify Colour Hero (HEX + RGB), 4 KPI tiles (`Available`, `Pending`,
+     `Completed / Handed Over`, `Total Production Cost`), Stage-wise Breakdown,
+     Worker-wise Distribution, Colour Cost Summary, and Movement History.
+  3. Tap `Manage Work Stages for <colour>` -> opens `JobProcessRoutingPage`
+     pre-filtered to that exact colour!
+  4. Open `VisualColourPickerSheet` from any Design (`Colours` button):
+     - Verify 21 default textile colours appear (`Red` .. `Black`).
+     - Verify `Recently Used` strip shows recently chosen colours at top.
+     - Verify colours already in this design show `'Added'` and tap is disabled.
+     - Tap `Custom` -> test RGB sliders syncing HEX `#RRGGBB`, enter empty name
+       (blocked), duplicate name (blocked), valid unique custom colour -> Save.
+     - Long-press an existing colour swatch chip -> verify `Edit Colour` dialog!
+Expected Result :
+  - `LotColourDetailPage` filters strictly to that SKU.
+  - `VisualColourPickerSheet` enforces valid HEX, unique names, updates
+    `lastUsedAt`, and supports multi-colour batch entry.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-LOT-008: Designs & Colours Master Catalog (`/designs-colours`)
+--------------------------------------------------------------------------------
+Precondition    : Multiple active lots using shared design names & colours.
+Steps           :
+  1. Open `More -> Designs & Colours`.
+  2. Inspect `Designs` tab -> tap a design card/row -> verify bottom sheet lists
+     all Lots & Colours using that design with historical prices -> tap a link
+     to navigate to that Lot Detail.
+  3. Switch to `Colour Catalog` tab -> verify cross-lot usage count, total
+     initial qty, min/max price range, and related designs.
+  4. Tap `Add Colour` FAB/button or tap an existing colour to edit Name/HEX via
+     12 preset swatches or HEX input.
+Expected Result :
+  - Search filters across design names, colour names, lot numbers, and HEX.
+  - Sentinel `__NO_DESIGN__` never leaks into the Designs tab.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-INV-001: Initial Inventory Overview vs Live 6-Bucket Stock Verification
+--------------------------------------------------------------------------------
+Precondition    : At least 1 Lot with Initial = `100`, Issued = `40`,
+                  Pending QC = `10`, Damaged = `5`, Lost = `2`, Dispatched = `15`.
+Steps           :
+  1. Open `More -> Inventory` (`/inventory`).
+  2. Inspect header note & all 3 sub-tabs (`Lot-wise`, `Design-wise`,
+     `Colour-wise`).
+  3. Tap `Stock Movements` button -> inspect Tab 1 `Live Stock` (`/stock`).
+  4. Open Dashboard -> `Inventory & Production Health`.
+Expected Result :
+  - `/inventory` shows **Initial Recorded Quantities** (`100 pcs`) across active
+    lots/designs/colours (does NOT decrease after issue/dispatch — by design,
+    with explanatory note `"Open Stock Movements for live balances."`).
+  - `/stock` (`Live Stock`) and Dashboard (`Stock Health`) show live 6 buckets:
+    Available Good = `28`, Pending w/ Workers = `40`, Pending QC = `10`,
+    Damaged = `5`, Lost = `2`, Dispatched = `15` (Sum = `100`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

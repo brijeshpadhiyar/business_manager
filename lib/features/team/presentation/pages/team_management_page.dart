@@ -162,6 +162,28 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
                   onPressed: saving
                       ? null
                       : () async {
+                          final ok = await AppConfirmChanges.show(
+                            ctx,
+                            title: l10n.confirmCreateTitle,
+                            confirmLabel: l10n.teamCreateInviteAction,
+                            rows: [
+                              ConfirmRow(
+                                l10n.settingsTeamTitle,
+                                _roleLabel(ctx, selectedRole),
+                              ),
+                              if (phoneCtrl.text.trim().isNotEmpty)
+                                ConfirmRow(
+                                  l10n.teamInvitePhoneOptionalLabel,
+                                  phoneCtrl.text.trim(),
+                                ),
+                              if (emailCtrl.text.trim().isNotEmpty)
+                                ConfirmRow(
+                                  l10n.teamInviteEmailOptionalLabel,
+                                  emailCtrl.text.trim(),
+                                ),
+                            ],
+                          );
+                          if (!ok || !sheetCtx.mounted) return;
                           setSheetState(() => saving = true);
                           try {
                             final created = await _repo.createInvite(
@@ -247,6 +269,22 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
               onPressed: saving
                   ? null
                   : () async {
+                      final ok = await AppConfirmChanges.showDiff(
+                        ctx,
+                        title: l10n.confirmSaveTitle,
+                        confirmLabel: l10n.teamChangeRoleAction,
+                        info: [
+                          ConfirmRow(l10n.confirmFieldName, member.bestLabel),
+                        ],
+                        rows: [
+                          ConfirmRow.diff(
+                            l10n.settingsTeamTitle,
+                            _roleLabel(ctx, member.role),
+                            _roleLabel(ctx, selectedRole),
+                          ),
+                        ],
+                      );
+                      if (!ok || !sheetCtx.mounted) return;
                       setSheetState(() => saving = true);
                       try {
                         await _repo.updateMemberRole(
@@ -266,10 +304,7 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
                           setSheetState(() => saving = false);
                           AppFeedback.showError(
                             sheetCtx,
-                            ValidationLocalizer.describeError(
-                              sheetCtx.l10n,
-                              e,
-                            ),
+                            ValidationLocalizer.describeError(sheetCtx.l10n, e),
                           );
                         }
                       }
@@ -312,6 +347,13 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
                     : () async {
                         final raw = codeCtrl.text.trim();
                         if (raw.isEmpty) return;
+                        final ok = await AppConfirmChanges.show(
+                          ctx,
+                          title: l10n.confirmApplyTitle,
+                          confirmLabel: l10n.teamJoinWorkspaceAction,
+                          rows: [ConfirmRow(l10n.teamInviteCodeLabel, raw)],
+                        );
+                        if (!ok || !sheetCtx.mounted) return;
                         setSheetState(() => saving = true);
                         try {
                           await _repo.redeemInviteCode(raw);
@@ -509,6 +551,29 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
                                             label: l10n.teamRevokeAction,
                                             variant: AppButtonVariant.text,
                                             onPressed: () async {
+                                              final ok =
+                                                  await AppConfirmChanges.show(
+                                                    context,
+                                                    title:
+                                                        l10n.confirmRevokeTitle,
+                                                    confirmLabel:
+                                                        l10n.teamRevokeAction,
+                                                    isDestructive: true,
+                                                    rows: [
+                                                      ConfirmRow(
+                                                        l10n.confirmFieldName,
+                                                        _members[i].bestLabel,
+                                                      ),
+                                                      ConfirmRow(
+                                                        l10n.settingsTeamTitle,
+                                                        _roleLabel(
+                                                          context,
+                                                          _members[i].role,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                              if (!ok || !mounted) return;
                                               setState(() => _busy = true);
                                               try {
                                                 await _repo.revokeMember(
@@ -618,6 +683,28 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
                                                 label: l10n.teamRevokeAction,
                                                 variant: AppButtonVariant.text,
                                                 onPressed: () async {
+                                                  final ok = await AppConfirmChanges.show(
+                                                    context,
+                                                    title:
+                                                        l10n.confirmRevokeTitle,
+                                                    confirmLabel:
+                                                        l10n.teamRevokeAction,
+                                                    isDestructive: true,
+                                                    rows: [
+                                                      ConfirmRow(
+                                                        l10n.teamInviteCodeLabel,
+                                                        _invites[i].code,
+                                                      ),
+                                                      ConfirmRow(
+                                                        l10n.settingsTeamTitle,
+                                                        _roleLabel(
+                                                          context,
+                                                          _invites[i].role,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                  if (!ok || !mounted) return;
                                                   await _repo.revokeInvite(
                                                     _invites[i].id,
                                                   );

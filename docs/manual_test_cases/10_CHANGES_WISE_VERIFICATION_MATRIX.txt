@@ -1,0 +1,223 @@
+================================================================================
+FILE 10: CHANGES-WISE REGRESSION & VERIFICATION MATRIX
+================================================================================
+Purpose         : Targeted mobile test cases organized strictly by recent Git
+                  commits and release versions so you can verify every single
+                  change made in v2.1, v2.0, v1.8, and v1.5.
+================================================================================
+
+================================================================================
+SECTION A — COMMIT `61bc571` ("last change 2.1")
+================================================================================
+Changed Areas: Theme Presets, Surface Styles, Auto Density, Haptics, Edge-to-Edge
+               System Bars, Tone Fallback Badges, WorkerForm Badge Wrap,
+               Master-Detail >= 840dp, Glass Focus/Hover, Locale Typography.
+
+[ ] TC-CHG-61B-01: 4 Color Theme Presets & Palette Harmonization
+    - Go to Settings -> Appearance -> tap each preset (`Indigo Thread`,
+      `Emerald Mint`, `Midnight Cyan`, `Royal Saffron`) in BOTH Light & Dark.
+    - Expected: Canvas background, card borders, hero gradient, primary buttons,
+      and active bottom nav tab adopt the preset without clashing with green
+      (`Good`), amber (`Pending`), or red (`Damaged`) badges.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-02: 3 Surface Styles (`Modern Glass`, `Liquid Aurora`, `Classic`)
+    - Switch Surface Style across all 3 options and inspect Live Preview card,
+      Dashboard cards, and Bottom Nav bar.
+    - Expected: `Classic Solid` renders crisp opaque surfaces (zero heavy blur);
+      `Liquid Aurora` / `Modern Glass` render clean readable frosted glass.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-03: `UiDensityMode.auto` & Compact vs Comfortable on Mobile
+    - Select `Auto (Device Smart)` in Appearance Settings on mobile phone.
+    - Expected: Mobile Android/iOS resolves to `Comfortable` (`48dp` touch
+      targets). Switching manually to `Compact` tightens row/card padding while
+      clamping text scale `[0.9, 1.25]`.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-04: Mobile Tactile Haptics (`AppHaptics`)
+    - Tap Bottom Nav tabs (`Dashboard`, `Lots`, `Stock`, `Workers`, `More`),
+      tap `-`/`+` on `AppQuantityField`, and tap digits on `PinKeypad`.
+    - Expected: Subtle selection haptic click fires on Android/iOS (verify
+      device vibration/touch feedback is enabled in OS settings).
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-05: Edge-to-Edge Android Status Bar & System Navigation Bar
+    - Check top Android status bar & bottom gesture/3-button bar in Light & Dark
+      across all 4 theme presets.
+    - Expected: Status bar is transparent; system navigation bar matches preset
+      canvas color (`palette.canvasFor(brightness)`); status/nav icons flip
+      dark-on-light and light-on-dark cleanly (`AnnotatedRegion`).
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-06: Automatic Tone Fallback Icons (`AppStatusBadge`)
+    - Check Good, Pending, Damaged, Info, and Reversed badges across Stock,
+      Dashboard, Lots, Cashbook, and Reports.
+    - Expected: Badges show crisp tone glyphs (check, clock, warning, info) for
+      colorblind-safe scanning; Reversed rows display distinct `reversed` tone.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-07: Narrow Mobile `WorkerFormPage` Rate Badge Wrapping Fix
+    - Open `/workers/new` on a narrow ~360dp phone, switch language to Gujarati
+      (`gu`), and enable multiple Work Stages with/without custom rates.
+    - Expected: `Custom Rate` / `Inherits Default` / `Rate Optional` badges wrap
+      cleanly on the right (`Flexible(flex: 2)`) with ZERO right-edge overflow!
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-08: Locale-Aware Typography (`NotoSansGujarati` vs Native Sans)
+    - Switch between English and Gujarati and inspect numbers, headings, and
+      Gujarati conjuncts/matras on Dashboard, Cashbook, and Reports.
+    - Expected: Gujarati uses bundled `NotoSansGujarati` cleanly; English uses
+      crisp system font (`Roboto` on Android) with tabular numerals.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-09: Tablet Landscape Master-Detail at `>= 840dp` Breakpoint
+    - Test Lots, Workers, and Parties on a tablet landscape (`840..1023dp` and
+      `>= 1024dp`).
+    - Expected: Split-pane activates at `840dp+` (`38/62` below 1024dp, `40/60`
+      at >= 1024dp).
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-61B-10: Glass Tap Scale (`AppPressable`) & `AppMasterDetailSplit`
+    - Tap interactive glass cards (Dashboard tiles, Quick Actions, list cards).
+    - Expected: Subtle `0.982` press scale feedback without visual flicker.
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION B — COMMIT `2caa4c2` ("Changed system design")
+================================================================================
+Changed Areas: MasterDetailSplit, ActionOverflowMenu, DateGroupHeader,
+               QuantityField, Collapsible Headers, AppProportionBar expansion.
+
+[ ] TC-CHG-2CA-01: `AppActionOverflowMenu` on Detail Pages & Inspection Queue
+    - Open `LotDetailPage`, `WorkerDetailPage`, `PartyDetailPage`, and
+      `InspectionQueuePage`.
+    - Expected: Secondary actions sit cleanly inside the 48dp `...` overflow
+      menu (with destructive red styling on Archive/Deactivate) keeping primary
+      buttons uncrowded on mobile.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-2CA-02: `AppDateGroupHeader` IST Day Grouping
+    - Open `WorkerLedgerPage`, `CashbookPage` (All tab), and `PartyDetailPage`
+      (Ledger tab) with entries across Today, Yesterday, and older dates.
+    - Expected: Entries group under crisp `Today`, `Yesterday`, and localized
+      date headers with divider lines.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-2CA-03: `AppQuantityField` (+/- Steppers) Rollout
+    - Test `+` / `-` buttons on `LotCreatePage` colour rows, `StockIssuePage`
+      Step 3, `StockSettlementPage` (Good/Damaged/Lost/Shortage), and
+      `DispatchChallanFormPage` line items.
+    - Expected: 48dp touch buttons increment/decrement smoothly and clamp at min
+      and max limits.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-2CA-04: Collapsible Headers on Heavy Analytics & History Screens
+    - Scroll `LotListPage`, `WorkerListPage`, `PartiesListPage`, `CashbookPage`,
+      `InspectionQueuePage`, `ProductionHistoryDashboardPage`, and `ReportsPage`.
+    - Expected: Top summary strips collapse smoothly while search/filter/tab bars
+      pin cleanly (unless short landscape height < 480dp).
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION C — COMMIT `66341aa` ("V2.1" UI & Charts)
+================================================================================
+Changed Areas: AppProportionBar, Interactive ReportTrendChart, Mobile More
+               Pinned Shortcuts, Dashboard Above-the-Fold, Sticky Bottom Bar.
+
+[ ] TC-CHG-663-01: `AppProportionBar` Visual Accuracy
+    - Inspect stacked proportion bars on: Dashboard Stock Health, Lot Detail
+      colour cards, Lot P&L section, Cashbook (Inflow/Outflow & Expenses), and
+      Reports (Parties P&L & Cashbook P&L).
+    - Expected: Bar segment widths accurately match values; zero-value segments
+      do not render gaps; legends wrap cleanly in Gujarati on 360dp phones.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-663-02: Interactive `ReportTrendChart` Touch & Drag Inspection
+    - Open Dashboard (`This Week's Production`) or Reports (`Business Insights`).
+    - Tap a bar, then drag your finger horizontally across bars on mobile.
+    - Expected: Floating tooltip pill dynamically updates (`<Day/Week>: <Issued>
+      / <Good>`) following touch without fighting vertical scroll.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-663-03: Mobile `More` Pinned Shortcuts Strip
+    - Tap `More` in mobile Bottom Nav Bar.
+    - Expected: Top `Pinned Shortcuts` strip displays `Parties & Dispatch`,
+      `Cashbook & Expenses` (when permitted), `Labour & Payments`, and `Reports`
+      for 1-tap access without scrolling grouped sections.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-663-04: `AppScaffold` Sticky Bottom Bar Above Soft Keyboard
+    - Open `StockIssuePage`, `StockSettlementPage`, `ExpenseFormPage`,
+      `PaymentFormPage`, `PartyFormPage`, and `DispatchChallanFormPage`.
+    - Tap a text input to open soft keyboard.
+    - Expected: Sticky CTA (`bottomAction`) rises smoothly above the keyboard and
+      never gets double-padded or hidden behind system bar.
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION D — COMMIT `6adacc3` (Cashbook & Workshop Expenses, Schema v13)
+================================================================================
+[ ] TC-CHG-6AD-01: Schema v13 Upgrade (if upgrading existing v12 DB on phone)
+    - Upgrade app over existing v12 install -> verify existing lots/workers/
+      parties remain intact, `workshop_expenses` and `cashbook_entries` work,
+      and `Data Health` reports `Healthy`.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-6AD-02: End-to-End Cashbook, Expenses, Partial Bills & True Net Profit
+    - Verify Opening Balances, 8 expense categories, Paid vs Unpaid bills,
+      partial bill settlements, receipt attachments, Cash<->Bank transfers,
+      Capital/Drawings, Worker Payment + Party Receipt sync, and Reports ->
+      `Cashbook & Net Profit`. (See File 07 `TC-CASH-001`..`004`.)
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-6AD-03: Cashbook Role Restrictions (Owner vs Accountant vs Manager)
+    - Verify Manager sees Paid+Cash forced in ExpenseFormPage and has no
+      Opening Balances / Transfer / Reversal buttons; Accountant can do non-cash
+      & transfers but not Opening Balances; QC Inspector has no Cashbook access.
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION E — COMMIT `49b74ba` (v2.0 Parties, Dispatch, Lot P&L, Team & Polish)
+================================================================================
+[ ] TC-CHG-49B-01: Parties, Dispatch Challans, Good/Damaged Returns & Khata
+    - Verify all workflows in File 08 `TC-PRTY-001`..`004`.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-49B-02: Lot Direct Costs & Realized Lot Profit & Loss (`LotPnlSection`)
+    - Verify `TC-PRTY-005` including multi-lot proportional revenue attribution.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-49B-03: Lot Archive 6-Second Undo & `Archived` Filter Restore
+    - Verify `TC-LOT-006` (case-insensitive unarchive duplicate guard + audit).
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-49B-04: Owner-Only Change Member Role UI & Party Receivable Reminder
+    - Verify `TC-TEAM-001` role dropdown change & Notification ID `1006`.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-49B-05: 100% Gujarati/English Localization of Production Timelines
+    - Switch to Gujarati and verify `LotTimelinePage`, `ProductionHistory`, and
+      `ProductionTransactionDetailPage` show zero raw `traceCode` or DB enums.
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION F — EARLIER MAJOR MILESTONES (v1.8 & v1.5 CORE VERIFICATION)
+================================================================================
+[ ] TC-CHG-V18-01: Data Health & Reconciliation Center (`/settings/data-health`)
+    - Verify SQLite integrity, FK check, Golden Stock Equation, Ledger Parity,
+      Orphan Media cleanup, WAL Checkpoint. (See `TC-BKUP-002`.)
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-V18-02: Bilingual Karigar Slips (PNG / WhatsApp Text / HTML-PDF)
+    - Verify `TC-SLIP-001` across all 4 Karigar + 3 Party slip types.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-V18-03: 12-Chapter Voice-Narrated Spotlight Guide & Help Hub
+    - Verify `TC-GUIDE-001`..`003`.
+      Notes: _________________________________________________________________
+
+[ ] TC-CHG-V15-01: Google / Phone OTP Auth, 36-Table Sync & Conflict Inspector
+    - Verify `TC-AUTH-001`, `TC-SYNC-001`.
+      Notes: _________________________________________________________________
+================================================================================

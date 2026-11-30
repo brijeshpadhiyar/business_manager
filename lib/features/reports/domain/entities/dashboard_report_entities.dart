@@ -66,10 +66,18 @@ final class DashboardSnapshot {
     this.bankBalancePaise = 0,
     this.todayExpensesPaise = 0,
     this.unpaidBillsPaise = 0,
+    this.isBusinessConfigured = false,
+    this.businessProfilePercent = 0,
   });
 
   final String businessNameEn;
   final String businessNameGu;
+
+  /// First-launch business setup has been completed.
+  final bool isBusinessConfigured;
+
+  /// How complete the business profile is, 0–100.
+  final int businessProfilePercent;
   final int totalLots;
   final int totalDesigns;
   final int totalColours;

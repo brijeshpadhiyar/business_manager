@@ -75,6 +75,23 @@ final class SlipPreviewCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  if (slip.businessLogo != null &&
+                      slip.businessLogo!.isNotEmpty) ...[
+                    Container(
+                      width: 40,
+                      height: 40,
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Image.memory(
+                        slip.businessLogo!,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,6 +105,21 @@ final class SlipPreviewCard extends StatelessWidget {
                             fontFamily: 'NotoSansGujarati',
                           ),
                         ),
+                        for (final line in [
+                          slip.businessAddress,
+                          slip.businessGstin == null
+                              ? null
+                              : 'GSTIN ${slip.businessGstin}',
+                        ])
+                          if (line != null && line.trim().isNotEmpty)
+                            Text(
+                              line.trim(),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.88),
+                                fontSize: 10,
+                                fontFamily: 'NotoSansGujarati',
+                              ),
+                            ),
                         if (slip.businessPhone != null &&
                             slip.businessPhone!.isNotEmpty)
                           Text(

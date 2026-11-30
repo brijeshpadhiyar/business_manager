@@ -426,6 +426,7 @@ final class AdvancedReportsBundle {
     required this.filterOptions,
     required this.businessNameEn,
     required this.businessNameGu,
+    this.businessDetailsLine,
     required this.generatedAtUtcMillis,
     required this.dailyRows,
     required this.dailyTotalIssued,
@@ -454,6 +455,9 @@ final class AdvancedReportsBundle {
   final ReportFilterOptions filterOptions;
   final String businessNameEn;
   final String businessNameGu;
+
+  /// Address, phone and GSTIN printed under the name on report PDFs.
+  final String? businessDetailsLine;
   final int generatedAtUtcMillis;
   final List<DailyReportRow> dailyRows;
   final int dailyTotalIssued;
@@ -487,6 +491,7 @@ final class AdvancedReportsBundle {
     filterOptions: filterOptions,
     businessNameEn: businessNameEn,
     businessNameGu: businessNameGu,
+    businessDetailsLine: businessDetailsLine,
     generatedAtUtcMillis: generatedAtUtcMillis,
     dailyRows: dailyRows,
     dailyTotalIssued: dailyTotalIssued,

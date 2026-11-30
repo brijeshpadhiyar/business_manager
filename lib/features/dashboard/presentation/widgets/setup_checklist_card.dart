@@ -35,8 +35,8 @@ final class _SetupChecklistCardState extends State<SetupChecklistCard> {
   }
 
   bool get _profileCustomized =>
-      widget.snapshot.businessNameEn != 'Business Manager' ||
-      widget.snapshot.businessNameGu != 'બિઝનેસ મેનેજર';
+      widget.snapshot.isBusinessConfigured &&
+      widget.snapshot.businessProfilePercent >= 100;
 
   bool get _hasProcesses => widget.snapshot.activeProcessesCount > 0;
   bool get _hasWorkers => widget.snapshot.activeWorkersCount > 0;
@@ -113,7 +113,10 @@ final class _SetupChecklistCardState extends State<SetupChecklistCard> {
             const AppGap.sm(),
             _ChecklistStepTile(
               done: _profileCustomized,
-              label: l10n.setupStepProfile,
+              label: _profileCustomized
+                  ? l10n.setupStepProfile
+                  : '${l10n.setupStepProfile} — '
+                        '${l10n.profileCompletePercent(widget.snapshot.businessProfilePercent)}',
               onTap: () =>
                   widget.onNavigate(RoutePaths.settingsBusinessProfile),
             ),

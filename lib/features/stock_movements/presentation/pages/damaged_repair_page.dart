@@ -99,6 +99,32 @@ final class _DamagedRepairPageState extends State<DamagedRepairPage> {
     final l10n = context.l10n;
     final qty = AppValidators.parseQuantityExact(_qtyCtrl.text).value;
     if (qty == null) return;
+    final colour = _damagedBalances
+        .where((b) => b.designColourId == _selectedColourId)
+        .firstOrNull;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmRepairTitle,
+      rows: [
+        if (colour != null)
+          ConfirmRow(
+            l10n.stockSelectColourLabel,
+            '${colour.lotNumber} • ${colour.designName} • ${colour.colourName}',
+          ),
+        ConfirmRow(l10n.stockRepairQuantityLabel, '$qty'),
+        ConfirmRow(l10n.stockRepairReasonLabel, _reasonCtrl.text.trim()),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAtUtc,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.stockNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
 
     setState(() {
       _saving = true;

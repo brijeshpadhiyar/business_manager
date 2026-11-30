@@ -14,6 +14,9 @@ import 'package:business_manager/core/theme/theme_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/features/auth/domain/entities/auth_entities.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/widgets/app_confirm_changes.dart';
+import 'package:business_manager/features/business_profile/presentation/business_setup_status.dart';
 import 'package:business_manager/features/guidance/presentation/bloc/guide_cubit.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/guide_spotlight_host.dart';
 import 'package:business_manager/features/security/domain/entities/security_entities.dart';
@@ -67,6 +70,8 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
 
   void _onSessionReloaded() {
     if (!mounted) return;
+    // A restore may replace the business profile.
+    getIt<BusinessSetupStatus>().refresh();
     final oldRouter = _router;
     setState(() {
       _router = createAppRouter(widget.config);
@@ -113,6 +118,12 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                 );
               },
             ),
+            // A sync pull may bring a configured business profile from the
+            // cloud; re-check so first-launch setup lifts on its own.
+            BlocListener<SyncCubit, SyncState>(
+              listenWhen: (prev, curr) => prev.phase != curr.phase,
+              listener: (context, _) => getIt<BusinessSetupStatus>().refresh(),
+            ),
             BlocListener<SyncCubit, SyncState>(
               listenWhen: (prev, curr) =>
                   prev.phase != curr.phase &&
@@ -125,12 +136,34 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                 if (navCtx == null || !navCtx.mounted) return;
                 _mergeDialogOpen = true;
                 try {
-                  final choice = await FirstLoginMergeDialog.show(
-                    navCtx,
-                    syncState.pendingMergeSummary!,
-                  );
-                  if (choice != null && mounted) {
+                  // Choices that replace data ask once more; cancelling goes
+                  // back to the choice dialog.
+                  while (true) {
+                    if (!navCtx.mounted) break;
+                    final choice = await FirstLoginMergeDialog.show(
+                      navCtx,
+                      syncState.pendingMergeSummary!,
+                    );
+                    if (choice == null || !mounted || !navCtx.mounted) break;
+                    if (choice != FirstLoginMergeChoice.mergeBoth) {
+                      final l10n = navCtx.l10n;
+                      final keepCloud =
+                          choice == FirstLoginMergeChoice.keepCloudOnly;
+                      final ok = await AppConfirmChanges.show(
+                        navCtx,
+                        title: l10n.confirmMergeTitle,
+                        message: keepCloud
+                            ? l10n.syncKeepCloudDesc
+                            : l10n.syncKeepLocalDesc,
+                        confirmLabel: keepCloud
+                            ? l10n.syncKeepCloudAction
+                            : l10n.syncKeepLocalAction,
+                        isDestructive: true,
+                      );
+                      if (!ok) continue;
+                    }
                     await getIt<SyncCubit>().resolveFirstLoginMerge(choice);
+                    break;
                   }
                 } finally {
                   _mergeDialogOpen = false;

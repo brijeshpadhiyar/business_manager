@@ -93,6 +93,44 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
       return;
     }
 
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmPaymentTitle,
+      rows: [
+        if (_detail != null)
+          ConfirmRow(l10n.partyNameLabel, _detail!.party.name),
+        ConfirmRow(l10n.accountingPaymentTypeLabel, switch (_paymentType) {
+          PartyPaymentType.receipt => l10n.partyPaymentTypeReceipt,
+          PartyPaymentType.advance => l10n.partyPaymentTypeAdvance,
+          PartyPaymentType.refund => l10n.partyPaymentTypeRefund,
+          PartyPaymentType.reversal => l10n.stockTypeReversal,
+        }),
+        ConfirmRow(
+          l10n.lotDirectCostAmountLabel,
+          MoneyFormatter.formatPaise(amountPaise),
+        ),
+        ConfirmRow(l10n.accountingPaymentModeLabel, switch (_paymentMode) {
+          PartyPaymentMode.cash => l10n.accountingModeCash,
+          PartyPaymentMode.upi => l10n.accountingModeUpi,
+          PartyPaymentMode.bankTransfer => l10n.accountingModeBank,
+          PartyPaymentMode.cheque => l10n.accountingModeCheque,
+          PartyPaymentMode.other => l10n.accountingModeOther,
+        }),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAt,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_refCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.txnReferenceLabel, _refCtrl.text.trim()),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.lotNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
+
     setState(() => _isSaving = true);
     try {
       final payment = await _repo.recordPartyPayment(

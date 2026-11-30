@@ -45,7 +45,8 @@ final class DispatchChallanFormPage extends StatefulWidget {
       _DispatchChallanFormPageState();
 }
 
-final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage> {
+final class _DispatchChallanFormPageState
+    extends State<DispatchChallanFormPage> {
   final _partyRepo = getIt<PartyRepository>();
   final _stockRepo = getIt<StockMovementRepository>();
   final _formKey = GlobalKey<FormState>();
@@ -69,12 +70,7 @@ final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage>
   @override
   void initState() {
     super.initState();
-    _dirty.watch([
-      _challanNumberCtrl,
-      _discountCtrl,
-      _chargesCtrl,
-      _notesCtrl,
-    ]);
+    _dirty.watch([_challanNumberCtrl, _discountCtrl, _chargesCtrl, _notesCtrl]);
     _load();
   }
 
@@ -244,6 +240,61 @@ final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage>
               ).paise ??
               0);
 
+    var totalPcs = 0;
+    var grossPaise = 0;
+    for (final d in drafts) {
+      totalPcs += d.quantity;
+      grossPaise += d.quantity * d.ratePaise;
+    }
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmDispatchTitle,
+      confirmLabel: l10n.dispatchSaveAction,
+      rows: [
+        ConfirmRow(l10n.dispatchSelectPartyLabel, _selectedParty!.partyName),
+        if (_challanNumberCtrl.text.trim().isNotEmpty)
+          ConfirmRow(
+            l10n.dispatchChallanNumberLabel,
+            _challanNumberCtrl.text.trim(),
+          ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAt,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        for (final row in _lines)
+          if (row.sku != null)
+            ConfirmRow(
+              '${row.sku!.lotNumber} • ${row.sku!.designName} • ${row.sku!.colourName}',
+              '${row.qtyCtrl.text.trim()} × ${row.rateCtrl.text.trim()}',
+            ),
+        ConfirmRow(l10n.lotQtyPcsLabel, '$totalPcs'),
+        ConfirmRow(
+          l10n.dispatchGrossTotalLabel,
+          MoneyFormatter.formatPaise(grossPaise),
+        ),
+        if (discountPaise > 0)
+          ConfirmRow(
+            l10n.dispatchDiscountLabel,
+            MoneyFormatter.formatPaise(discountPaise),
+          ),
+        if (otherChargesPaise > 0)
+          ConfirmRow(
+            l10n.dispatchOtherChargesLabel,
+            MoneyFormatter.formatPaise(otherChargesPaise),
+          ),
+        ConfirmRow(
+          l10n.dispatchNetTotalLabel,
+          MoneyFormatter.formatPaise(
+            grossPaise - discountPaise + otherChargesPaise,
+          ),
+        ),
+      ],
+    );
+    if (!ok || !mounted) return;
+
     setState(() => _isSaving = true);
     try {
       final view = await _partyRepo.createDispatchChallan(
@@ -298,7 +349,8 @@ final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage>
       child: AppScaffold(
         title: l10n.dispatchHeading,
         contentWidth: AppContentWidth.standard,
-        bottomAction: (_isLoading || _loadError != null || _availableSkus.isEmpty)
+        bottomAction:
+            (_isLoading || _loadError != null || _availableSkus.isEmpty)
             ? null
             : Column(
                 mainAxisSize: MainAxisSize.min,

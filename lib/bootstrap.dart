@@ -1,3 +1,4 @@
+import 'package:business_manager/features/business_profile/presentation/business_setup_status.dart';
 import 'package:business_manager/app.dart';
 import 'package:business_manager/core/config/app_config.dart';
 import 'package:business_manager/core/config/app_logger.dart';
@@ -39,6 +40,8 @@ Future<void> bootstrap(AppConfig config) async {
 
   await configureDependencies(config);
   await getIt<DatabaseInitializer>().initialize();
+  // Read the first-launch setup flag before the router builds.
+  await getIt<BusinessSetupStatus>().refresh();
   await getIt<AuthCubit>().initialize();
   await getIt<AppLockCubit>().syncAccountScope(
     getIt<AuthCubit>().state.user?.id,

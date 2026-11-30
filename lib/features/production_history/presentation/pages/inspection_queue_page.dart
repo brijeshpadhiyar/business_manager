@@ -173,6 +173,39 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
                               );
                               return;
                             }
+                            final ok = await AppConfirmChanges.show(
+                              ctx,
+                              title: l10n.confirmQcTitle,
+                              confirmLabel: l10n.prodHistoryApproveAction,
+                              rows: [
+                                ConfirmRow(
+                                  l10n.lotLabelShort,
+                                  '${item.lotNumber} • ${item.designName} • ${item.colourName}',
+                                ),
+                                ConfirmRow(
+                                  l10n.workerNameLabel,
+                                  '${item.workerName} • ${item.processName}',
+                                ),
+                                ConfirmRow(
+                                  l10n.prodHistoryTotalAccepted,
+                                  '$acc',
+                                ),
+                                ConfirmRow(
+                                  l10n.prodHistoryTotalRejected,
+                                  '$rej',
+                                ),
+                                if (rej > 0)
+                                  ConfirmRow(
+                                    l10n.stockSettlementReasonLabel,
+                                    reasonCtrl.text.trim(),
+                                  ),
+                                ConfirmRow(
+                                  l10n.stockConsequenceLabourEarned,
+                                  MoneyFormatter.formatPaise(previewEarn),
+                                ),
+                              ],
+                            );
+                            if (!ok || !sheetCtx.mounted) return;
 
                             final auth =
                                 await SecurityReauthDialog.verifyForApproval(
@@ -315,6 +348,29 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
                             );
                             return;
                           }
+                          final ok = await AppConfirmChanges.show(
+                            ctx,
+                            title: l10n.prodHistoryRecordRepairAction,
+                            rows: [
+                              ConfirmRow(
+                                l10n.lotLabelShort,
+                                '${rej.lotNumber} • ${rej.processName} • ${rej.workerName}',
+                              ),
+                              ConfirmRow(l10n.stockRepairQuantityLabel, '$qty'),
+                              ConfirmRow(
+                                l10n.confirmFieldRepairSource,
+                                source == RepairSource.originalWorker
+                                    ? l10n.prodHistoryRepairSourceOriginal
+                                    : l10n.prodHistoryRepairSourceInHouse,
+                              ),
+                              if (notesCtrl.text.trim().isNotEmpty)
+                                ConfirmRow(
+                                  l10n.stockNotesLabel,
+                                  notesCtrl.text.trim(),
+                                ),
+                            ],
+                          );
+                          if (!ok || !sheetCtx.mounted) return;
                           setSheetState(() => saving = true);
                           final err = await cubit.recordRepair(
                             rejectionRecordId: rej.record.id,
@@ -480,6 +536,35 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
                               );
                               return;
                             }
+                            final ok = await AppConfirmChanges.show(
+                              ctx,
+                              title: l10n.confirmQcTitle,
+                              confirmLabel: l10n.prodHistoryReinspectAction,
+                              rows: [
+                                ConfirmRow(
+                                  l10n.lotLabelShort,
+                                  '${rej.lotNumber} • ${rej.processName} • ${rej.workerName}',
+                                ),
+                                ConfirmRow(
+                                  l10n.prodHistoryTotalAccepted,
+                                  '$acc',
+                                ),
+                                ConfirmRow(
+                                  l10n.inspectionStillDefectiveLabel,
+                                  '$rejAgain',
+                                ),
+                                if (rejAgain > 0)
+                                  ConfirmRow(
+                                    l10n.stockSettlementReasonLabel,
+                                    reasonCtrl.text.trim(),
+                                  ),
+                                ConfirmRow(
+                                  l10n.stockConsequenceLabourEarned,
+                                  MoneyFormatter.formatPaise(earnPreview),
+                                ),
+                              ],
+                            );
+                            if (!ok || !sheetCtx.mounted) return;
                             final auth =
                                 await SecurityReauthDialog.verifyForApproval(
                                   context,

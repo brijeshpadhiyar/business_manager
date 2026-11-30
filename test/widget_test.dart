@@ -1,10 +1,13 @@
 import 'package:business_manager/app.dart';
+import 'package:business_manager/core/database/app_database.dart';
 import 'package:business_manager/core/config/app_config.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/locale_cubit.dart';
 import 'package:business_manager/core/localization/locale_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/business_setup_fixture.dart';
 
 void main() {
   setUp(() async {
@@ -17,6 +20,7 @@ void main() {
   ) async {
     final config = AppConfig.dev();
     await configureDependencies(config);
+    await markBusinessConfigured(getIt<AppDatabase>());
 
     await tester.pumpWidget(BusinessManagerApp(config: config));
     await tester.pumpAndSettle();

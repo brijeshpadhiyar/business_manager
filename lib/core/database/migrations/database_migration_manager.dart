@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 /// not upgraded: opening one fails with [UnsupportedSchemaException], and the
 /// app must be reinstalled or restored from a current backup.
 abstract final class DatabaseMigrationManager {
-  static const int currentSchemaVersion = 13;
+  static const int currentSchemaVersion = 14;
 
   /// Oldest schema this build can open or restore from a backup.
   static const int minimumSupportedSchemaVersion = 11;
@@ -57,6 +57,10 @@ abstract final class DatabaseMigrationManager {
       await m.createTable(db.workshopExpenses);
       await m.createTable(db.cashbookEntries);
       await _rebuildAttachmentsAllowingWorkshopExpense(db);
+    }
+
+    if (from < 14) {
+      await _upgradeBusinessProfileToV14(m, db);
     }
 
     // Keep idempotent indexes, seeds and sync triggers current.
@@ -143,6 +147,55 @@ abstract final class DatabaseMigrationManager {
         ],
       );
     }
+  }
+
+  /// v14: first-run flag, extended profile details, and one business name
+  /// (`name_gu` now always mirrors `name_en`).
+  static Future<void> _upgradeBusinessProfileToV14(
+    Migrator m,
+    AppDatabase db,
+  ) async {
+    final t = db.businessProfiles;
+    // Skip columns that already exist so the step is safe to re-run.
+    final existing = {
+      for (final row in await db
+          .customSelect('PRAGMA table_info(business_profile)')
+          .get())
+        row.read<String>('name'),
+    };
+    for (final column in <GeneratedColumn<Object>>[
+      t.isConfigured,
+      t.businessType,
+      t.gstin,
+      t.pan,
+      t.udyamNo,
+      t.email,
+      t.whatsapp,
+      t.city,
+      t.stateCode,
+      t.pinCode,
+      t.latitude,
+      t.longitude,
+      t.bankAccountName,
+      t.bankAccountNo,
+      t.bankIfsc,
+      t.bankName,
+      t.upiId,
+      t.challanPrefix,
+      t.slipFooter,
+    ]) {
+      if (existing.contains(column.name)) continue;
+      await m.addColumn(t, column);
+    }
+    await db.customStatement('UPDATE business_profile SET name_gu = name_en');
+    // An install that is already in use skips first-launch setup.
+    await db.customStatement(
+      "UPDATE business_profile SET is_configured = 1 "
+      "WHERE name_en <> 'Business Manager' "
+      'OR EXISTS (SELECT 1 FROM lots) '
+      'OR EXISTS (SELECT 1 FROM members) '
+      'OR EXISTS (SELECT 1 FROM processes)',
+    );
   }
 
   static Future<void> seedDefaultBusinessProfile(GeneratedDatabase db) async {

@@ -15,6 +15,7 @@ import 'package:business_manager/features/cashbook/presentation/pages/cashbook_t
 import 'package:business_manager/features/cashbook/presentation/pages/expense_form_page.dart';
 import 'package:business_manager/features/reports/presentation/pages/reports_page.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
+import 'package:business_manager/core/widgets/app_confirm_changes.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -162,6 +163,8 @@ void main() {
           matching: find.text('Mark Paid'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
 
       expect(find.text('Partially Paid'), findsOneWidget);

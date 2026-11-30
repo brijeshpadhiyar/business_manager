@@ -24,6 +24,7 @@ import 'package:business_manager/features/team/domain/entities/team_entities.dar
 import 'package:business_manager/features/team/domain/repositories/team_repository.dart';
 import 'package:business_manager/features/team/presentation/pages/team_management_page.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
+import 'package:business_manager/core/widgets/app_confirm_changes.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -253,6 +254,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(AppIcons.confirm));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));
 
     verify(
@@ -334,6 +337,8 @@ void main() {
 
     await tester.tap(find.text('Keep Cloud'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+    await tester.pumpAndSettle();
 
     final afterAck = await conflictService.loadConflicts();
     expect(afterAck.single.status, SyncConflictStatus.acknowledged);
@@ -376,6 +381,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byIcon(AppIcons.restore).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));
 

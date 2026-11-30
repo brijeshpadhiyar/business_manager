@@ -52,6 +52,7 @@ final class _RateFormPageState extends State<RateFormPage> {
   final _processRepo = getIt<ProcessRepository>();
   final _rateRepo = getIt<RateRepository>();
 
+  ({int ratePaise, String from, String? to, String? notes})? _original;
   List<ProcessEntity> _processes = const [];
   String? _selectedProcessId;
   int _effectiveFromUtcMillis = _isoToUtcMillis(
@@ -119,6 +120,12 @@ final class _RateFormPageState extends State<RateFormPage> {
             ? _isoToUtcMillis(existing.effectiveTo!)
             : null;
         _notesCtrl.text = existing.notes ?? '';
+        _original = (
+          ratePaise: existing.ratePaise,
+          from: existing.effectiveFrom,
+          to: existing.effectiveTo,
+          notes: existing.notes,
+        );
         _isLockedByHistory = locked;
       } else {
         _selectedProcessId =
@@ -192,6 +199,74 @@ final class _RateFormPageState extends State<RateFormPage> {
         ? IstDateTimeHelper.toIstBusinessDate(_effectiveToUtcMillis!)
         : null;
 
+    final l10n = context.l10n;
+    const t = AppConfirmChanges.text;
+    final processName =
+        _processes.where((p) => p.id == processId).firstOrNull?.name ?? '-';
+    bool ok;
+    var autoClose = false;
+    final o = _original;
+    if (widget.isEdit && o != null) {
+      ok = await AppConfirmChanges.showDiff(
+        context,
+        title: l10n.confirmSaveTitle,
+        info: [ConfirmRow(l10n.ratesFilterProcessLabel, processName)],
+        rows: [
+          ConfirmRow.diff(
+            l10n.ratesAmountLabel,
+            MoneyFormatter.formatPaise(o.ratePaise),
+            MoneyFormatter.formatPaise(ratePaise),
+          ),
+          ConfirmRow.diff(
+            l10n.ratesEffectiveFromLabel,
+            o.from,
+            effectiveFromIso,
+          ),
+          ConfirmRow.diff(
+            l10n.ratesEffectiveToLabel,
+            t(o.to),
+            t(effectiveToIso),
+          ),
+          ConfirmRow.diff(l10n.ratesNotesLabel, t(o.notes), t(_notesCtrl.text)),
+        ],
+      );
+    } else {
+      Object? openRate;
+      try {
+        openRate = await _rateRepo.findAutoClosableOpenRate(
+          workerId: widget.workerId,
+          processId: processId,
+          newEffectiveFrom: effectiveFromIso,
+        );
+      } catch (e) {
+        if (mounted) {
+          setState(
+            () => _submitError = ValidationLocalizer.describeError(l10n, e),
+          );
+        }
+        return;
+      }
+      if (!mounted) return;
+      autoClose = openRate != null;
+      ok = await AppConfirmChanges.show(
+        context,
+        title: autoClose ? l10n.ratesAutoCloseTitle : l10n.confirmCreateTitle,
+        warnings: autoClose ? [l10n.ratesAutoCloseMessage] : const [],
+        rows: [
+          ConfirmRow(l10n.ratesFilterProcessLabel, processName),
+          ConfirmRow(
+            l10n.ratesAmountLabel,
+            MoneyFormatter.formatPaise(ratePaise),
+          ),
+          ConfirmRow(l10n.ratesEffectiveFromLabel, effectiveFromIso),
+          ConfirmRow(l10n.ratesEffectiveToLabel, t(effectiveToIso)),
+          if (_notesCtrl.text.trim().isNotEmpty)
+            ConfirmRow(l10n.ratesNotesLabel, _notesCtrl.text.trim()),
+        ],
+      );
+    }
+    if (!ok || !mounted) return;
+
     setState(() {
       _isSaving = true;
       _submitError = null;
@@ -207,29 +282,7 @@ final class _RateFormPageState extends State<RateFormPage> {
           notes: _notesCtrl.text,
         );
       } else {
-        // Check if an earlier open-ended rate can be safely auto-closed with user confirmation
-        var autoClose = false;
-        final openRate = await _rateRepo.findAutoClosableOpenRate(
-          workerId: widget.workerId,
-          processId: processId,
-          newEffectiveFrom: effectiveFromIso,
-        );
-        if (openRate != null && mounted) {
-          final l10n = context.l10n;
-          final confirmed = await AppDialog.showConfirmation(
-            context,
-            title: l10n.ratesAutoCloseTitle,
-            message: l10n.ratesAutoCloseMessage,
-            confirmLabel: l10n.actionConfirm,
-            cancelLabel: l10n.actionCancel,
-          );
-          if (confirmed != true) {
-            if (mounted) setState(() => _isSaving = false);
-            return;
-          }
-          autoClose = true;
-        }
-
+        // autoClose was shown to and confirmed by the user above.
         await _rateRepo.addRate(
           workerId: widget.workerId,
           processId: processId,

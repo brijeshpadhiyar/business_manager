@@ -1,7 +1,10 @@
 import 'package:business_manager/core/database/app_database.dart';
 import 'package:business_manager/core/database/mappers/ledger_row_mappers.dart';
+import 'package:business_manager/core/utils/indian_states.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/features/accounting/domain/repositories/accounting_repository.dart';
+import 'package:business_manager/features/business_profile/domain/calculators/profile_completeness_calculator.dart';
+import 'package:business_manager/features/business_profile/domain/entities/business_profile_entity.dart';
 import 'package:business_manager/features/cashbook/domain/calculators/cashbook_calculator.dart';
 import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
 import 'package:business_manager/features/parties/data/repositories/party_repository_impl.dart';
@@ -184,8 +187,8 @@ final class ReportsRepositoryImpl implements ReportsRepository {
     );
     final base = _analyticsCalc.compute(
       filter: filter,
-      businessNameEn: profile?.nameEn ?? 'StitchFlow',
-      businessNameGu: profile?.nameGu ?? 'સ્ટિચફ્લો',
+      businessNameEn: profile?.nameEn ?? 'Business Manager',
+      businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       lots: lotInputs,
       designs: designInputs,
       colours: colourInputs,
@@ -461,6 +464,7 @@ final class ReportsRepositoryImpl implements ReportsRepository {
       filterOptions: base.filterOptions,
       businessNameEn: base.businessNameEn,
       businessNameGu: base.businessNameGu,
+      businessDetailsLine: _businessDetailsLine(profile),
       generatedAtUtcMillis: base.generatedAtUtcMillis,
       dailyRows: base.dailyRows,
       dailyTotalIssued: base.dailyTotalIssued,
@@ -484,6 +488,55 @@ final class ReportsRepositoryImpl implements ReportsRepository {
       cashbookSummary: cashbookSummary,
       trueNetProfit: trueNetProfit,
     );
+  }
+
+  static int _profilePercent(BusinessProfileRow? p) {
+    if (p == null || p.isConfigured != 1) return 0;
+    return const ProfileCompletenessCalculator()
+        .calculate(
+          BusinessProfileInput(
+            name: p.nameEn,
+            ownerName: p.ownerName,
+            phone: p.phone,
+            address: p.address,
+            businessType: BusinessType.fromDbValue(p.businessType),
+            gstin: p.gstin,
+            pan: p.pan,
+            udyamNo: p.udyamNo,
+            email: p.email,
+            whatsapp: p.whatsapp,
+            city: p.city,
+            stateCode: p.stateCode,
+            pinCode: p.pinCode,
+            latitude: p.latitude,
+            longitude: p.longitude,
+            bankAccountName: p.bankAccountName,
+            bankAccountNo: p.bankAccountNo,
+            bankIfsc: p.bankIfsc,
+            bankName: p.bankName,
+            upiId: p.upiId,
+            challanPrefix: p.challanPrefix,
+            slipFooter: p.slipFooter,
+          ),
+          hasLogo: p.logoAttachmentId != null,
+        )
+        .percent;
+  }
+
+  static String? _businessDetailsLine(BusinessProfileRow? p) {
+    if (p == null) return null;
+    final parts = <String>[
+      for (final v in [
+        p.address,
+        p.city,
+        IndianStates.byCode(p.stateCode)?.name,
+        p.pinCode,
+        p.phone,
+        p.gstin == null ? null : 'GSTIN ${p.gstin}',
+      ])
+        if (v != null && v.trim().isNotEmpty) v.trim(),
+    ];
+    return parts.isEmpty ? null : parts.join(' • ');
   }
 
   @override
@@ -613,6 +666,8 @@ final class ReportsRepositoryImpl implements ReportsRepository {
     return DashboardSnapshot(
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
+      isBusinessConfigured: (profile?.isConfigured ?? 0) == 1,
+      businessProfilePercent: _profilePercent(profile),
       totalLots: activeLots.length,
       totalDesigns: validDesigns,
       totalColours: colourBalances.length,

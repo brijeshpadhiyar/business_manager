@@ -108,7 +108,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get businessProfileSubtitle =>
-      'સ્ટિચફ્લો એપના નામથી અલગ તમારા કારખાનાની વિગતો અહીં સાચવો.';
+      'તમારી સ્લિપ, ચલણ અને રિપોર્ટ પર છપાતી વિગતો.';
 
   @override
   String get businessNameEnLabel => 'બિઝનેસનું નામ (અંગ્રેજી)';
@@ -1145,7 +1145,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get settingsBusinessSubtitle =>
-      'અંગ્રેજી અને ગુજરાતી નામ, માલિક, ફોન, સરનામું અને ડિફોલ્ટ બિલિંગ.';
+      'વ્યવસાયનું નામ, GST, સંપર્ક અને સરનામું, બેંક અને UPI, લોગો અને મૂળ બિલિંગ.';
 
   @override
   String get settingsStockLabourTitle => 'સ્ટોક અને મજૂરી પસંદગીઓ';
@@ -5199,4 +5199,362 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get uxShortcutHelpLabel => 'શોર્ટકટ્સ જુઓ';
+
+  @override
+  String get confirmReviewHint => 'સેવ કરતા પહેલા વિગતો તપાસો.';
+
+  @override
+  String get confirmNoChanges => 'કંઈ બદલાયું નથી, તેથી કંઈ સેવ થયું નથી.';
+
+  @override
+  String get confirmSaveTitle => 'ફેરફારો સેવ કરવા છે?';
+
+  @override
+  String get confirmCreateTitle => 'નવી એન્ટ્રી સેવ કરવી છે?';
+
+  @override
+  String get confirmApplyTitle => 'આ ફેરફાર લાગુ કરવો છે?';
+
+  @override
+  String get confirmStockIssueTitle => 'આ સ્ટોક આપવો છે?';
+
+  @override
+  String get confirmStockReturnTitle => 'આ પરત સેવ કરવું છે?';
+
+  @override
+  String get confirmRepairTitle => 'ખરાબ સ્ટોક સારામાં ખસેડવો છે?';
+
+  @override
+  String get confirmDispatchTitle => 'આ કામ મોકલવું છે?';
+
+  @override
+  String get confirmTransferTitle => 'આ કામ ટ્રાન્સફર કરવું છે?';
+
+  @override
+  String get confirmPaymentTitle => 'આ ચુકવણી સેવ કરવી છે?';
+
+  @override
+  String get confirmQcTitle => 'આ તપાસ સેવ કરવી છે?';
+
+  @override
+  String get confirmCompleteTitle => 'આ કામનો તબક્કો પૂર્ણ કરવો છે?';
+
+  @override
+  String get confirmReactivateTitle => 'આને ફરી સક્રિય કરવું છે?';
+
+  @override
+  String get confirmRevokeTitle => 'ઍક્સેસ દૂર કરવો છે?';
+
+  @override
+  String get confirmSyncKeepCloudTitle => 'ક્લાઉડ કૉપી રાખવી છે?';
+
+  @override
+  String get confirmSyncKeepCloudMessage =>
+      'તમારું સ્થાનિક સંસ્કરણ કાઢી નાખવામાં આવશે. આ પાછું ફેરવી શકાશે નહીં.';
+
+  @override
+  String get confirmSyncRestoreTitle => 'તમારું સંસ્કરણ પાછું લાવવું છે?';
+
+  @override
+  String get confirmSyncRestoreMessage =>
+      'તમારું સંસ્કરણ ક્લાઉડ કૉપીને બદલશે અને હમણાં સિંક થશે.';
+
+  @override
+  String get confirmCleanMediaTitle => 'વપરાયા વગરના ફોટા કાઢી નાખવા છે?';
+
+  @override
+  String get confirmCleanMediaMessage =>
+      'કોઈ રેકોર્ડ સાથે ન જોડાયેલી ફોટો ફાઇલો કાઢી નાખવામાં આવશે. આ પાછું ફેરવી શકાશે નહીં.';
+
+  @override
+  String get confirmRegenerateKeyTitle => 'નવી રિકવરી કી બનાવવી છે?';
+
+  @override
+  String get confirmRegenerateKeyMessage =>
+      'તમારી જૂની રિકવરી કી તરત જ કામ કરતી બંધ થઈ જશે.';
+
+  @override
+  String get confirmDiscardDraftTitle => 'આ ડ્રાફ્ટ સાફ કરવો છે?';
+
+  @override
+  String get confirmDiscardDraftMessage =>
+      'સેવ થયેલો ડ્રાફ્ટ કાઢી નાખવામાં આવશે.';
+
+  @override
+  String get confirmMergeTitle => 'આ પસંદગી લાગુ કરવી છે?';
+
+  @override
+  String get confirmUndoPaymentTitle => 'આ ચુકવણી રદ કરવી છે?';
+
+  @override
+  String get confirmFieldStatus => 'સ્થિતિ';
+
+  @override
+  String get confirmFieldActive => 'સક્રિય';
+
+  @override
+  String get confirmFieldDate => 'તારીખ';
+
+  @override
+  String get confirmFieldNotes => 'નોંધ';
+
+  @override
+  String get confirmFieldQty => 'જથ્થો';
+
+  @override
+  String get confirmFieldRate => 'દર';
+
+  @override
+  String get confirmFieldAmount => 'રકમ';
+
+  @override
+  String get confirmFieldTotal => 'કુલ';
+
+  @override
+  String get confirmFieldName => 'નામ';
+
+  @override
+  String get confirmFieldReason => 'કારણ';
+
+  @override
+  String get confirmYes => 'હા';
+
+  @override
+  String get confirmNo => 'ના';
+
+  @override
+  String get confirmFieldAssignments => 'કામના તબક્કાની સોંપણી';
+
+  @override
+  String get confirmFieldRepairSource => 'રિપેર કોણે કર્યું';
+
+  @override
+  String get confirmAssignedDefaultRate => 'સોંપેલ (મૂળ દર)';
+
+  @override
+  String get validationGstinInvalid => 'માન્ય 15 અક્ષરનો GSTIN દાખલ કરો.';
+
+  @override
+  String get validationPanInvalid => 'માન્ય PAN દાખલ કરો (જેમ કે ABCDE1234F).';
+
+  @override
+  String get validationIfscInvalid =>
+      'માન્ય IFSC દાખલ કરો (જેમ કે SBIN0001234).';
+
+  @override
+  String get validationPinCodeInvalid => 'માન્ય 6 અંકનો પિન કોડ દાખલ કરો.';
+
+  @override
+  String get validationUpiInvalid =>
+      'માન્ય UPI ID દાખલ કરો (જેમ કે name@bank).';
+
+  @override
+  String get validationUdyamInvalid =>
+      'માન્ય ઉદ્યમ નંબર દાખલ કરો (જેમ કે UDYAM-GJ-01-1234567).';
+
+  @override
+  String get validationBankAccountInvalid =>
+      'માન્ય ખાતા નંબર દાખલ કરો (9 થી 18 અંક).';
+
+  @override
+  String get businessNameLabel => 'વ્યવસાયનું નામ';
+
+  @override
+  String get setupTitle => 'વ્યવસાય સેટઅપ';
+
+  @override
+  String get setupHeading => 'સ્વાગત છે! ચાલો તમારો વ્યવસાય સેટ કરીએ';
+
+  @override
+  String get setupSubtitle =>
+      'તમારા વ્યવસાયનું નામ સ્લિપ, ચલણ અને રિપોર્ટમાં દેખાશે. તમે તેને ગમે ત્યારે સેટિંગ્સમાં બદલી શકો છો.';
+
+  @override
+  String get setupNameHint => 'જેમ કે શ્રી ગણેશ ગારમેન્ટ્સ';
+
+  @override
+  String get setupStartAction => 'સેવ કરો અને શરૂ કરો';
+
+  @override
+  String get setupSavedSuccess => 'વ્યવસાય સેટઅપ સેવ થયું.';
+
+  @override
+  String get setupMoreLaterHint =>
+      'GST, બેંક, UPI, સરનામું અને લોગો પછીથી સેટિંગ્સ → વ્યવસાય પ્રોફાઇલમાં ઉમેરી શકાય છે.';
+
+  @override
+  String get setupRestoreLink =>
+      'પહેલેથી એપ વાપરો છો? તમારો ડેટા પાછો લાવવા સાઇન ઇન કરો';
+
+  @override
+  String get mapPickerTitle => 'નકશા પર સરનામું પસંદ કરો';
+
+  @override
+  String get mapMyLocationAction => 'મારું સ્થાન';
+
+  @override
+  String get mapFindingAddress => 'સરનામું શોધી રહ્યા છીએ…';
+
+  @override
+  String get mapAddressNotFound =>
+      'અહીં કોઈ સરનામું મળ્યું નથી. નકશા માટે ઇન્ટરનેટ જરૂરી છે; તમે સરનામું જાતે લખી શકો છો.';
+
+  @override
+  String get mapDragHint => 'પિન તમારા વર્કશોપ પર મૂકવા નકશો ખસેડો.';
+
+  @override
+  String get mapUseAddressAction => 'આ સરનામું વાપરો';
+
+  @override
+  String get mapLocationServiceOff =>
+      'લોકેશન (GPS) ચાલુ કરો અને ફરી પ્રયાસ કરો.';
+
+  @override
+  String get mapLocationDenied =>
+      'લોકેશનની પરવાનગી મળી નથી. તેના બદલે નકશો ખસેડો.';
+
+  @override
+  String get mapLocationUnavailable =>
+      'તમારું સ્થાન મળ્યું નહીં. તેના બદલે નકશો ખસેડો.';
+
+  @override
+  String get profileSectionBusiness => 'વ્યવસાય';
+
+  @override
+  String get profileSectionTax => 'ટેક્સ અને નોંધણી';
+
+  @override
+  String get profileSectionContact => 'સંપર્ક અને સરનામું';
+
+  @override
+  String get profileSectionBank => 'બેંક અને UPI';
+
+  @override
+  String get profileSectionBranding => 'દસ્તાવેજ અને બ્રાન્ડિંગ';
+
+  @override
+  String get profileSectionDone => 'પૂર્ણ';
+
+  @override
+  String get profileCompleteDone => 'પ્રોફાઇલ પૂર્ણ';
+
+  @override
+  String get profileMissingTitle => 'હજુ બાકી — ભરવા માટે ટેપ કરો:';
+
+  @override
+  String get businessTypeLabel => 'વ્યવસાયનો પ્રકાર';
+
+  @override
+  String get businessTypeManufacturer => 'ઉત્પાદક (પોતાનો માલ)';
+
+  @override
+  String get businessTypeJobWorker => 'જોબ વર્કર (બીજા માટે કામ)';
+
+  @override
+  String get businessTypeBoth => 'બંને';
+
+  @override
+  String get businessGstinLabel => 'GSTIN';
+
+  @override
+  String get businessPanLabel => 'PAN';
+
+  @override
+  String get businessUdyamLabel => 'ઉદ્યમ / MSME નંબર';
+
+  @override
+  String get businessGstinAutofilled => 'GSTIN પરથી રાજ્ય અને PAN ભરાયા.';
+
+  @override
+  String get businessWhatsappLabel => 'વોટ્સએપ નંબર';
+
+  @override
+  String get businessEmailLabel => 'ઈમેલ';
+
+  @override
+  String get businessCityLabel => 'શહેર / ગામ';
+
+  @override
+  String get businessStateLabel => 'રાજ્ય';
+
+  @override
+  String get businessPinCodeLabel => 'પિન કોડ';
+
+  @override
+  String get businessPickOnMap => 'નકશા પર સરનામું પસંદ કરો';
+
+  @override
+  String get businessMapPinSaved => 'નકશા પિન';
+
+  @override
+  String get businessMapPinRemove => 'પિન દૂર કરો';
+
+  @override
+  String get confirmFieldLocation => 'નકશા પર સ્થાન';
+
+  @override
+  String get businessBankAccountNameLabel => 'ખાતાધારકનું નામ';
+
+  @override
+  String get businessBankAccountNoLabel => 'ખાતા નંબર';
+
+  @override
+  String get businessBankIfscLabel => 'IFSC કોડ';
+
+  @override
+  String get businessBankNameLabel => 'બેંકનું નામ અને શાખા';
+
+  @override
+  String get businessUpiLabel => 'UPI ID';
+
+  @override
+  String get businessLogoLabel => 'લોગો';
+
+  @override
+  String get businessLogoAdd => 'લોગો ઉમેરો';
+
+  @override
+  String get businessLogoChange => 'લોગો બદલો';
+
+  @override
+  String get businessLogoRemove => 'લોગો દૂર કરો';
+
+  @override
+  String get businessLogoHint => 'લોગો સ્લિપ અને ચલણ પર દેખાય છે.';
+
+  @override
+  String get businessChallanPrefixLabel => 'ચલણ નંબરની શરૂઆત';
+
+  @override
+  String get businessChallanPrefixHint => 'જેમ કે SG/ થી SG/0001 બને';
+
+  @override
+  String get businessSlipFooterLabel => 'સ્લિપના અંતે નોંધ';
+
+  @override
+  String get businessSlipFooterHint => 'જેમ કે તમારા વ્યવસાય બદલ આભાર.';
+
+  @override
+  String profileCompletePercent(int percent) {
+    return 'પ્રોફાઇલ $percent% પૂર્ણ';
+  }
+
+  @override
+  String get businessProfileOwnerOnly =>
+      'આ વિગતો ફક્ત વ્યવસાયના માલિક જ બદલી શકે છે.';
+
+  @override
+  String get businessGstinHint => 'જેમ કે 24ABCDE1234F1Z5';
+
+  @override
+  String get businessPanHint => 'જેમ કે ABCDE1234F';
+
+  @override
+  String get businessUdyamHint => 'જેમ કે UDYAM-GJ-01-1234567';
+
+  @override
+  String get businessIfscHint => 'જેમ કે SBIN0001234';
+
+  @override
+  String get businessUpiHint => 'જેમ કે name@bank';
 }

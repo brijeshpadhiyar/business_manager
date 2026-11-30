@@ -380,6 +380,25 @@ final class _AddDirectCostSheetState extends State<_AddDirectCostSheet> {
       allowZero: false,
     ).paise;
     if (paise == null || paise <= 0) return;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmCreateTitle,
+      rows: [
+        ConfirmRow(l10n.lotDirectCostCategoryLabel, widget.categoryLabel(_category)),
+        ConfirmRow(l10n.lotDirectCostDescriptionLabel, _descCtrl.text.trim()),
+        ConfirmRow(l10n.lotDirectCostAmountLabel, MoneyFormatter.formatPaise(paise)),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDate(
+            _txAt,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.lotNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
     setState(() => _saving = true);
     try {
       await widget.repo.addLotDirectCost(

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Bilingual document types supported in StitchFlow slips.
 enum SlipDocumentType {
   stockIssueChallan,
@@ -45,6 +47,13 @@ final class WorkerSlipData {
     required this.businessNameGu,
     this.businessPhone,
     this.businessAddress,
+    this.businessGstin,
+    this.businessUpiId,
+    this.businessBankDetails,
+    this.businessMapUrl,
+    this.businessLogo,
+    this.businessLogoMime,
+    this.footerNote,
     required this.workerName,
     this.workerPhone,
     required this.transactionAtUtcMillis,
@@ -63,6 +72,19 @@ final class WorkerSlipData {
   final String businessNameGu;
   final String? businessPhone;
   final String? businessAddress;
+  final String? businessGstin;
+  final String? businessUpiId;
+
+  /// One line: account holder, account number, IFSC, bank.
+  final String? businessBankDetails;
+
+  /// Google Maps link for the saved workshop pin.
+  final String? businessMapUrl;
+  final Uint8List? businessLogo;
+  final String? businessLogoMime;
+
+  /// Owner's footer note printed at the bottom of every slip.
+  final String? footerNote;
   final String workerName;
   final String? workerPhone;
   final int transactionAtUtcMillis;

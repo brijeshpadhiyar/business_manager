@@ -25,6 +25,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/business_setup_fixture.dart';
 
 void main() {
   late Directory tempDir;
@@ -45,6 +46,7 @@ void main() {
 
     await getIt.unregister<AppDatabase>();
     getIt.registerSingleton<AppDatabase>(testDb);
+    await markBusinessConfigured(testDb);
     await getIt.unregister<MediaStorageService>();
     getIt.registerSingleton<MediaStorageService>(
       NativeMediaStorageService(
@@ -397,6 +399,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm & Issue Stock'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+      await tester.pumpAndSettle();
 
       // Step 5 Success Screen shows updated available stock = 60 pcs
       expect(find.text('Stock Issued Successfully'), findsOneWidget);
@@ -437,6 +441,8 @@ void main() {
       await tester.ensureVisible(find.text('Confirm & Save Return'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm & Save Return'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
 
       expect(find.text('Return Recorded Successfully'), findsOneWidget);
@@ -506,6 +512,8 @@ void main() {
       await tester.ensureVisible(find.text('Confirm & Save Return'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm & Save Return'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
 
       expect(find.text('Return Recorded Successfully'), findsOneWidget);

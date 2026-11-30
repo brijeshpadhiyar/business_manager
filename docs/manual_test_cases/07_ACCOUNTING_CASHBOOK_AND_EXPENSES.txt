@@ -1,0 +1,189 @@
+================================================================================
+FILE 07: ACCOUNTING (WORKER LEDGER & LABOUR) AND CASHBOOK & EXPENSES
+================================================================================
+Module Scope    : AccountingOverviewPage, WorkerLedgerPage, PaymentFormPage,
+                  WorkerAdjustmentFormPage, CashbookPage, ExpenseFormPage,
+                  CashbookTransferFormPage, CashbookOpeningBalanceDialog,
+                  ExpenseDetailSheet
+Routes Covered  : '/accounting', '/workers/:id/ledger', '/payments/new',
+                  '/workers/:id/adjustments/new', '/cashbook',
+                  '/cashbook/expense/new', '/cashbook/transfer/new'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-ACC-001: Accounting Overview (3 Tabs, Search & Inline Payment Reversal)
+--------------------------------------------------------------------------------
+Precondition    : At least 2 workers with earned labour, advances, and payments.
+Steps           :
+  1. Open `More -> Labour & Payments` (`/accounting`).
+  2. Verify header summary strip: `Total Earned`, `Total Outstanding`, `Total
+     Paid`, and `Advance Credit` (shown when > 0).
+  3. Tab 0 (`Worker Balances`): search by worker name/phone (`160ms` debounce).
+     Verify positive payable vs advance credit vs `₹0` badges. Tap `Record
+     Payment` -> opens `/payments/new?workerId=...` pre-selected!
+  4. Tab 1 (`Payments`): inspect Regular, Advance, Advance Refund, and Reversal
+     badges. Tap `Reverse` on an active payment -> try submitting empty reason
+     (blocked!) -> enter reason `"Wrong amount"` -> Save.
+  5. Tab 2 (`Labour`): verify `ISSUED` entries display `Info` (`₹0` payable)
+     and `RECEIVED_GOOD` entries display `Payable`.
+Expected Result :
+  - Reversed payment displays `Reversed` badge and immediately restores worker
+    payable balance AND updates Cashbook balance!
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-ACC-002: Worker Ledger — Running Balance, IST Date Filter & Type Chips
+--------------------------------------------------------------------------------
+Precondition    : Worker with transactions on yesterday & today (IST), including
+                  Issue (info), Return Good (payable), Advance, Regular Payment,
+                  and Credit/Debit Adjustment.
+Steps           :
+  1. Open `WorkerLedgerPage` (`/workers/:id/ledger`).
+  2. Verify 4 KPI tiles and Stock Summary card (`Issued`, `Good Returned`,
+     `Pending`, and `Net Adjustments` when != 0).
+  3. Set `From Date` > `To Date` -> verify invalid date range error!
+  4. Set `From Date` = Today, `To Date` = Today -> verify `Opening Balance`
+     card appears showing cumulative balance before Today IST, and `Clear
+     Filters` button resets dates.
+  5. Cycle all 5 Type Filter chips: `All`, `Earnings`, `Payments`, `Advances`,
+     `Adjustments`.
+  6. Verify chronological IST day headers (`AppDateGroupHeader`: `Today`,
+     `Yesterday`, date), newest first, with accurate `Running Balance` on every
+     row. Note informational issue row delta = `0`.
+  7. Tap any ledger row -> opens `ProductionTransactionDetailPage`.
+  8. Tap Reverse icon on an active adjustment or payment -> verify cannot reverse
+     already reversed or reversal entries.
+Expected Result :
+  - Net Balance = Earned + Credit Adj - Debit Adj - (Regular + Advance - Refund).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-ACC-003: Payment Form — Draft Autosave, Balance Preview, Pay Full & 6s Undo
+--------------------------------------------------------------------------------
+Precondition    : Worker with `₹850.00` Outstanding Payable.
+Steps           :
+  1. Open `/payments/new` from Dashboard Quick Action (`Record payment`).
+  2. Select the worker in searchable `AppSelect`, choose `Regular Payment`,
+     type Amount `500`, Mode `Bank Transfer` -> press Back and confirm Discard!
+  3. Re-open `/payments/new` -> verify **"Draft Restored"** banner appears with
+     all entered values pre-populated (`FormDraftService`)! Tap `Clear` to test
+     clearing draft, or re-enter `300`.
+  4. Tap `Pay Full` chip -> verify Amount autofills `850.00` and `"Balance After"`
+     shows `₹0.00`. Change Amount to `350.00` -> verify `"Balance After"` shows
+     `₹500.00`.
+  5. Test invalid amounts: `0`, `-10`, `10.123` -> verify rejected.
+  6. Save payment via `UPI` -> verify 6-second `"Undo"` snackbar appears -> tap
+     `Undo` -> verify payment immediately reverses (`UNDO_IMMEDIATE`)!
+  7. Save again without undoing -> open new Payment Form -> verify `UPI` is
+     remembered as default Payment Mode (`lastPaymentMode`).
+Expected Result :
+  - Drafts, remembered payment mode, live balance preview, and 6-second Undo all
+    work seamlessly.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-ACC-004: Worker Ledger Adjustment Form (`/workers/:id/adjustments/new`)
+--------------------------------------------------------------------------------
+Precondition    : On Worker Ledger, tap `Add Adjustment`.
+Steps           :
+  1. Try saving with empty Reason or `0` Amount -> verify blocked.
+  2. Record `Credit (+)` ₹250.00, Reason `"Festival bonus"` -> Save.
+  3. Record `Debit (-)` ₹100.00, Reason `"Damage penalty"` -> Save.
+  4. Verify Worker Ledger reflects `+250` and `-100` (`Net Adj = +₹150`).
+Expected Result :
+  - Adjustments require reason, never corrupt Earned Labour, and properly impact
+    Net Balance & True Net Profit.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-CASH-001: Cashbook Overview, Opening Balances, Filters & Sync Check
+--------------------------------------------------------------------------------
+Precondition    : Signed in as Owner (or Guest). Worker Cash/UPI Payments &
+                  Party Cash/Bank Receipts already exist.
+Steps           :
+  1. Open `More -> Cashbook & Expenses` (`/cashbook`).
+  2. Verify collapsible header KPIs: `Cash in Hand`, `Bank / UPI`, `Total Liquid
+     Balance`, `Pending Bills`.
+  3. Tap `Opening Balances` -> enter Opening Cash `5000`, Opening Bank `20000`
+     -> Save.
+     - Re-open `Opening Balances` -> change Opening Cash to `8000`, keep Bank
+       `20000` -> Save. Verify Cash REPLACES `5000` with `8000` (does NOT add
+       5000 + 8000 = 13000!).
+  4. Test Date Presets (`All Time`, `Today`, `This Week`, `This Month`, `Custom`)
+     while verifying that **Live Cash**, **Live Bank**, and **Pending Bills**
+     ALWAYS reflect all-time balances even when filtered to `Today`!
+  5. In Tab 0 (`All`), test Bucket filters (`All`, `Cash`, `Bank`) and Source
+     filters (`All`, `Expense`, `Worker Payment`, `Party Receipt`, `Transfer/
+     Entry`) + IST Day headers (`AppDateGroupHeader`) + search box.
+  6. Verify Inflow vs Outflow `AppProportionBar` renders when inflows/outflows > 0.
+Expected Result :
+  - Worker Payment (Cash/UPI/Bank) & Party Receipt/Refund automatically appear
+    in Cashbook timeline and affect exact Cash or Bank bucket.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-CASH-002: Expense Form (All 8 Categories, Paid vs Unpaid, Receipt & RBAC)
+--------------------------------------------------------------------------------
+Precondition    : Test once as Owner/Accountant, and once as Manager.
+Steps           :
+  1. Tap `Record Expense` (`/cashbook/expense/new`).
+  2. Verify 8 Category chips (`Rent`, `Electricity`, `Machine Repair`, `Staff
+     Salary`, `Supplies`, `Refreshments`, `Transport`, `Other`).
+  3. **As Owner/Accountant**:
+     - Record Paid expense: Title `"Shop Rent"`, `₹15,000`, Status `Paid`, Mode
+       `Bank Transfer`, attach Receipt Photo via Camera/Gallery -> Save.
+     - Record Unpaid credit bill: Title `"Machine Service"`, `₹2,500`, Status
+       `Unpaid` -> Save.
+  4. **As Manager**:
+     - Open Expense Form -> verify Status/Mode selector is replaced by info note
+       and forced to `Paid` + `Cash` only!
+  5. Inspect Tab 1 (`Expenses`) on Cashbook:
+     - Filter by category chips, inspect Category `AppProportionBar`, tap receipt
+       preview icon to verify receipt image loads cleanly.
+Expected Result :
+  - Paid expenses deduct immediately from Cash or Bank; Unpaid bills add to
+    Pending Bills without touching Cash/Bank until settled.
+  - `PaymentMode.other` is absent in Cashbook expense modes (enforced in DB).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-CASH-003: Pending Bills Partial/Full Settlement, Detail Sheet & Reversals
+--------------------------------------------------------------------------------
+Precondition    : Unpaid bill `"Machine Service"` of `₹2,500.00`.
+Steps           :
+  1. Open Cashbook -> Tab 2 (`Pending Bills (1)`).
+  2. Tap `Mark Paid` on `"Machine Service"` -> try entering `3000` (> 2500) ->
+     verify rejected! Enter `1000`, Mode `Cash` -> Save.
+     - Verify status = `Partial`, Remaining = `₹1,500.00`, Cash drops `₹1,000`.
+  3. Tap the `"Machine Service"` card to open `ExpenseDetailSheet`:
+     - Verify `AppProgressBar` (`1000 / 2500`), Settlement History list, and
+       post-create Camera/Gallery receipt attach button!
+  4. Tap `Reverse` on the `"Machine Service"` expense BEFORE reversing the
+     ₹1,000 settlement -> verify BLOCKED (`expense_has_active_settlement`)!
+  5. Reverse the `₹1,000` settlement inside `ExpenseDetailSheet` -> verify
+     Cash restores by `+₹1,000` and bill returns to `Unpaid (₹2,500)`.
+  6. Now pay full `₹2,500` via `UPI` -> verify bill leaves Pending Bills tab (`0`)
+     and Bank drops by `₹2,500`.
+Expected Result :
+  - Partial settlements, progress tracking, and settlement-before-expense
+    reversal protection all enforce cleanly.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-CASH-004: Cash <-> Bank Contra Transfers, Capital In & Owner Drawing
+--------------------------------------------------------------------------------
+Precondition    : Owner or Accountant signed in.
+Steps           :
+  1. On Cashbook, tap `Transfer / Capital / Drawing` (`/cashbook/transfer/new`).
+  2. Record `Cash to Bank` ₹3,000 -> Save. Verify Cash `-3000`, Bank `+3000`,
+     Total Liquid unchanged!
+  3. Record `Bank to Cash` ₹1,000 -> Save. Verify Bank `-1000`, Cash `+1000`.
+  4. Record `Capital In` ₹10,000 into `Cash` -> verify Cash `+10000`.
+  5. Record `Owner Drawing` ₹2,000 from `Bank` (`UPI`) -> verify Bank `-2000`.
+  6. Test Manager role: verify `Transfer / Capital / Drawing` and `Opening
+     Balances` buttons are hidden/blocked!
+Expected Result :
+  - Contra transfers preserve Total Liquid Balance; Capital/Drawings update
+    only the targeted Cash/Bank bucket.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

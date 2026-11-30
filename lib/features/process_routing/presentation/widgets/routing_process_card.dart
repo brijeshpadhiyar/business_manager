@@ -151,9 +151,7 @@ final class RoutingProcessCard extends StatelessWidget {
 
   Future<void> _openWorkerPayment(BuildContext context) async {
     final cubit = context.read<JobRoutingCubit>();
-    await context.push(
-      RoutePaths.paymentCreate(workerId: jobProcess.memberId),
-    );
+    await context.push(RoutePaths.paymentCreate(workerId: jobProcess.memberId));
     await cubit.load(jobProcess.lotId);
   }
 
@@ -242,6 +240,20 @@ final class RoutingProcessCard extends StatelessWidget {
                   label: '${l10n.stockIssueAction} (${jp.remainingToDispatch})',
                   icon: AppIcons.dispatch,
                   onPressed: () async {
+                    final ok = await AppConfirmChanges.show(
+                      context,
+                      title: l10n.confirmDispatchTitle,
+                      rows: [
+                        ConfirmRow(l10n.processNameLabel, jp.processName),
+                        ConfirmRow(l10n.workerNameLabel, jp.workerName ?? '-'),
+                        ConfirmRow(l10n.routingVariantLabel, jp.variantLabel),
+                        ConfirmRow(
+                          l10n.confirmFieldQty,
+                          '${jp.remainingToDispatch} ${l10n.piecesUnit}',
+                        ),
+                      ],
+                    );
+                    if (!ok || !context.mounted) return;
                     final err = await cubit.dispatchProcess(
                       jobProcessId: jp.id,
                       quantity: jp.remainingToDispatch,
@@ -297,6 +309,16 @@ final class RoutingProcessCard extends StatelessWidget {
                   icon: AppIcons.successOutline,
                   variant: AppButtonVariant.outlined,
                   onPressed: () async {
+                    final ok = await AppConfirmChanges.show(
+                      context,
+                      title: l10n.confirmCompleteTitle,
+                      rows: [
+                        ConfirmRow(l10n.processNameLabel, jp.processName),
+                        ConfirmRow(l10n.workerNameLabel, jp.workerName ?? '-'),
+                        ConfirmRow(l10n.routingVariantLabel, jp.variantLabel),
+                      ],
+                    );
+                    if (!ok || !context.mounted) return;
                     final err = await cubit.markCompleted(jp.id);
                     if (err != null && context.mounted) {
                       AppFeedback.showError(

@@ -2,6 +2,7 @@ import 'package:business_manager/core/config/app_logger.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/error/exceptions.dart';
+import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/services/form_draft_service.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
@@ -90,6 +91,15 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
   }
 
   Future<void> _clearDraft() async {
+    final l10n = context.l10n;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmDiscardDraftTitle,
+      message: l10n.confirmDiscardDraftMessage,
+      confirmLabel: l10n.draftClearAction,
+      isDestructive: true,
+    );
+    if (!ok || !mounted) return;
     await _drafts?.clearDraft(_draftKey);
     if (!mounted) return;
     setState(() {
@@ -193,6 +203,43 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
     final l10n = context.l10n;
     final paise = _parsePaise(_amountCtrl.text);
     if (paise == null) return;
+    final workerName =
+        _workers
+            .where((w) => w.workerId == _selectedWorkerId)
+            .firstOrNull
+            ?.workerName ??
+        '-';
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmPaymentTitle,
+      rows: [
+        ConfirmRow(l10n.workerNameLabel, workerName),
+        ConfirmRow(
+          l10n.accountingPaymentTypeLabel,
+          DomainLabelLocalizer.paymentType(l10n, _paymentType),
+        ),
+        ConfirmRow(
+          l10n.accountingAmountLabel,
+          MoneyFormatter.formatPaise(paise),
+        ),
+        ConfirmRow(
+          l10n.accountingPaymentModeLabel,
+          DomainLabelLocalizer.paymentMode(l10n, _paymentMode),
+        ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAtUtc,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_refCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.accountingReferenceLabel, _refCtrl.text.trim()),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.stockNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
 
     setState(() {
       _saving = true;
@@ -225,6 +272,21 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
           duration: const Duration(seconds: 6),
           actionLabel: l10n.uxUndo,
           onAction: () async {
+            if (!feedbackContext.mounted) return;
+            final undo = await AppConfirmChanges.show(
+              feedbackContext,
+              title: l10n.confirmUndoPaymentTitle,
+              rows: [
+                ConfirmRow(l10n.workerNameLabel, workerName),
+                ConfirmRow(
+                  l10n.accountingAmountLabel,
+                  MoneyFormatter.formatPaise(paise),
+                ),
+              ],
+              confirmLabel: l10n.uxUndo,
+              isDestructive: true,
+            );
+            if (!undo) return;
             try {
               await undoRepo.reversePayment(
                 paymentId: savedPayment.id,

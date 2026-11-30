@@ -134,6 +134,19 @@ final class _ExpenseDetailBodyState extends State<_ExpenseDetailBody> {
       final ext = picked.name.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
       final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
 
+      final ok = await AppConfirmChanges.show(
+        context,
+        title: l10n.cashbookExpenseAddReceipt,
+        rows: [
+          ConfirmRow(l10n.cashbookExpenseTitleLabel, widget.view.expense.title),
+          ConfirmRow(
+            l10n.accountingAmountLabel,
+            MoneyFormatter.formatPaise(widget.view.expense.amountPaise),
+          ),
+        ],
+      );
+      if (!ok || !mounted) return;
+
       setState(() => _uploadingReceipt = true);
       await widget.cubit.attachExpenseReceipt(
         expenseId: widget.view.expense.id,

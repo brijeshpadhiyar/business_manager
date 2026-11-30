@@ -50,6 +50,16 @@ final class _ProcessFormPageState extends State<ProcessFormPage> {
   String _pricingUnit = 'PER_PIECE';
   bool _includeDamaged = false;
   bool _isActive = true;
+  ({
+    String name,
+    String desc,
+    String billing,
+    bool includeDamaged,
+    int ratePaise,
+    String unit,
+    bool active,
+  })?
+  _original;
   bool _isLoading = false;
   bool _isSaving = false;
   bool _submittedOnce = false;
@@ -90,6 +100,15 @@ final class _ProcessFormPageState extends State<ProcessFormPage> {
       _pricingUnit = proc.defaultPricingUnit;
       _includeDamaged = proc.includeDamagedInLabour;
       _isActive = proc.isActive;
+      _original = (
+        name: proc.name,
+        desc: proc.description ?? '',
+        billing: _billingChoice,
+        includeDamaged: proc.includeDamagedInLabour,
+        ratePaise: proc.defaultRatePaise,
+        unit: proc.defaultPricingUnit,
+        active: proc.isActive,
+      );
       _dirty.reset();
       setState(() => _isLoading = false);
     } catch (e) {
@@ -146,6 +165,87 @@ final class _ProcessFormPageState extends State<ProcessFormPage> {
       return;
     }
     final defaultRatePaise = parsedRate.paise ?? 0;
+
+    final l10n = context.l10n;
+    const t = AppConfirmChanges.text;
+    String billingLabel(String v) => switch (v) {
+      'RECEIVED_QTY' => l10n.billingModeReceivedQty,
+      'GIVEN_QTY' => l10n.billingModeGivenQty,
+      _ => l10n.processBillingInheritGlobal,
+    };
+    String yesNo(bool v) => v ? l10n.confirmYes : l10n.confirmNo;
+    String activeLabel(bool v) => v ? l10n.statusActive : l10n.statusInactive;
+    final o = _original;
+    final ok = (widget.isEdit && o != null)
+        ? await AppConfirmChanges.showDiff(
+            context,
+            title: l10n.confirmSaveTitle,
+            isDestructive: o.active && !_isActive,
+            rows: [
+              ConfirmRow.diff(
+                l10n.processNameLabel,
+                o.name.trim(),
+                _nameCtrl.text.trim(),
+              ),
+              ConfirmRow.diff(
+                l10n.processDescriptionLabel,
+                t(o.desc),
+                t(_descCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.processBillingOverrideLabel,
+                billingLabel(o.billing),
+                billingLabel(_billingChoice),
+              ),
+              ConfirmRow.diff(
+                l10n.processIncludeDamagedLabel,
+                yesNo(o.includeDamaged),
+                yesNo(_includeDamaged),
+              ),
+              ConfirmRow.diff(
+                l10n.processDefaultRateLabel,
+                MoneyFormatter.formatPaise(o.ratePaise),
+                MoneyFormatter.formatPaise(defaultRatePaise),
+              ),
+              ConfirmRow.diff(
+                l10n.routingPricingUnitLabel,
+                _pricingUnitLabel(o.unit),
+                _pricingUnitLabel(_pricingUnit),
+              ),
+              ConfirmRow.diff(
+                l10n.confirmFieldStatus,
+                activeLabel(o.active),
+                activeLabel(_isActive),
+              ),
+            ],
+          )
+        : await AppConfirmChanges.show(
+            context,
+            title: l10n.confirmCreateTitle,
+            rows: [
+              ConfirmRow(l10n.processNameLabel, _nameCtrl.text.trim()),
+              if (_descCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.processDescriptionLabel, _descCtrl.text.trim()),
+              ConfirmRow(
+                l10n.processBillingOverrideLabel,
+                billingLabel(_billingChoice),
+              ),
+              ConfirmRow(
+                l10n.processIncludeDamagedLabel,
+                yesNo(_includeDamaged),
+              ),
+              ConfirmRow(
+                l10n.processDefaultRateLabel,
+                MoneyFormatter.formatPaise(defaultRatePaise),
+              ),
+              ConfirmRow(
+                l10n.routingPricingUnitLabel,
+                _pricingUnitLabel(_pricingUnit),
+              ),
+              ConfirmRow(l10n.confirmFieldStatus, activeLabel(_isActive)),
+            ],
+          );
+    if (!ok || !mounted) return;
 
     setState(() {
       _isSaving = true;

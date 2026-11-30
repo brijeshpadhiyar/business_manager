@@ -170,6 +170,7 @@ final class ReportHtmlBuilder {
   <div class="header">
     <div>
       <p class="brand">${_e(shopName)}</p>
+      ${bundle.businessDetailsLine == null ? '' : '<div class="tagline">${_e(bundle.businessDetailsLine!)}</div>'}
       <div class="tagline">StitchFlow • ${isGu ? 'કાપડથી તૈયાર વસ્ત્ર સુધી' : 'From Fabric to Finished'}</div>
     </div>
     <div class="meta">

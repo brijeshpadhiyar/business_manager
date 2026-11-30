@@ -28,6 +28,7 @@ import 'package:business_manager/features/parties/presentation/widgets/lot_pnl_s
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
+import 'package:business_manager/core/widgets/app_confirm_changes.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -267,10 +268,38 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Mehta Silks');
     await tester.tap(find.byIcon(AppIcons.save));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));
 
     final summaries = await partyRepo.getAllPartySummaries();
     expect(summaries.any((p) => p.partyName == 'Mehta Silks'), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PartyFormPage: Cancel on the confirmation saves nothing', (
+    tester,
+  ) async {
+    setPhoneViewport(tester);
+
+    await tester.pumpWidget(wrapRouter(const PartyFormPage()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Cancel Traders');
+    await tester.tap(find.byIcon(AppIcons.save));
+    await tester.pumpAndSettle();
+
+    // The confirmation lists what would be saved.
+    expect(find.byKey(AppConfirmChanges.confirmKey), findsOneWidget);
+    expect(find.text('Cancel Traders'), findsWidgets);
+
+    await tester.tap(find.byKey(AppConfirmChanges.cancelKey));
+    await tester.pumpAndSettle();
+
+    final summaries = await partyRepo.getAllPartySummaries();
+    expect(summaries.any((p) => p.partyName == 'Cancel Traders'), isFalse);
+    // The form keeps the user's input.
+    expect(find.text('Cancel Traders'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -350,6 +379,8 @@ void main() {
     await tester.enterText(fields.at(1), '1250');
     await tester.ensureVisible(find.byIcon(AppIcons.save));
     await tester.tap(find.byIcon(AppIcons.save));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));
 

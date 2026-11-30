@@ -354,9 +354,19 @@ final class PartyRepositoryImpl implements PartyRepository {
 
   @override
   Future<String> suggestNextChallanNumber() async {
+    // The owner's challan prefix from the business profile, else 'DC-'.
+    final profilePrefix = (await _db.businessProfileDao.getProfile())
+        ?.challanPrefix
+        ?.trim();
+    final prefix = (profilePrefix == null || profilePrefix.isEmpty)
+        ? 'DC-'
+        : profilePrefix;
     final rows = await _db.partyDispatchDao.getAllChallans();
     var maxNum = 0;
-    final regex = RegExp(r'^DC-(\d+)$', caseSensitive: false);
+    final regex = RegExp(
+      '^${RegExp.escape(prefix)}(\\d+)\$',
+      caseSensitive: false,
+    );
     for (final r in rows) {
       final match = regex.firstMatch(r.challanNumber.trim());
       if (match != null) {
@@ -364,7 +374,7 @@ final class PartyRepositoryImpl implements PartyRepository {
         if (parsed > maxNum) maxNum = parsed;
       }
     }
-    return 'DC-${(maxNum + 1).toString().padLeft(4, '0')}';
+    return '$prefix${(maxNum + 1).toString().padLeft(4, '0')}';
   }
 
   @override

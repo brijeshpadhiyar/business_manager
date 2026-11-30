@@ -1,0 +1,229 @@
+================================================================================
+FILE 09: SECURITY LOCK, CLOUD AUTH, TEAM RBAC, SYNC, BACKUP, HEALTH & SETTINGS
+================================================================================
+Module Scope    : SecuritySettingsPage, PinSetupPage, AppLockScreen,
+                  PinRecoveryPage, LoginPage, AccountSettingsPage,
+                  TeamManagementPage, SyncCenterPage, SyncConflictInspectorPage,
+                  BackupRestorePage, DataHealthPage, SettingsHomePage,
+                  AppearanceSettingsPage, BusinessProfilePage,
+                  StockLabourSettingsPage, AboutStitchFlowPage
+Routes Covered  : '/settings/*', '/auth/login', '/backup'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-SEC-001: App PIN Setup (4/6-Digit), Crockford Key & FLAG_SECURE
+--------------------------------------------------------------------------------
+Precondition    : App PIN OFF. Open `Settings -> App Lock & Security`.
+Steps           :
+  1. Tap `Enable App PIN` (`/settings/security/pin-setup`).
+  2. Try taking an Android screenshot on `PinSetupPage` -> verify OS blocks it
+     (`FLAG_SECURE` forced active on sensitive security screens).
+  3. Toggle between `4-Digit PIN (Fast)` and `6-Digit PIN`. Enter `4-digit` PIN
+     `2468` -> auto-advances to Confirm step.
+  4. Enter mismatching PIN `1111` -> verify error `"PINs do not match"` and
+     clears confirm; test `Start Over` button.
+  5. Confirm `2468` -> Step 3 displays 8-char Crockford Recovery Key (`XXXX-XXXX`).
+     Try tapping `Activate App Lock` BEFORE checking the confirmation checkbox ->
+     verify blocked/disabled!
+  6. Toggle `Fingerprint / Biometric Unlock` ON (if enrolled), check box, tap
+     `Activate App Lock`.
+Expected Result :
+  - Status Hero turns `"StitchFlow Is PIN Protected"`.
+  - PIN stored via PBKDF2-HMAC-SHA256 in account-scoped secure storage (never
+    in SQLite or ZIP backups).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-SEC-002: Privacy Shield, Timeouts, Lockout, Recovery Key & Re-Auth
+--------------------------------------------------------------------------------
+Precondition    : App PIN ON.
+Steps           :
+  1. In Security Settings, verify `Block Screenshots & App Preview` is ON; open
+     Android Recents switcher -> verify app preview is hidden/blanked!
+  2. Test `Auto-Lock Timeout` chips: set `Immediate`, background app -> reopen
+     -> verify `AppLockScreen` blocks immediately; press Android Back button ->
+     verify Back cannot bypass `AppLockScreen` (`PopScope(canPop: false)`).
+  3. Unlock via Biometrics; re-lock via `Lock Now`.
+  4. Enter wrong PIN 5 times -> verify 30-second countdown (`MM:SS`) lockout
+     triggers; force-close & reopen app -> verify countdown persists!
+  5. Tap `Forgot PIN?` -> test invalid Recovery Key -> enter saved 8-char
+     Recovery Key -> set new 6-digit PIN `123456` -> write down new Recovery Key
+     -> unlock. (Also test `Verify with Google` card if signed in with Google.)
+  6. Test PIN-only re-auth gates in Security Settings: `Change PIN`, `New
+     Recovery Key`, and `Disable App PIN` (followed by confirmation dialog).
+  7. Verify `"How Local App Lock Works"` card discloses SQLite is not encrypted
+     on disk.
+Expected Result :
+  - Brute-force lockout (`5->30s`, `8->2m`, `10+->5m`), `FLAG_SECURE`, and
+    offline Recovery Key rotation work deterministically.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-AUTH-001: Offline Guest Mode, Google Sign-In, Phone OTP & Account Linking
+--------------------------------------------------------------------------------
+Precondition    : Build configured with Supabase/OAuth keys in `config/*.local.json`
+                  (or test unconfigured banner if keys omitted).
+Steps           :
+  1. Open `Settings -> Account & Cloud Sync` -> `/auth/login`.
+  2. If unconfigured, verify `authCloudNotConfiguredBanner` appears clearly and
+     `Continue Offline (Local Only)` continues working offline.
+  3. Test Phone OTP normalization:
+     - Enter `"12345"` -> tap `Send OTP` -> verify `'invalid_phone'` error!
+     - Enter 10-digit `"9876543210"` -> verify normalizes to `+919876543210`
+       and OTP input + `Change Number` appear.
+  4. Sign in via `Continue with Google` (or Phone OTP).
+  5. Open `Settings -> Account & Identity Linking` (`/settings/account`):
+     - Verify `Signed In` badge & `Synced Devices` list (`This device` badge).
+     - Link secondary method (e.g., Phone OTP via `Link` button when signed in
+       with Google) -> verify both show `Linked`.
+  6. Turn Airplane Mode ON, create a dummy change (outbox > 0), tap `Sign Out`
+     -> verify `AppDialog.showChoices` offers `Cancel`, `Sync & Sign Out`, and
+     `Sign Out Anyway`!
+Expected Result :
+  - Signed-in session caches locally in `flutter_secure_storage` so app keeps
+    working indefinitely offline once signed in.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-TEAM-001: Team Invite Codes, Join Workshop & 4-Role RBAC Enforcement
+--------------------------------------------------------------------------------
+Precondition    : Two phones (Device A = Owner, Device B = Staff signed in with
+                  another account) with cloud sync configured.
+Steps           :
+  1. On Device A (Owner), open `Settings -> Team & Role Access` (`/settings/team`).
+  2. Tap `Create Invite Code` -> select Role `QC Inspector` (verify `Owner` is
+     not an invite option), optionally restrict Phone/Email -> Save -> verify
+     8-char `XXXX-XXXX` code generates (7-day expiry) and Share sheet opens.
+  3. Test `Copy Text`, `Share Code on WhatsApp`, and `Revoke` on another invite.
+  4. On Device B, open `Settings -> Team & Role Access` -> `Join a Workshop via
+     Code` -> enter Device A's code -> verify Device B joins and syncs workshop!
+  5. Test **Device B as QC Inspector**:
+     - CAN view Lots/Master Data and inspect/approve in `/stock/inspections`.
+     - CANNOT see Cashbook in More/Dashboard, CANNOT create/edit Lots/Workers/
+       Rates, CANNOT Issue Stock, CANNOT record Payments/Expenses/Dispatches.
+  6. On Device A (Owner), tap Edit icon on Device B member -> `Change Role` to
+     `Accountant` -> sync Device B -> verify **Accountant**:
+     - CAN record Worker Payments, Adjustments, Party Receipts, Lot Direct Costs,
+       Cash & Non-Cash Expenses, Cash<->Bank Transfers.
+     - CANNOT edit Lots/Workers/Rates, Issue Stock, Perform QC, Create
+       Dispatches, Manage Opening Balances, Manage Business Profile, Manage Team,
+       or Restore Local Backup.
+  7. Change Device B role to `Manager / Supervisor` -> verify **Manager**:
+     - CAN edit Lots/Workers/Rates, Issue Stock, Perform QC, Create Dispatches &
+       Returns, Record **Cash-only Paid** Expenses, Restore Sync Conflicts.
+     - CANNOT record Worker Payments, Party Receipts, Non-Cash Expenses/
+       Transfers, Opening Balances, Business Profile, Team, or Backup Restore.
+  8. On Device A (Owner), tap `Revoke` on Device B -> verify status = `REVOKED`.
+  9. Turn Airplane Mode ON on Device A -> reopen Team Management -> verify
+     `cachedTeamMembers` displays offline member list cleanly.
+Expected Result :
+  - All 4 roles (`OWNER`, `MANAGER`, `QC_INSPECTOR`, `ACCOUNTANT`) enforce exact
+    UI hiding + repository/RLS guards.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-SYNC-001: Offline Sync Outbox, First-Login Merge & Conflict Inspector
+--------------------------------------------------------------------------------
+Precondition    : Device A & Device B signed into same workshop.
+Steps           :
+  1. **First-Login Merge**: On a phone with pre-existing local data, sign into
+     an existing cloud workshop with cloud data -> verify non-dismissible
+     `FirstLoginMergeDialog` presents `Merge Local + Cloud (Recommended)`,
+     `Keep Cloud Only`, and `Keep Local & Push to Cloud`. Choose `Merge`.
+  2. **Offline Queue & Auto-Sync**: Turn Airplane Mode ON on Device A -> create
+     a Lot + attach 1 photo -> verify `SyncStatusBadge` & Sync Center show
+     pending outbox & media queue counts. Reconnect Wi-Fi -> verify auto-sync
+     pushes data + uploads photo without user tap.
+  3. **Conflict Generation & Resolution**:
+     - Put BOTH phones in Airplane Mode.
+     - Edit the SAME mutable Lot's Title to `"Title A"` on Device A at `14:00`
+       and to `"Title B"` on Device B at `14:02`.
+     - Reconnect Device B first (syncs `"Title B"`), then reconnect Device A.
+     - Verify Device A logs `sync_conflict_lww` and badge increments on AppBar
+       `SyncStatusBadge` and `More / Settings`!
+     - Open `Sync Center -> Review Conflicts` (`/settings/sync/conflicts`).
+     - Inspect side-by-side diff (`Your Superseded Edit: Title A` vs `Applied
+       Cloud Version: Title B`).
+     - Test `Keep Cloud` on one conflict (marks `Kept Cloud`) and `Restore My
+       Edit` on another (re-applies local value with new timestamp and pushes).
+  4. **Append-Only Preservation**: Create two different Stock Issues offline on
+     Device A and Device B simultaneously -> reconnect both -> verify BOTH
+     issues survive with zero conflicts (`appendOnly: true`).
+  5. **Retry Failed**: If a sync item errors, verify `Items Needing Retry` card
+     and `Retry Failed` button recover cleanly.
+Expected Result :
+  - 36-table FK topological sync preserves referential integrity and photos.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-BKUP-001: ZIP Backup, Raw SQLite Export, Cross-Flavor & Rollback Restore
+--------------------------------------------------------------------------------
+Precondition    : Populated DB with lot photos & expense receipt photos.
+Steps           :
+  1. Open `Settings -> Backup & Data Safety` (`/settings/backup`).
+  2. Tap `Create Full Backup (.zip)` -> watch progress bar -> verify success ->
+     tap `Share / Save File` and save `.zip` locally.
+  3. Tap `Export Raw SQLite (.sqlite)` -> verify PIN re-auth if enabled -> save.
+  4. Add a test Lot `"BEFORE-RESTORE"` -> tap `Restore from Backup (.zip)` ->
+     pick `.zip` from Step 2 -> verify `Backup Archive Verified` badge,
+     manifest IST date, flavor, schema version, and record counts match!
+  5. Tap `Yes, Restore Now` -> pass PIN re-auth -> confirm overwrite dialog ->
+     verify restore completes, app reloads live DI session, `"BEFORE-RESTORE"`
+     is reverted, and all photos still render!
+  6. Test Invalid Archive: pick a corrupted/renamed `.zip` -> verify `Backup
+     Validation Failed` and existing live data remains untouched.
+  7. Test Cross-Flavor Guard (if both Dev & Prod APKs installed): export `.zip`
+     from Dev -> try restoring inside Prod -> verify `cross_flavor_blocked`!
+Expected Result :
+  - WAL checkpoint + `VACUUM INTO` snapshot + SHA-256 verification + atomic
+    pre-restore rollback guarantee zero corruption.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-BKUP-002: Data Health & Reconciliation Center (`/settings/data-health`)
+--------------------------------------------------------------------------------
+Precondition    : Open `Settings -> Data Health & Diagnostics`.
+Steps           :
+  1. Observe auto-diagnostics run on screen open (and pull-to-refresh).
+  2. Verify sections: Status (`Healthy` / `Warning` / `Critical`), SQLite
+     `PRAGMA integrity_check` (`ok`), `PRAGMA foreign_key_check` (`0`), DB size,
+     Golden Stock Equation parity (`0 mismatches`), Ledger Parity (`0 issues`),
+     Sync Queue status, Media Parity (orphan/missing files).
+  3. Tap `Run WAL Checkpoint` -> verify audit logged and re-check passes.
+  4. Verify `Clean Orphan Media Files` and `Reset Failed Sync Entries` enable
+     only when count > 0.
+  5. Tap `Share Diagnostic Report` -> verify share sheet opens with summary.
+Expected Result :
+  - Accurately detects any stock, FK, ledger, or media discrepancy.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-SET-001: Settings Hub, Appearance (Presets/Glass/Density/GU), Profile & About
+--------------------------------------------------------------------------------
+Precondition    : Open `Settings` tab (`/settings`).
+Steps           :
+  1. Open `Appearance` (`/settings/appearance`):
+     - Test Theme: `System`, `Light`, `Dark`.
+     - Test Surface Style: `Modern Frosted Glass`, `Liquid Aurora Glass`,
+       `Classic Solid`.
+     - Test Color Theme chips: `Indigo Thread`, `Emerald Mint`, `Midnight Cyan`,
+       `Royal Saffron` -> check Live Preview card below!
+     - Test Language: `System Default`, `English`, `ગુજરાતી (Gujarati)`.
+     - Test Layout Density: `Auto (Device Smart)`, `Comfortable`, `Compact` ->
+       restart app and confirm all 4 preferences persist!
+  2. Open `Business Profile` (`/settings/business-profile`):
+     - Verify EN Name, GU Name, Owner, Phone (mobile validator), Address (300
+       max), Default Billing Mode radio (`RECEIVED_QTY` vs `GIVEN_QTY`), dirty
+       back guard.
+  3. Open `Stock & Labour Preferences` (`/settings/stock-labour`):
+     - Verify active rule banner (`Accepted Quantity × Historical Assigned Rate`),
+       inline stage billing dropdowns, disabled retired `"Include damaged pieces
+       in labour (Retired — Always Excluded)"` switch, stage edit/toggle.
+  4. Open `About StitchFlow` (`/settings/about`):
+     - Verify `StitchFlow` / `StitchFlow Dev`, `Version 2.0.0 (Build 6)`,
+       Flavor, DB File, Offline Guarantee card, and `Open-Source Licenses`.
+Expected Result :
+  - Every preference persists across cold restarts; zero UI clipping in both
+    English and Gujarati.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

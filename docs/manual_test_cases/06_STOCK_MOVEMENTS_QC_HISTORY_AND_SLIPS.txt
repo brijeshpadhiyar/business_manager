@@ -1,0 +1,217 @@
+================================================================================
+FILE 06: STOCK MOVEMENTS, QC INSPECTION QUEUE, HISTORY & KARIGAR SLIPS
+================================================================================
+Module Scope    : StockMovementsPage, StockIssuePage, ReceiveReturnPickerPage,
+                  StockSettlementPage, DamagedRepairPage,
+                  ProductionHistoryDashboardPage, InspectionQueuePage,
+                  LotHistoryPage, LotTimelinePage, SlipShareSheet
+Routes Covered  : '/stock', '/stock/issue', '/stock/return',
+                  '/stock/return/:issueId', '/stock/repair',
+                  '/stock/inspections', '/history', '/lots/:id/history',
+                  '/lots/:id/timeline', '/history/workers', '/history/processes',
+                  '/history/tx/:kind/:id'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-STK-001: Stock Movements Hub (4 KPIs & 4 Tabs)
+--------------------------------------------------------------------------------
+Precondition    : Open `Stock` tab (`/stock`) on mobile.
+Steps           :
+  1. Check 4 KPI tiles: `Available Good`, `Pending w/ Workers`, `Damaged Stock`,
+     `Pending Returns`.
+  2. Tap `Available Good` -> switches to Tab 1 (`Live Stock`); tap `Damaged
+     Stock` (when > 0) -> opens `/stock/repair`.
+  3. Inspect all 4 Tabs:
+     - Tab 0 `Pending Returns (n)`: search by worker/lot/stage, check progress
+       bar (`returned / issued`), tap `Receive Return`.
+     - Tab 1 `Live Stock`: mobile cards show Available Good, Pending w/ Workers,
+       Damaged (plus Lost/Shortage if > 0) and `Issue Stock` button when
+       Available > 0.
+     - Tab 2 `Movement History`: test search + horizontal type filter chips (`All
+       Types`, `Issue`, `Return Good`, `Return Damaged`, `Lost`, `Shortage`,
+       `Repair`, `Reversal`).
+     - Tab 3 `Worker & Work Stage`: verify Worker Stock & Stage Stock summaries.
+Expected Result :
+  - All 4 tabs stay synchronized after any issue, settlement, repair, or
+    reversal.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-STK-002: 4-Step Stock Issue Flow, 5-Point Checks, Overrides & Step 5
+--------------------------------------------------------------------------------
+Precondition    : Active Lot colour with `40 pcs` Available Good; Active Stage
+                  with assigned Active Worker having `₹25.00/pc` rate.
+Steps           :
+  1. Tap `Issue Stock` (`/stock/issue`).
+  2. **Step 1**: Verify `In Stock Only` filter is ON by default (toggle OFF to
+     verify 0-stock items appear disabled/flagged). Pick the `40 pcs` colour
+     (or tap a `Recent` chip) -> Step 1 collapses with `Change` button.
+  3. **Step 2**:
+     - Verify `Recent` work pair chips appear if prior issues exist.
+     - Select Work Stage -> verify ONLY active workers assigned to that stage
+       appear! (Verify an inactive or unassigned worker is absent.)
+     - Verify `_RateAndBillingPreviewCard` shows locked rate (`Worker Rate` or
+       `Stage Default` fallback) and `Pay on Received Good Qty`.
+     - Expand `Date/Time, Notes & Audited Rate Override`: toggle Manual Rate
+       Override ON -> clear override reason -> verify validation blocks until
+       reason is entered! Toggle back OFF (or keep with reason).
+  4. **Step 3**:
+     - Enter `45` (exceeds `40` available) -> verify red error `"Cannot issue
+       more than available good stock."` and `Confirm & Issue Stock` stays
+       disabled!
+     - Tap `All Available (40)` quick chip -> enter `40`.
+  5. **Step 4**: Tap `Confirm & Issue Stock` -> verify **Unusual Issue
+     Confirmation** warning if issuing 100% when available >= 50 (or override ON
+     or backdated > 7 days). Confirm -> **Step 5 Success** view appears!
+  6. **Step 5**: Check `Updated Available Good Stock = 0`, tap `Share Issue
+     Challan`, test `Issue More Stock` (when stock > 0) & `Done`.
+Expected Result :
+  - Sticky `Confirm & Issue Stock` stays above keyboard and disabled until
+    Steps 1-3 are all valid.
+  - Creates informational-only `ISSUED` labour entry (₹0 owed on issue).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-STK-003: Receive Return Picker Filters & Mobile Collapsible Filters
+--------------------------------------------------------------------------------
+Precondition    : Multiple open pending issues across >= 2 workers and >= 2
+                  stages, including issues created today and >= 7 days ago.
+Steps           :
+  1. Open `Stock -> Receive Return` (`/stock/return`).
+  2. On `< 600dp` phone, tap `Filters` toggle chip (`AppCollapsibleFilters`) ->
+     filter by a Worker and/or Stage -> verify chip badge shows active count.
+  3. Switch sort chips: `Oldest First` (default), `Highest Pending`, `Newest
+     First`.
+  4. Verify age badge colors: `Today` / `< 3d` (info), `3-6d` (pending amber),
+     `>= 7d` (damaged red).
+Expected Result :
+  - Filtering & sorting accurately reorder cards; tapping `Receive Return` opens
+    `/stock/return/:issueId`.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-STK-004: Stock Settlement — Partial/Full, Over-Return, Reasons & Re-Auth
+--------------------------------------------------------------------------------
+Precondition    : Open issue of `50 pcs` @ `₹25.00/pc`. Test both with `Require
+                  PIN for Return Approvals` OFF and ON.
+Steps           :
+  1. Open `StockSettlementPage` (`/stock/return/:issueId`).
+  2. Verify Header shows Issued `50`, Previously Returned `0`, Remaining `50`.
+  3. Test Quick-Fill chips: tap `Half` (`25`), `+10` (`35`), `All Good (50)`.
+  4. Enter Good = `40`, Damaged = `15` (`40+15 = 55 > 50`):
+     - Observe Dynamic Remaining bar turns red (`damaged` tone) showing
+       `55 / 50`, and `Confirm & Save Return` disables!
+  5. Change to Good = `30`, Damaged = `5`, Lost = `3`, Shortage = `2` (total `40`,
+     Remaining = `10`). Leave Reason empty -> tap Save -> verify mandatory
+     reason error!
+  6. Enter Reason `"Thread pull & 2 short"`, check `What Will Happen on Save`:
+     - Available Good +30, Damaged +5, Lost +3, Shortage +2, Remaining = 10,
+       Payable Labour = `30 * ₹25 = ₹750.00` (`Damaged/Lost/Shortage = ₹0`).
+  7. Tap `Confirm & Save Return`:
+     - If `Require PIN for Return Approvals` is ON, verify `SecurityReauthDialog`
+       prompts PIN/Biometric before saving!
+  8. On Success view: test `Share Return / QC Slip` AND `Issue Returned Stock to
+     Next Work Stage` quick stage chips!
+Expected Result :
+  - Over-return impossible; Damaged/Lost/Shortage require reason; only Good
+    pieces credit payable labour.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-STK-005: Damaged-to-Good Repair & Reserved Re-Inspection Guard
+--------------------------------------------------------------------------------
+Precondition    : SKU has `10 pcs` in `Damaged Bucket`, of which `4 pcs` are
+                  already logged as `REPAIRED_PENDING_INSPECTION` in QC Queue.
+Steps           :
+  1. Open `Stock -> Repair Damaged` (`/stock/repair`).
+  2. Select the SKU -> verify only SKUs with `damagedBucket > 0` appear.
+  3. Try entering Qty `8` (> `10 - 4 = 6` unreserved damaged) -> Save.
+  4. Enter Qty `5`, Reason `"Restitched collar"` -> Save.
+Expected Result :
+  - Step 3: Blocked because `4 pcs` are reserved for open QC re-inspection!
+  - Step 4: Succeeds; Available Good +5, Damaged Bucket -5, `ADJUSTMENT_DAMAGED
+    _TO_GOOD` movement logged (`₹0` labour).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-QC-001: Pending QC Return Mode, Inspection Queue & Rejection Re-Inspection
+--------------------------------------------------------------------------------
+Precondition    : Open issue of `30 pcs` @ `₹20.00/pc`.
+Steps           :
+  1. Open `StockSettlementPage` -> select Mode `"Log as Pending Inspection (QC)"`
+     -> enter Good = `20` -> Save.
+     - Verify `Pending QC` = `20`, `Available Good` unchanged, Worker Earned
+       Labour = `₹0` (not credited yet!), `Pending w/ Workers` = `10`.
+  2. Open `More -> Inspection Queue` (`/stock/inspections`):
+     - Tab `Pending QC`: tap `Inspect & Approve` -> sheet defaults Accepted =
+       `20`, Rejected = `0`.
+     - Change to Accepted = `16`, Rejected = `4`, try Save without Reason ->
+       blocked! Enter Reason `"Pocket crooked"`.
+     - Verify earning badge = `16 * ₹20 = ₹320.00` ("Rejected earns ₹0").
+     - Confirm (passes PIN re-auth if enabled). Verify Available Good +16,
+       Damaged +4, Worker Labour = ₹320.00, Rejection Record created (`OPEN`).
+  3. Switch to Tab `Rejections & Repairs`:
+     - Verify `Pending Only` filter chip shows the `4` rejected pcs.
+     - Tap `Log Repair` -> Qty `2`, Source = `ORIGINAL_WORKER` -> Save (`status:
+       REPAIRED_PENDING_INSPECTION`).
+     - Tap `Log Repair` -> Qty `2`, Source = `IN_HOUSE` -> Save.
+  4. Tap `Re-Inspect & Approve` on the `ORIGINAL_WORKER` repair (`2 pcs`):
+     - Accept `2`, Still Defective `0` -> Confirm -> verify Worker earns extra
+       `2 * ₹20 = ₹40.00`, Damaged drops by 2, Available Good +2.
+  5. Tap `Re-Inspect & Approve` on the `IN_HOUSE` repair (`2 pcs`):
+     - Accept `1`, Still Defective `1`, Reason `"Button hole frayed"` -> Confirm
+       -> verify Worker earns `₹0.00` (in-house repair!), Available Good +1,
+       Damaged stays `1` (`OPEN`), Rejection status = `PARTIALLY_REAPPROVED`.
+Expected Result :
+  - Complete QC lifecycle reconciles across Production History, Stock, and
+    Worker Accounting with zero double-counting.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-QC-002: Production History Dashboard, Lot Timeline & Transaction Detail
+--------------------------------------------------------------------------------
+Precondition    : Populated workshop with issues, returns, QC, repairs, payments.
+Steps           :
+  1. Open `More -> Production History` (`/history`).
+  2. Verify 8 KPI tiles, tap `Filters` (`AppCollapsibleFilters`), filter by Lot,
+     Worker, Work Stage (inactive stages show `(Inactive)`), IST dates, `Pending
+     Only`. Scroll down to verify infinite scroll (`pageSize = 30`).
+  3. Open any Lot -> `Lot History` (`/lots/:id/history`) -> tap `Lot Timeline`
+     (`/lots/:id/timeline`).
+  4. Verify timeline displays `Lot Created` first, chronological events with
+     localized English/Gujarati titles (ZERO raw `traceCode` / enum strings!),
+     and `Lot Completed` last when completed.
+  5. Tap any event -> opens `ProductionTransactionDetailPage` (`/history/tx/:kind/:id`)
+     showing both `transactionAt` and `recordedAt` (IST), actor/PIN badge,
+     linked transactions, and audit trail.
+  6. Also check `More -> Work Stage History` (`/history/processes`) and
+     `Production History -> Worker Production` (`/history/workers`).
+Expected Result :
+  - All 9 transaction kinds render cleanly; all labels localize in both EN & GU.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-SLIP-001: Bilingual Karigar & Party Slips (PNG / WhatsApp Text / HTML-PDF)
+--------------------------------------------------------------------------------
+Precondition    : Business Profile has both EN and GU names configured.
+Steps           :
+  1. Open `SlipShareSheet` from each entry point:
+     - Stock Issue Step 5 (`Share Issue Challan`)
+     - Stock Settlement Success (`Share Return / QC Slip`)
+     - Worker Ledger AppBar (`Share Khata`)
+     - Dispatch Challan Detail (`Share Slip`)
+     - Party Payment Success / Party Detail (`Share Receipt`, `Share Khata`)
+  2. Inside `SlipShareSheet`, toggle language segment `English` <-> `ગુજરાતી
+     (Gujarati)` regardless of main app language -> verify instant preview update.
+  3. Tap `Copy Text` -> paste into WhatsApp/Notes -> check formatting & bold
+     `*Shop Name*` / amounts.
+  4. Tap `Share WhatsApp / Text` -> verify OS share sheet opens cleanly.
+  5. Tap `Share Image (PNG)` -> verify crisp high-DPI (`3.0x`) PNG receipt image
+     with Indigo Thread banner & zero clipped Gujarati text; return to app and
+     confirm App Lock did NOT erroneously lock.
+  6. Tap `Print / Save PDF` -> verify Android Print dialog renders A5 portrait
+     receipt with Noto Sans Gujarati fonts properly embedded.
+Expected Result :
+  - All 3 sharing formats work 100% offline in both English and Gujarati.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

@@ -18,6 +18,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/business_setup_fixture.dart';
 
 void main() {
   late Directory tempDir;
@@ -38,6 +39,7 @@ void main() {
 
     await getIt.unregister<AppDatabase>();
     getIt.registerSingleton<AppDatabase>(testDb);
+    await markBusinessConfigured(testDb);
     await getIt.unregister<MediaStorageService>();
     getIt.registerSingleton<MediaStorageService>(
       NativeMediaStorageService(

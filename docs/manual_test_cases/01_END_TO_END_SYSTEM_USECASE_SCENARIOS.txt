@@ -1,0 +1,579 @@
+================================================================================
+FILE 01: COMPLETE END-TO-END SYSTEM USE CASE SCENARIOS
+================================================================================
+Module / Scope  : Full Workshop Lifecycle Scenarios (UC-SYS-01 to UC-SYS-12)
+Target Device   : Mobile Phone (Android / iOS) + Optional 2nd Device for Sync
+================================================================================
+
+--------------------------------------------------------------------------------
+UC-SYS-01: First-Time Workshop Onboarding & Guided Setup (Fresh Install)
+--------------------------------------------------------------------------------
+Actor           : Workshop Owner (Offline Guest Mode)
+Precondition    : Fresh app install or cleared storage (0 Lots, 0 Stages, 0 Workers)
+Goal            : Complete initial setup using onboarding card, voice guide,
+                  business profile, and reach 4/4 Setup Checklist completion.
+
+Scenario Flow:
+1. Launch StitchFlow on mobile.
+   - Verify branded splash screen matches light/dark phone theme with zero flash.
+   - Verify app opens directly to Dashboard (`/`) without forcing login.
+2. Observe the First-Time Welcome Card at the top of Dashboard:
+   - Tap "ગુજરાતી (Gujarati)" chip -> verify entire UI switches cleanly to
+     Gujarati with Noto Sans Gujarati font (no clipped matras/descenders).
+   - Tap "English" chip -> switches back to English.
+   - Toggle "Voice ON" / "Voice OFF" chip.
+   - Tap "Explain This Screen" -> Spotlight overlay highlights Dashboard (?)
+     Guide button, Global Search, Issue Stock, Receive Return, Record Payment,
+     and Today's KPIs.
+   - Step through or tap "Skip", or tap "Start Complete Training" to step through
+     Chapters 1 to 12.
+3. Observe Dashboard Setup Checklist card (`0 / 4` progress):
+   - Step 1: Tap "Customize Business Profile" -> opens `/settings/business-profile`.
+     Enter EN name "A1 Garments", GU name "એ૧ ગાર્મેન્ટ્સ", Owner "Ramesh Patel",
+     Phone "9876543210", Address "Surat", keep "Received Qty" billing -> Save.
+   - Return to Dashboard -> Hero subtitle shows "A1 Garments" (or GU name in GU
+     mode), Checklist progresses to `1 / 4` (Step 1 struck through).
+   - Step 2: Tap "Create Work Stages" -> add "Cutting" and "Stitching" -> Checklist
+     reaches `2 / 4`.
+   - Step 3: Tap "Add Workers & Rates" -> add worker "Rajesh Tailor" assigned to
+     "Stitching" with rate ₹25.00 -> Checklist reaches `3 / 4`.
+   - Step 4: Tap "Create Your First Lot" -> create Lot "LOT-101" with Design
+     "Kurti-01" and Colour "Maroon" (100 pcs @ ₹350) -> Return to Dashboard.
+4. Verify Checklist reaches 4 / 4 and auto-hides cleanly on Dashboard reload.
+
+Expected Outcome:
+- All 4 checklist items complete smoothly without forcing login.
+- Hero banner, quick actions, and live stock health reflect the new Lot (100 pcs
+  Available Good).
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-02: End-to-End Garment Production Lifecycle (Lot -> Issue -> Route -> QC)
+--------------------------------------------------------------------------------
+Actor           : Owner / Manager
+Precondition    : Stages: "Cutting", "Stitching", "Finishing".
+                  Workers: "Kiran Cutter" (Cutting @ ₹10/pc), "Rajesh Tailor"
+                  (Stitching @ ₹25/pc), "Meena Finisher" (Finishing @ ₹8/pc).
+Goal            : Take a raw lot from creation through multi-stage work, direct
+                  handover, Pending QC approval, rejection repair, and completion.
+
+Scenario Flow:
+1. Create Lot: Lots tab -> FAB "New Lot" -> Lot Number "LOT-202", Title "Festive
+   Kurti", Date today. Add Design "D-202" -> Add Colour via Visual Colour Picker:
+   pick "Maroon" (100 pcs @ ₹400) + create Custom Colour "Teal Blue" (#0D9488,
+   50 pcs @ ₹420). Save Lot.
+2. Add Photos: On Lot Detail, tap Camera (or Gallery), attach 1 fabric photo. Tap
+   thumbnail to zoom via InteractiveViewer; close zoom.
+3. Issue Stock (4-Step Flow):
+   - Tap Quick Action "Issue stock to worker".
+   - Step 1: Select "LOT-202 • D-202 • Maroon" (Available: 100 pcs).
+   - Step 2: Select Stage "Cutting", Worker "Kiran Cutter". Verify Rate preview
+     shows "₹10.00 / pc" and Billing Mode "Pay on Received Good Qty".
+   - Step 3: Use `+` / quick chip to enter `60` pcs.
+   - Step 4: Review Estimated Labour ₹600.00 (Payable on Return) -> "Confirm &
+     Issue Stock".
+   - Step 5: Verify Updated Available Good = `40 pcs`. Tap "Share Issue Challan"
+     -> preview PNG -> toggle EN/GU -> close sheet -> tap "Done".
+4. Partial Return (Immediate Inspection):
+   - Stock tab -> Pending Returns -> tap Kiran Cutter's 60-pc card -> "Receive
+     Return".
+   - Keep Mode = "Return & Inspect Immediately". Enter Good = `40`, Damaged = `0`.
+   - Observe Remaining Pending = `20 pcs`, Expected Labour = `₹400.00`.
+   - Save -> verify Available Good rises from `40` to `80 pcs`; Pending w/ Workers
+     drops to `20 pcs`; Kiran's Earned Labour = `₹400.00`.
+5. Pending QC Return + Inspection Queue Approval:
+   - Receive remaining `20 pcs` from Kiran Cutter, select Mode = "Log as Pending
+     Inspection (QC)". Save -> verify Pending QC = `20 pcs`, Kiran's Earned
+     Labour still `₹400.00` (not credited yet!).
+   - Open More -> "Inspection Queue" -> Tab "Pending QC" -> tap "Inspect &
+     Approve" on the 20-pc item.
+   - Enter Accepted = `18`, Rejected = `2`, Reason = "Uneven armhole cut".
+   - Verify live earning preview = `18 * ₹10 = ₹180.00` ("Rejected earns ₹0").
+   - Confirm -> verify Available Good = `98 pcs`, Damaged Stock = `2 pcs`,
+     Pending QC = `0`, Kiran's Earned Labour = `₹580.00`.
+6. Rejection Repair & Re-Inspection:
+   - In Inspection Queue -> Tab "Rejections & Repairs" -> tap "Log Repair" on
+     the 2 rejected pcs -> Quantity = `2`, choose "Original Worker" (Kiran),
+     Save -> status becomes `REPAIRED_PENDING_INSPECTION`.
+   - Tap "Re-Inspect & Approve" -> Accepted = `2`, Still Defective = `0`.
+   - Confirm -> verify Damaged Stock drops `2 -> 0`, Available Good rises
+     `98 -> 100 pcs`, Kiran earns extra `2 * ₹10 = ₹20.00` (Total ₹600.00).
+7. Process Routing & Direct Worker-to-Worker Transfer:
+   - Open Lot Detail for "LOT-202" -> tap "Work Stage Routing & Handovers".
+   - Filter chip "Maroon" -> tap "Add Work Stage": Stage "Stitching", Worker
+     "Rajesh Tailor", Qty `50`, Dispatch immediately = ON -> Save.
+   - Confirm Handover Receipt on the DSP handover row for `50 pcs` -> operation
+     status becomes `In Progress`.
+   - On Rajesh's operation card, tap "Direct Transfer" -> transfer `30 pcs` to
+     Stage "Finishing", Worker "Meena Finisher", Auto-Confirm Receipt = ON.
+   - Verify Rajesh pending drops `50 -> 20 pcs` and earns `30 * ₹25 = ₹750.00`
+     via FIFO settlement; Meena now holds `30 pcs` in Finishing.
+   - Return Rajesh's remaining `20 pcs` to Factory via "Return to Factory" ->
+     Rajesh reaches `Returned / Completed`, earns `20 * ₹25 = ₹500.00`.
+   - Return Meena's `30 pcs` to Factory -> Lot Routing shows 0 with workers,
+     100 pcs Factory Ready!
+
+Expected Outcome:
+- Golden Stock Equation holds 100 = 100 + 0 + 0 + 0 + 0 + 0 + 0 throughout.
+- Lot Timeline (`/lots/:id/timeline`) shows complete chronological story.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-03: Damaged, Lost, Shortage & Chronological Reversal Guard
+--------------------------------------------------------------------------------
+Actor           : Owner / Manager
+Precondition    : Lot "LOT-301" with Colour "Black" (100 pcs initial).
+Goal            : Verify separate accounting of Damaged vs Lost vs Shortage and
+                  verify downstream dependency protection blocks unsafe reversals.
+
+Scenario Flow:
+1. Issue `100 pcs` of LOT-301 Black to Rajesh for Stitching (@ ₹20/pc).
+   - Available Good = `0`, Pending w/ Workers = `100`.
+2. Receive Return:
+   - Good = `60`, Damaged = `10`, Lost = `5`, Shortage = `5`.
+   - Try tapping Save WITHOUT entering a Reason -> verify blocked with mandatory
+     reason error!
+   - Enter Reason = "Oil stain & count short" -> Save.
+   - Verify Live Stock:
+     * Remaining Pending = `20`
+     * Available Good    = `60`
+     * Damaged Bucket    = `10`
+     * Lost              = `5`
+     * Shortage          = `5`
+     * Golden Check      = 60 + 20 + 0 + 10 + 5 + 5 + 0 = 100.
+   - Verify Worker Labour = `60 * ₹20 = ₹1,200.00` ONLY (Damaged/Lost/Shortage
+     earn ₹0).
+3. Issue `50 pcs` from Available Good (`60`) to Meena for Finishing.
+   - Available Good drops `60 -> 10`.
+4. Attempt Unsafe Reversal (Chronological Prefix Replay Guard):
+   - Go to Stock tab -> Movement History -> find the `RETURN_GOOD (60 pcs)` row
+     and tap "Reverse Entry", enter reason "Mistake".
+   - Verify system BLOCKS reversal (`downstream_stock_dependency`) because 50 of
+     those 60 returned good pieces were subsequently issued to Meena!
+5. Attempt Unsafe Issue Reversal:
+   - Try reversing the original `ISSUE (100 pcs)` to Rajesh -> verify BLOCKED
+     (`issue_has_active_settlements`) because settlements exist against it.
+6. Repair Damaged Stock:
+   - Stock tab -> "Repair Damaged" -> select LOT-301 Black (Damaged: 10) ->
+     enter Qty `6`, Reason "Stain washed out" -> Save.
+   - Verify Damaged Bucket drops `10 -> 4` and Available Good rises `10 -> 16`.
+   - Try reversing the `RETURN_DAMAGED (10 pcs)` row -> verify BLOCKED
+     (`downstream_damaged_dependency`) because 6 damaged pieces were repaired!
+7. Valid Reversal:
+   - Reverse the `ADJUSTMENT_DAMAGED_TO_GOOD (6 pcs)` repair first -> succeeds,
+     Damaged returns to `10`, Available drops to `10`.
+   - Reverse the `50 pcs` Finishing issue to Meena -> succeeds (no child
+     settlements), Available returns to `60`.
+   - NOW reverse the `RETURN_GOOD (60 pcs)` row -> succeeds! Verify offsetting
+     negative `-₹1,200.00` reversal row appears in Worker Ledger and Available
+     Good returns to `0`, Pending returns to `80`.
+
+Expected Outcome:
+- Stock can never go negative in any bucket or at any historical timestamp.
+- Offsetting labour reversal removes unearned ₹1,200 cleanly.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-04: Worker Payroll, Advances, Adjustments & Bilingual Karigar Slips
+--------------------------------------------------------------------------------
+Actor           : Owner / Accountant
+Precondition    : Worker "Suresh Tailor" with ₹0 initial balance.
+Goal            : Verify Advance Credit (negative balance), Earned Labour offset,
+                  Ledger Adjustment, Payment Mode Cashbook sync, and Slip Sharing.
+
+Scenario Flow:
+1. Open Worker Ledger for Suresh -> tap "Record Payment".
+   - Choose Type = "Advance Payment", Amount = `500`, Mode = "Cash", Notes =
+     "Festival advance" -> Save.
+   - Observe 6-second Undo snackbar (do NOT undo).
+   - Verify Suresh KPIs: Earned ₹0, Advance Paid ₹500, Advance Credit ₹500.00
+     (Negative net balance `-₹500.00` displayed as Advance Credit).
+2. Issue & Return work for Suresh generating `45 pcs * ₹25 = ₹1,125.00` labour.
+   - Open Suresh's Ledger -> verify Net Balance is now `+₹625.00` Outstanding
+     Payable (`1125 earned - 500 advance`).
+3. Add Audited Adjustment:
+   - Tap "Add Adjustment" -> Type = "Credit (+Payable)", Amount = `100`, Reason =
+     "Urgent overtime bonus" -> Save.
+   - Verify Running Balance becomes `+₹725.00`.
+4. Pay Partial Regular Wage:
+   - Tap "Record Payment" -> Type = "Regular Payment", verify "Balance After"
+     live badge updates as you type `400` -> shows "₹325.00 Remaining".
+   - Choose Mode = "UPI", Ref = "UPI-88912" -> Save.
+   - Verify Running Balance becomes `+₹325.00` Outstanding Payable.
+5. Verify Date Filter & Opening Balance:
+   - Set From Date = Today, To Date = Today -> verify Opening Balance reflects
+     prior balance if earlier transactions exist, and period lines filter accurately.
+6. Bilingual Slip Sharing:
+   - On Suresh's Ledger AppBar, tap Share Khata icon -> SlipShareSheet opens.
+   - Toggle language segment between "English" and "ગુજરાતી (Gujarati)" -> verify
+     workshop name, headings, line items, and Outstanding Payable update cleanly.
+   - Tap "Copy Text" -> paste in phone Notes/WhatsApp to verify clean formatting.
+   - Tap "Share Image (PNG)" -> verify OS share sheet opens with crisp 3x PNG
+     and returning from share sheet does NOT falsely trigger App Lock.
+   - Tap "Print / Save PDF" -> verify Android print preview renders Gujarati text
+     cleanly without missing font boxes.
+
+Expected Outcome:
+- Advance Credit never pollutes Earned Labour.
+- All 3 slip formats (PNG, WhatsApp Text, HTML/PDF) render accurately in EN & GU.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-05: Wholesale Party Dispatch, Buyer Returns, Khata & Realized Lot P&L
+--------------------------------------------------------------------------------
+Actor           : Owner / Manager / Accountant (depending on permission step)
+Precondition    : Lot "LOT-501" (Design D1, Red 100 pcs @ ₹400 selling price) has
+                  `100 pcs` in Available Good Stock and ₹2,000 Worker Labour.
+Goal            : Verify buyer lifecycle, stock impact of Good vs Damaged returns,
+                  Party Khata, Direct Costs, and Realized Lot Profit & Loss.
+
+Scenario Flow:
+1. Create Party: More -> Parties & Dispatch -> FAB "Add Party":
+   - Name "Patel Garments", Type "Buyer", Phone "9898011223", GSTIN
+     "24AABCP1234F1Z5", Opening Balance `5000` (₹5,000 opening due) -> Save.
+2. Add Lot Direct Costs:
+   - Open LOT-501 -> scroll to "Profit & Loss" section -> tap "Add Direct Cost".
+   - Add Fabric cost: ₹18,000.00; add Packing cost: ₹1,500.00.
+   - Verify Lot P&L shows Direct Costs = ₹19,500.00, Worker Labour = ₹2,000.00.
+3. Create Multi-Line Dispatch Challan:
+   - On LOT-501 P&L card (or Party Detail), tap "New Dispatch".
+   - Select Party "Patel Garments", Challan # auto-suggested (`DC-0001`).
+   - Line 1: LOT-501 Red, Qty `80` (verify max stepper clamped at `100`), Rate
+     auto-filled `450.00`.
+   - Discount `500`, Other Charges (Transport) `300`.
+   - Verify Gross = `₹36,000.00`, Net = `₹35,800.00` -> Tap "Save Dispatch".
+   - Verify Available Good Stock of LOT-501 Red drops `100 -> 20 pcs`.
+   - Verify Patel Garments Khata Receivable = `5,000 + 35,800 = ₹40,800.00`.
+4. Buyer Returns (Good & Damaged):
+   - Open Dispatch Challan DC-0001 -> tap "Record Return".
+   - Return 1: Condition = "Good", Qty `10`, Rate `450`, Reason = "Size mismatch"
+     -> Save. Verify Available Good rises `20 -> 30 pcs`, Damaged stays `0`.
+   - Return 2: Condition = "Damaged", Qty `5`, Rate `450`, Reason = "Transit tear"
+     -> Save. Verify Available Good stays `30 pcs`, Damaged Bucket rises `0 -> 5`.
+   - Verify Patel Garments Receivable drops by `(10+5)*450 = ₹6,750` -> `₹34,050.00`.
+5. Collect Party Receipt:
+   - On Party Detail -> tap "Collect Payment" -> tap "Collect Full" chip -> change
+     amount to `20000`, Mode "Bank Transfer", Ref "NEFT-909" -> Save.
+   - Verify Patel Garments Receivable = `₹14,050.00`.
+6. Verify Realized Lot P&L on LOT-501 Detail:
+   - Net Dispatched Pcs = `80 - 15 = 65 pcs`.
+   - Net Revenue = `35,800 - 6,750 = ₹29,050.00`.
+   - Net Profit = `29,050 - 2,000 (Labour) - 19,500 (Direct) = ₹7,550.00`.
+   - Profit Margin % = `7550 * 100 / 29050 = 26.0%`.
+   - Verify Unsold Estimated Value reflects remaining `30 pcs` Available Good.
+7. Verify Reversal Guard on Challan:
+   - Open DC-0001 -> tap "Reverse Challan" -> verify BLOCKED because active
+     Buyer Returns reference this challan!
+
+Expected Outcome:
+- Party Khata, Stock buckets, Cashbook Bank balance (+₹20,000), and Lot P&L
+  reconcile to the exact rupee.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-06: Cashbook, Unpaid Bills, Transfers & True Workshop Net Profit
+--------------------------------------------------------------------------------
+Actor           : Owner -> then test Accountant & Manager restrictions
+Precondition    : Worker UPI Payment ₹400 (UC-SYS-04) + Cash Advance ₹500
+                  (UC-SYS-04) + Party Bank Receipt ₹20,000 (UC-SYS-05) exist.
+Goal            : Verify live Cash vs Bank reconciliation, unpaid bill lifecycle,
+                  Cash<->Bank transfers, and True Net Profit reporting.
+
+Scenario Flow:
+1. Open More -> Pinned "Cashbook & Expenses" (`/cashbook`).
+2. Tap "Opening Balances" -> set Opening Cash = `10000`, Opening Bank = `50000`
+   -> Save.
+   - Verify Cash in Hand = `10000 - 500 (Cash Adv) = ₹9,500.00`.
+   - Verify Bank Balance = `50000 - 400 (UPI Pay) + 20000 (Party NEFT) = ₹69,600.00`.
+3. Record Paid Cash Expense:
+   - FAB "Record Expense" -> Category "Refreshments", Title "Tea & Snacks",
+     Amount `350`, Status "Paid", Mode "Cash", attach Receipt Photo via Camera
+     -> Save.
+   - Verify Cash drops `9,500 -> ₹9,150.00`.
+4. Record Unpaid Credit Bill & Partial Settlement:
+   - Record Expense -> Category "Electricity", Title "November Power Bill",
+     Amount `4000`, Status "Unpaid" -> Save.
+   - Verify Cash & Bank do NOT change yet, while "Pending Bills" KPI increases
+     by `₹4,000.00` and Pending Bills tab shows count `(1)`.
+   - Open Pending Bills tab -> tap "Mark Paid" on Power Bill -> pay partial
+     `1500` via "UPI" -> Save.
+   - Verify bill status becomes "Partial", remaining unpaid = `₹2,500.00`,
+     Bank drops `69,600 -> ₹68,100.00`.
+   - Tap expense card -> ExpenseDetailSheet -> verify Progress Bar (`1500/4000`).
+   - Try reversing the Electricity Expense while partial settlement exists ->
+     verify BLOCKED (`expense_has_active_settlement`); reverse the ₹1,500
+     settlement first inside ExpenseDetailSheet -> Bank restores to `₹69,600.00`,
+     now expense reversal succeeds if needed (or pay remaining ₹2,500 to finish).
+5. Cash <-> Bank Contra Transfer & Capital/Drawing:
+   - Tap "Transfer / Capital / Drawing":
+     * Record `Cash to Bank` ₹2,000 -> Cash drops by ₹2,000, Bank rises by ₹2,000,
+       Total Liquid Balance stays unchanged!
+     * Record `Owner Drawing` ₹1,000 from Cash -> Cash drops by ₹1,000.
+6. Verify True Net Profit Report:
+   - Open Reports -> Category "Cashbook & Net Profit".
+   - Verify Net Dispatched Sales, Worker Labour, Lot Direct Costs, Total Workshop
+     Overhead Expenses (includes both Paid & Unpaid active expenses), and True
+     Net Profit match Golden Equation #5.
+
+Expected Outcome:
+- Zero double-counting across Worker Payments, Party Receipts, and Cashbook.
+- Opening balances replace rather than add when re-saved.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-07: Historical Effective-Dated Rate Revision & Historical Lock
+--------------------------------------------------------------------------------
+Actor           : Owner / Manager
+Precondition    : Worker "Amit" assigned to "Stitching".
+Goal            : Verify IST business-date rate lookup, auto-closing open rate,
+                  and immutable lock once referenced by stock movements.
+
+Scenario Flow:
+1. Open Amit -> Rate History -> "Add Rate":
+   - Stage "Stitching", Rate `20.00`, Effective From `2026-11-01`, Effective To
+     blank (Ongoing) -> Save.
+2. Issue 10 pcs to Amit on IST date `2026-11-15`:
+   - Confirm Rate Preview shows `₹20.00 / pc` -> Issue Stock.
+3. Revise Rate effective `2026-11-25`:
+   - Open Amit -> Rate History -> "Add Rate": Rate `24.00`, Effective From
+     `2026-11-25`, Effective To blank -> tap Save.
+   - Verify Auto-Close confirmation dialog appears asking to auto-close the
+     previous ongoing rate on `2026-11-24`. Tap Confirm.
+   - Verify Rate History now lists:
+     * ₹24.00/pc (`2026-11-25 -> Ongoing`) [Current Rate badge]
+     * ₹20.00/pc (`2026-11-01 -> 2026-11-24`)
+4. Verify Historical Lock:
+   - Tap Edit icon on the `₹20.00/pc` rate row -> verify screen displays locked
+     error message (`ratesLockedByHistoryError`) and disables inputs & Save.
+5. Verify Historical Lookup by Backdated Issue:
+   - Open Stock Issue -> choose Amit -> open Date/Time accordion -> set IST Date
+     to `2026-11-18` -> verify Rate Preview resolves `₹20.00 / pc` (NOT ₹24).
+   - Set IST Date back to `2026-11-28` -> verify Rate Preview resolves `₹24.00 / pc`.
+
+Expected Outcome:
+- Past labour accounts never change when rates are revised.
+- Rate intervals cannot overlap or have multiple open-ended entries.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-08: App PIN Lock, Biometric Unlock, Privacy Shield & Recovery Key
+--------------------------------------------------------------------------------
+Actor           : Workshop Owner on Mobile Phone
+Precondition    : App Lock initially OFF; Android/iOS device has fingerprint set.
+Goal            : Verify PIN security, brute-force lockouts, privacy screen,
+                  re-authentication gates, and offline PIN recovery.
+
+Scenario Flow:
+1. Enable 4-Digit PIN:
+   - Settings -> App Lock & Security -> "Enable App PIN".
+   - Verify Android Screenshot / Screen Recording is blocked (`FLAG_SECURE`) on
+     PinSetupPage (attempting a screenshot should be blocked by OS).
+   - Select "4-Digit PIN (Fast)", enter `2580`, confirm `2580`.
+   - On Step 3: record the 8-char Crockford Recovery Key (e.g. `ABCD-2345`),
+     enable Fingerprint / Biometric Unlock, check confirmation box, tap "Activate
+     App Lock".
+2. Test Privacy Shield & Auto-Lock Timeout:
+   - Set Auto-Lock Timeout to `Immediate` (or `30 sec`).
+   - Press Android Recent Apps / Home button -> verify Recent Apps preview hides
+     financial numbers (Privacy Shield / secure flag).
+   - Wait timeout and reopen app -> AppLockScreen blocks access (`PopScope`
+     prevents Back bypass).
+   - Unlock via Biometrics (or tap Cancel on biometric prompt and use PIN keypad
+     confirming subtle haptic click on digit taps).
+3. Test System Picker Grace Window:
+   - Open Backup & Data Safety -> tap "Create Full Backup (.zip)" -> tap "Share /
+     Save File" -> stay in Android Share Sheet for ~10 seconds -> return to app.
+   - Even with `Immediate` auto-lock, verify app does NOT lock prematurely while
+     the system picker/share sheet was open (`runWithSystemPicker`).
+4. Test Brute-Force Lockout & Recovery Key Reset:
+   - Tap Lock icon in Dashboard top bar -> AppLockScreen appears.
+   - Enter wrong PIN `1111` five times -> verify 30-second countdown lockout
+     (`MM:SS`) triggers and persists even if app is killed & reopened!
+   - Wait out 30s or tap "Forgot PIN?" -> enter the saved 8-char Recovery Key ->
+     set new 6-digit PIN `135790` -> write down newly rotated Recovery Key ->
+     verify app unlocks with zero data loss.
+5. Test Re-Auth on Sensitive Actions:
+   - Enable "Require PIN for Return Approvals" in Security Settings.
+   - Perform an Immediate Return settlement or Pending QC approval -> verify
+     `SecurityReauthDialog` prompts PIN/biometrics before committing.
+   - Try "Export Raw SQLite (.sqlite)" in Backup -> verify `SecurityReauthDialog`.
+   - Disable App PIN -> verify PIN re-auth + confirmation dialog required.
+
+Expected Outcome:
+- Sensitive screens never leak into OS switcher previews.
+- Forging/brute-forcing PIN locks out reliably; Recovery Key resets offline.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-09: Cloud Auth, First-Login Merge, Multi-User Team RBAC & Conflict Sync
+--------------------------------------------------------------------------------
+Actor           : Device A (Owner) & Device B (Invited Staff: Manager/QC/Accountant)
+Precondition    : Build configured with valid Supabase & Google OAuth keys in
+                  `config/*.local.json`. Device A already has offline local data.
+Goal            : Verify offline-to-cloud merge, 4-role RBAC enforcement, real-time
+                  sync, and side-by-side Conflict Inspector resolution.
+
+Scenario Flow:
+1. Device A Login & First-Login Merge:
+   - Settings -> Account & Cloud Sync -> Sign In via Google (or Phone OTP with
+     +91 normalization).
+   - FirstLoginMergeDialog appears non-dismissibly if both local and cloud data
+     exist -> choose "Merge Local + Cloud (Recommended)".
+   - Verify Sync Center reaches "Synced" with 0 pending outbox items and media
+     photos uploaded to `stitchflow-media`.
+2. Account Linking & Synced Devices:
+   - Open Settings -> Account & Identity Linking -> Link Phone Number via OTP
+     alongside Google -> verify both show "Linked" and Device A appears in
+     "Synced Devices" with "This device" badge.
+3. Team Invite & Role Testing on Device B:
+   - Device A (Owner): Settings -> Team & Role Access -> "Create Invite Code" ->
+     Role "QC Inspector" -> share 8-char code (`XXXX-XXXX`) via WhatsApp/Copy.
+   - Device B: Sign in with a second Google/Phone account -> Settings -> Team &
+     Role Access -> "Join a Workshop via Code" -> enter code -> syncs data down.
+   - Verify Device B as **QC Inspector**:
+     * CAN view lots and perform QC Inspections (`/stock/inspections`).
+     * CANNOT see Cashbook in More/Dashboard, CANNOT edit Lots/Workers/Rates,
+       CANNOT record Payments/Expenses/Dispatches.
+   - Device A (Owner): Change Device B's role to **Accountant** -> sync Device B:
+     * CAN record Worker Payments, Party Receipts, Cash/Non-Cash Expenses &
+       Transfers, and Lot Direct Costs.
+     * CANNOT edit Lots/Master Data, Issue Stock, Create Dispatches, Manage
+       Opening Balances, or Manage Team.
+   - Device A (Owner): Change Device B's role to **Manager / Supervisor** -> sync:
+     * CAN edit Lots/Workers/Rates, Issue Stock, QC, Create Dispatches, Record
+       **Cash-only** Expenses (Paid+Cash locked in ExpenseFormPage), Manage Direct
+       Costs, Restore Sync Conflicts.
+     * CANNOT record Worker Payments, Party Receipts, Non-Cash Expenses/Transfers,
+       Opening Balances, Business Profile, Team Invites, or Local Backup Restore.
+4. Multi-Device LWW Conflict & Conflict Inspector:
+   - Turn Airplane Mode ON on BOTH Device A and Device B.
+   - Edit the SAME mutable record (e.g., Lot #101 title -> "Diwali Batch A" on
+     Device A at T1, and -> "Diwali Batch B" on Device B at T2 > T1).
+   - Reconnect Device B first (pushes "Diwali Batch B"), then reconnect Device A.
+   - Verify Device A detects LWW conflict, logs `sync_conflict_lww`, increments
+     unresolved conflict badge on AppBar/Settings/Sync Center.
+   - On Device A: open Sync Center -> "Review Conflicts" -> inspect side-by-side
+     diff (`Your Superseded Edit: Diwali Batch A` vs `Applied Cloud Version:
+     Diwali Batch B`) -> tap "Restore My Edit" -> verify Device A's value pushes
+     to cloud and Device B updates on next sync!
+5. Safe Sign-Out Guard:
+   - Turn Airplane Mode ON, edit a note locally (pending outbox > 0), tap Sign Out
+     -> verify dialog warns about unsynced changes with "Sync & Sign Out" and
+     "Sign Out Anyway".
+
+Expected Outcome:
+- Zero data loss during first-login merge; RLS + UI RBAC gates match across
+  roles; LWW conflicts never silently vanish without an inspectable diff.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-10: Backup, Fail-Safe Restore, Cross-Flavor Guard & Data Health Center
+--------------------------------------------------------------------------------
+Actor           : Owner
+Precondition    : Populated workshop database with Lots, Photos, Stock, Expenses.
+Goal            : Verify `.zip` backup integrity, cross-flavor isolation, safe
+                  rollback on corrupt archives, and Data Health diagnostics.
+
+Scenario Flow:
+1. Create Full Backup (.zip):
+   - Settings -> Backup & Data Safety -> "Create Full Backup (.zip)".
+   - Wait for progress bar -> verify success message and Share/Save `.zip` to
+     device Downloads or Google Drive.
+2. Export Raw SQLite (.sqlite):
+   - Tap "Export Raw SQLite (.sqlite)" -> pass PIN re-auth if enabled -> save file.
+3. Verify Data Health Before & After:
+   - Settings -> Data Health & Diagnostics -> verify status = `Healthy`:
+     `PRAGMA integrity_check = ok`, `foreign_key_check = empty`, `0` Golden
+     Stock mismatches, `0` Ledger parity errors, `0` Orphan media files.
+   - Tap "Share Diagnostic Report" -> verify readable text + JSON output.
+4. Mutate Data & Test Restore:
+   - Create a dummy Lot "TEMP-999" -> open Backup & Data Safety -> "Restore from
+     Backup (.zip)" -> pick the `.zip` from Step 1.
+   - Verify "Backup Archive Verified" badge, manifest date, flavor, schema v13/14,
+     and record counts match Step 1.
+   - Tap "Yes, Restore Now" -> pass PIN re-auth -> confirm overwrite dialog.
+   - Verify restore succeeds, app reloads session cleanly, "TEMP-999" is gone,
+     and all pre-backup Lots, Photos, and Balances are intact!
+5. Negative Checks:
+   - Rename any random text file to `bad.zip` and pick it -> verify "Backup
+     Validation Failed" and live database remains untouched!
+   - Attempt restoring a `dev` `.zip` backup inside a `prod` APK build -> verify
+     `cross_flavor_blocked` error prevents overwriting Production data!
+
+Expected Outcome:
+- Atomic WAL-checkpointed backup/restore preserves DB + private photos 100%.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-11: Theme Presets, Surface Styles, Density, Gujarati & Responsive Mobile UI
+--------------------------------------------------------------------------------
+Actor           : Any User
+Precondition    : Mobile Phone (Portrait < 600dp, Landscape < 480dp height, plus
+                  optional Tablet >= 840dp).
+Goal            : Verify all v2.1 visual design updates across themes, presets,
+                  glass surfaces, density modes, Gujarati typography, and haptics.
+
+Scenario Flow:
+1. Open Settings -> Appearance (`/settings/appearance`).
+2. Cycle all 3 Theme modes: System, Light, Dark -> verify status bar & bottom
+   navigation bar colors and icon contrast update edge-to-edge smoothly.
+3. Cycle all 3 Surface Styles: Modern Frosted Glass, Liquid Aurora Glass,
+   Classic Solid -> inspect Live Preview card, Bottom Nav bar, and Dashboard cards
+   for readability and blur quality.
+4. Cycle all 4 Color Theme Presets: Indigo Thread, Emerald Mint, Midnight Cyan,
+   Royal Saffron -> verify primary buttons, active bottom tab highlight, and
+   semantic status badges (Good=green, Pending=amber, Damaged=red) remain clear
+   and distinct.
+5. Cycle Layout Density: Auto (Device Smart), Comfortable, Compact -> verify on
+   mobile Android that `Auto` defaults to Comfortable (48dp touch targets),
+   while `Compact` increases row density cleanly without overlapping text.
+6. Set Language = "ગુજરાતી (Gujarati)" and set Android System Font Scale = `1.3x`:
+   - Check Dashboard, Lots, Lot Detail, Stock Issue, Settlement, Cashbook,
+     Workers, Reports, and Settings -> verify zero yellow/black RenderFlex
+     overflow stripes, zero clipped Gujarati matras, and `AppStatusBadge` /
+     `WorkerFormPage` custom rate badges wrap cleanly.
+7. Rotate phone to short Landscape (`height < 480dp`):
+   - Verify collapsible headers unpin (`shortScreen`) so list content remains
+     scrollable and visible.
+8. Test on Tablet Landscape (`>= 840dp` width):
+   - Open Lots, Workers, and Parties -> verify `AppMasterDetailSplit` shows
+     list on left and embedded detail + "Open Full Screen" button on right.
+
+Expected Outcome:
+- Zero overflows, clean WCAG AA contrast across all 4 presets x 2 brightnesses,
+  clean Gujarati rendering, crisp tactile haptics on nav & stepper taps.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+
+--------------------------------------------------------------------------------
+UC-SYS-12: Offline Local Reminders, Redaction, Auto-Cancel & Deep Links
+--------------------------------------------------------------------------------
+Actor           : Owner (Android Mobile Device)
+Precondition    : Open Pending Work (> 3 days old if testable via date backdating)
+                  OR Party Receivable (> ₹1,000) AND App PIN enabled.
+Goal            : Verify 100% offline Android local notifications, lockscreen
+                  privacy redaction, auto-cancel on settlement, and deep linking.
+
+Scenario Flow:
+1. Settings -> Notifications & Reminders (`/settings/notifications`).
+2. Tap "Allow Notifications" -> grant Android 13+ notification permission -> badge
+   turns "Allowed".
+3. Enable Master switch "Enable Local Reminders" and enable all 6 categories:
+   - Pending Work (`1001`)
+   - Worker Settlement (`1002`)
+   - Daily Workshop Summary (`1003`, test "Skip if no activity today")
+   - Backup Reminder (`1004`)
+   - Important Workshop Alerts (`1005`)
+   - Party Receivable (`1006`)
+4. Tap "Send Test Notification" -> verify notification (`1099`) arrives.
+5. With App PIN Enabled, trigger/inspect scheduled notification content:
+   - Verify Rupee amounts and worker names are redacted on lockscreen.
+6. Tap notification while app is closed or locked -> enter App PIN -> verify app
+   automatically deep-links to `/daily-summary` (or `/stock/return`, `/parties`,
+   etc. for respective categories).
+7. Settle all pending work / party dues -> trigger refresh -> verify pending
+   alerts cancel automatically so stale reminders do not fire.
+
+Expected Outcome:
+- Reminders run 100% offline in IST, respect App PIN privacy, and deep-link cleanly.
+Status: [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _______________________________
+================================================================================

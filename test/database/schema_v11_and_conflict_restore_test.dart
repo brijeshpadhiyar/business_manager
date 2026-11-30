@@ -23,9 +23,9 @@ void main() {
   });
 
   test(
-    'Fresh database is the v13 schema with all tables, seeds and indexes',
+    'Fresh database is the v14 schema with all tables, seeds and indexes',
     () async {
-      expect(DatabaseMigrationManager.currentSchemaVersion, 13);
+      expect(DatabaseMigrationManager.currentSchemaVersion, 14);
       expect(DatabaseMigrationManager.minimumSupportedSchemaVersion, 11);
 
       final tables = await db

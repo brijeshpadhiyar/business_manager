@@ -38,8 +38,14 @@ final class SlipTextFormatter {
     );
     final period = slip.periodForLocale(localeCode);
 
-    final buf = StringBuffer()
-      ..writeln('*$shop*')
+    final buf = StringBuffer()..writeln('*$shop*');
+    if (slip.businessAddress?.trim().isNotEmpty ?? false) {
+      buf.writeln(slip.businessAddress!.trim());
+    }
+    if (slip.businessGstin?.trim().isNotEmpty ?? false) {
+      buf.writeln('GSTIN: ${slip.businessGstin!.trim()}');
+    }
+    buf
       ..writeln('━━━━━━━━━━━━━━━━━━━━')
       ..writeln('*$title*')
       ..writeln('${isGu ? 'સંદર્ભ' : 'Ref'}: ${slip.referenceId}')
@@ -115,6 +121,21 @@ final class SlipTextFormatter {
 
     if (slip.notes != null && slip.notes!.trim().isNotEmpty) {
       buf.writeln('${isGu ? 'નોંધ' : 'Note'}: ${slip.notes!.trim()}');
+    }
+
+    if (isParty && (slip.businessUpiId?.isNotEmpty ?? false)) {
+      buf.writeln('UPI: ${slip.businessUpiId}');
+    }
+    if (isParty && (slip.businessBankDetails?.isNotEmpty ?? false)) {
+      buf.writeln('${isGu ? 'બેંક' : 'Bank'}: ${slip.businessBankDetails}');
+    }
+    if (slip.businessMapUrl != null) {
+      buf.writeln(
+        '${isGu ? 'સરનામું નકશા પર' : 'Find us'}: ${slip.businessMapUrl}',
+      );
+    }
+    if (slip.footerNote?.trim().isNotEmpty ?? false) {
+      buf.writeln(slip.footerNote!.trim());
     }
 
     buf

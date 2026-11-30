@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:business_manager/features/business_profile/domain/entities/business_profile_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -11,5 +13,8 @@ sealed class BusinessProfileState with _$BusinessProfileState {
     @Default(BusinessProfileStatus.initial) BusinessProfileStatus status,
     BusinessProfileEntity? profile,
     String? errorMessage,
+
+    /// Current logo image bytes, null when there is no logo.
+    Uint8List? logoBytes,
   }) = _BusinessProfileState;
 }

@@ -2,6 +2,7 @@ import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
@@ -35,6 +36,7 @@ final class _PartyFormPageState extends State<PartyFormPage> {
 
   PartyType _partyType = PartyType.both;
   bool _isActive = true;
+  PartyEntity? _original;
   bool _isLoading = true;
   bool _isSaving = false;
   Object? _loadError;
@@ -80,6 +82,7 @@ final class _PartyFormPageState extends State<PartyFormPage> {
       _notesCtrl.text = party.notes ?? '';
       _partyType = party.partyType;
       _isActive = party.isActive;
+      _original = party;
       _dirty.reset();
       setState(() => _isLoading = false);
     } catch (e) {
@@ -121,6 +124,84 @@ final class _PartyFormPageState extends State<PartyFormPage> {
       }
       openingPaise = isNegative ? -parsed : parsed;
     }
+
+    String typeLabel(PartyType t) => switch (t) {
+      PartyType.buyer => l10n.partyTypeBuyer,
+      PartyType.jobClient => l10n.partyTypeJobClient,
+      PartyType.both => l10n.partyTypeBoth,
+    };
+    String yesNo(bool v) => v ? l10n.confirmYes : l10n.confirmNo;
+    const t = AppConfirmChanges.text;
+    final o = _original;
+    final ok = (widget.isEdit && o != null)
+        ? await AppConfirmChanges.showDiff(
+            context,
+            title: l10n.confirmSaveTitle,
+            isDestructive: o.isActive && !_isActive,
+            rows: [
+              ConfirmRow.diff(
+                l10n.partyNameLabel,
+                o.name.trim(),
+                _nameCtrl.text.trim(),
+              ),
+              ConfirmRow.diff(
+                l10n.partyTypeLabel,
+                typeLabel(o.partyType),
+                typeLabel(_partyType),
+              ),
+              ConfirmRow.diff(
+                l10n.partyPhoneLabel,
+                t(o.phone),
+                t(_phoneCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.partyAddressLabel,
+                t(o.address),
+                t(_addressCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.partyGstinLabel,
+                t(o.gstin),
+                t(_gstinCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.partyOpeningBalanceLabel,
+                MoneyFormatter.formatPaise(o.openingBalancePaise),
+                MoneyFormatter.formatPaise(openingPaise),
+              ),
+              ConfirmRow.diff(
+                l10n.lotNotesLabel,
+                t(o.notes),
+                t(_notesCtrl.text),
+              ),
+              ConfirmRow.diff(
+                l10n.partyActiveLabel,
+                yesNo(o.isActive),
+                yesNo(_isActive),
+              ),
+            ],
+          )
+        : await AppConfirmChanges.show(
+            context,
+            title: l10n.confirmCreateTitle,
+            rows: [
+              ConfirmRow(l10n.partyNameLabel, _nameCtrl.text.trim()),
+              ConfirmRow(l10n.partyTypeLabel, typeLabel(_partyType)),
+              if (_phoneCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.partyPhoneLabel, _phoneCtrl.text.trim()),
+              if (_addressCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.partyAddressLabel, _addressCtrl.text.trim()),
+              if (_gstinCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.partyGstinLabel, _gstinCtrl.text.trim()),
+              ConfirmRow(
+                l10n.partyOpeningBalanceLabel,
+                MoneyFormatter.formatPaise(openingPaise),
+              ),
+              if (_notesCtrl.text.trim().isNotEmpty)
+                ConfirmRow(l10n.lotNotesLabel, _notesCtrl.text.trim()),
+            ],
+          );
+    if (!ok || !mounted) return;
 
     setState(() => _isSaving = true);
     try {

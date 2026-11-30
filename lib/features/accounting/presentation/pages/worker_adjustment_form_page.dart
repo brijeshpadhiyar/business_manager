@@ -4,6 +4,7 @@ import 'package:business_manager/core/error/exceptions.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
@@ -94,6 +95,37 @@ final class _WorkerAdjustmentFormPageState
     if (!valid) return;
     final paise = _parsePaise(_amountCtrl.text);
     if (paise == null) return;
+    final l10n = context.l10n;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmCreateTitle,
+      rows: [
+        ConfirmRow(
+          l10n.accountingAdjustmentTypeLabel,
+          _type == WorkerAdjustmentType.credit
+              ? l10n.accountingAdjustmentCredit
+              : l10n.accountingAdjustmentDebit,
+        ),
+        ConfirmRow(
+          l10n.accountingAmountLabel,
+          MoneyFormatter.formatPaise(paise),
+        ),
+        ConfirmRow(
+          l10n.accountingAdjustmentReasonLabel,
+          _reasonCtrl.text.trim(),
+        ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAtUtc,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.stockNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
 
     setState(() {
       _saving = true;

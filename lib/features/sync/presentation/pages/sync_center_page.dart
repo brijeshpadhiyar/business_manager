@@ -6,6 +6,7 @@ import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:business_manager/features/auth/domain/entities/auth_entities.dart';
 import 'package:business_manager/features/sync/domain/entities/sync_entities.dart';
 import 'package:business_manager/features/sync/presentation/bloc/sync_cubit.dart';
 import 'package:business_manager/features/sync/presentation/widgets/first_login_merge_dialog.dart';
@@ -48,14 +49,37 @@ final class SyncCenterPage extends StatelessWidget {
               }
               if (state.phase == SyncPhase.awaitingMergeChoice &&
                   state.pendingMergeSummary != null) {
-                final choice = await FirstLoginMergeDialog.show(
-                  context,
-                  state.pendingMergeSummary!,
-                );
-                if (choice != null && context.mounted) {
+                // Choices that replace data ask once more; cancelling goes
+                // back to the choice dialog so the merge is never left
+                // unanswered.
+                while (true) {
+                  if (!context.mounted) break;
+                  final choice = await FirstLoginMergeDialog.show(
+                    context,
+                    state.pendingMergeSummary!,
+                  );
+                  if (choice == null || !context.mounted) break;
+                  if (choice != FirstLoginMergeChoice.mergeBoth) {
+                    final keepCloud =
+                        choice == FirstLoginMergeChoice.keepCloudOnly;
+                    final ok = await AppConfirmChanges.show(
+                      context,
+                      title: l10n.confirmMergeTitle,
+                      message: keepCloud
+                          ? l10n.syncKeepCloudDesc
+                          : l10n.syncKeepLocalDesc,
+                      confirmLabel: keepCloud
+                          ? l10n.syncKeepCloudAction
+                          : l10n.syncKeepLocalAction,
+                      isDestructive: true,
+                    );
+                    if (!ok) continue;
+                    if (!context.mounted) break;
+                  }
                   await context.read<SyncCubit>().resolveFirstLoginMerge(
                     choice,
                   );
+                  break;
                 }
               }
             },
