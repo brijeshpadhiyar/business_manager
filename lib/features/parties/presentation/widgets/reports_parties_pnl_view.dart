@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -136,6 +137,35 @@ final class ReportsPartiesPnlView extends StatelessWidget {
                   '${l10n.lotPnlNetRevenueLabel}: ${MoneyFormatter.formatPaise(lot.netRevenuePaise)} • ${l10n.lotPnlWorkerLabourLabel}: ${MoneyFormatter.formatPaise(lot.workerLabourPaise)} • ${l10n.lotPnlDirectCostsLabel}: ${MoneyFormatter.formatPaise(lot.directCostsPaise)}',
                   variant: AppTextVariant.bodySmall,
                 ),
+                if (lot.workerLabourPaise > 0 ||
+                    lot.directCostsPaise > 0 ||
+                    lot.netProfitPaise > 0) ...[
+                  const AppGap.xs(),
+                  AppProportionBar(
+                    height: 8,
+                    showLegend: false,
+                    segments: [
+                      if (lot.workerLabourPaise > 0)
+                        AppProportionSegment(
+                          label: l10n.lotPnlWorkerLabourLabel,
+                          value: lot.workerLabourPaise,
+                          color: context.semanticColors.advanceCredit,
+                        ),
+                      if (lot.directCostsPaise > 0)
+                        AppProportionSegment(
+                          label: l10n.lotPnlDirectCostsLabel,
+                          value: lot.directCostsPaise,
+                          color: context.semanticColors.pending,
+                        ),
+                      if (lot.netProfitPaise > 0)
+                        AppProportionSegment(
+                          label: l10n.lotPnlNetProfitLabel,
+                          value: lot.netProfitPaise,
+                          color: context.semanticColors.goodStock,
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

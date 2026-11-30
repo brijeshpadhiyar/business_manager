@@ -538,11 +538,12 @@ final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage>
           const SizedBox(height: AppSpacing.sm),
           AppFormRow(
             children: [
-              AppTextField(
+              AppQuantityField(
                 controller: row.qtyCtrl,
                 label: l10n.lotQtyPcsLabel,
-                prefixIcon: AppIcons.number,
-                keyboardType: TextInputType.number,
+                minValue: 1,
+                maxValue: row.sku != null && maxAvail > 0 ? maxAvail : null,
+                textInputAction: TextInputAction.next,
                 validator: (v) {
                   final parsed = int.tryParse((v ?? '').trim());
                   if (parsed == null || parsed <= 0) {

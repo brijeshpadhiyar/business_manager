@@ -1566,5 +1566,11 @@
   "lotPnlCostBreakdownLabel": "આવક વિરુદ્ધ ખર્ચ",
   "paymentQuickFullAmount": "પૂરી બાકી",
   "paymentBalanceAfterLabel": "ચુકવણી પછી બાકી",
-  "stockIssueSummarySelectedLabel": "પસંદ કરેલ વિગત"
+  "stockIssueSummarySelectedLabel": "પસંદ કરેલ વિગત",
+  "uxOpenFullScreen": "પૂરી સ્ક્રીનમાં ખોલો",
+  "uxMoreActions": "વધુ ક્રિયાઓ",
+  "uxDecreaseQty": "ઘટાડો",
+  "uxIncreaseQty": "વધારો",
+  "partyCollectQuickAction": "વસૂલો",
+  "uxSelectItemToView": "વિગત જોવા માટે આઇટમ પસંદ કરો"
 }

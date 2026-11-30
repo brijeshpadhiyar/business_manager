@@ -5154,4 +5154,22 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get stockIssueSummarySelectedLabel => 'પસંદ કરેલ વિગત';
+
+  @override
+  String get uxOpenFullScreen => 'પૂરી સ્ક્રીનમાં ખોલો';
+
+  @override
+  String get uxMoreActions => 'વધુ ક્રિયાઓ';
+
+  @override
+  String get uxDecreaseQty => 'ઘટાડો';
+
+  @override
+  String get uxIncreaseQty => 'વધારો';
+
+  @override
+  String get partyCollectQuickAction => 'વસૂલો';
+
+  @override
+  String get uxSelectItemToView => 'વિગત જોવા માટે આઇટમ પસંદ કરો';
 }

@@ -6,7 +6,6 @@ import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/lots/presentation/widgets/lot_create_form_models.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Card for one design group inside [LotCreatePage].
@@ -160,15 +159,15 @@ final class LotCreateColourRow extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: AppTextField(
+                  child: AppQuantityField(
                     controller: colour.qtyCtrl,
+                    minValue: 1,
+                    textInputAction: TextInputAction.next,
                     validator: ValidationLocalizer.wrap(
                       context.l10n,
                       (v) => AppValidators.quantityValidator(v),
                     ),
                     label: context.l10n.lotQtyPcsLabel,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: (_) => onChanged(),
                   ),
                 ),

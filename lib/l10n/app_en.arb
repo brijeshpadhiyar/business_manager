@@ -1987,5 +1987,11 @@
   "lotPnlCostBreakdownLabel": "Revenue vs Cost Breakdown",
   "paymentQuickFullAmount": "Full Due",
   "paymentBalanceAfterLabel": "Balance after payment",
-  "stockIssueSummarySelectedLabel": "Selected Summary"
+  "stockIssueSummarySelectedLabel": "Selected Summary",
+  "uxOpenFullScreen": "Open full screen",
+  "uxMoreActions": "More actions",
+  "uxDecreaseQty": "Decrease",
+  "uxIncreaseQty": "Increase",
+  "partyCollectQuickAction": "Collect",
+  "uxSelectItemToView": "Select an item to view details"
 }

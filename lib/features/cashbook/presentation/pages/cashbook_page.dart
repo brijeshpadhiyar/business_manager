@@ -739,105 +739,142 @@ final class _AllCashbookTab extends StatelessWidget {
             title: l10n.cashbookEmptyTitle,
             subtitle: l10n.cashbookEmptySubtitle,
           )
-        else
-          AppLazySection<CashbookTimelineItem>(
-            items: filtered,
-            initialCount: 25,
-            itemBuilder: (context, item, index) {
-              final netDelta = item.cashDeltaPaise + item.bankDeltaPaise;
-              final isTransfer =
-                  item.accountBucket == CashbookAccountBucket.both;
-              final tone = (item.isReversed || item.isReversal)
-                  ? AppStatusTone.neutral
-                  : isTransfer
-                  ? AppStatusTone.info
-                  : netDelta >= 0
-                  ? AppStatusTone.good
-                  : AppStatusTone.damaged;
-              final amountPrefix = isTransfer
-                  ? ''
-                  : item.isReversal
-                  ? (netDelta == 0 ? '' : (netDelta > 0 ? '+' : '-'))
-                  : (netDelta >= 0 ? '+' : '-');
-              final canReverseEntry =
-                  !item.isReversed &&
-                  !item.isReversal &&
-                  item.cashbookEntry != null &&
-                  item.cashbookEntry!.entryType !=
-                      CashbookEntryType.openingCash &&
-                  item.cashbookEntry!.entryType !=
-                      CashbookEntryType.openingBank &&
-                  PermissionGate.hasPermission(
-                    context,
-                    AppPermission.recordNonCashExpenseAndTransfers,
-                  );
-              final canReverseExp =
-                  !item.isReversed &&
-                  !item.isReversal &&
-                  item.expenseView != null &&
-                  PermissionGate.hasPermission(
-                    context,
-                    AppPermission.recordNonCashExpenseAndTransfers,
-                  );
-              final subtitleText =
-                  '${AppDateTimeFormatter.formatDateTime(item.transactionAt)} • ${DomainLabelLocalizer.paymentMode(l10n, item.paymentMode)}'
-                  '${item.subtitle != null && item.subtitle!.isNotEmpty ? ' • ${item.subtitle}' : ''}';
+        else ...[
+          Builder(
+            builder: (context) {
+              final groups = AppDateGrouping.groupByIstDay(
+                filtered,
+                (i) => i.transactionAt,
+              );
+              final flatItems = [
+                for (final group in groups)
+                  for (var i = 0; i < group.items.length; i++)
+                    (i == 0 ? group : null, group.items[i]),
+              ];
+              return AppLazySection<(AppDateGroup<CashbookTimelineItem>?, CashbookTimelineItem)>(
+                items: flatItems,
+                initialCount: 25,
+                itemBuilder: (context, entry, index) {
+                  final group = entry.$1;
+                  final item = entry.$2;
+                  final netDelta = item.cashDeltaPaise + item.bankDeltaPaise;
+                  final isTransfer =
+                      item.accountBucket == CashbookAccountBucket.both;
+                  final tone = (item.isReversed || item.isReversal)
+                      ? AppStatusTone.neutral
+                      : isTransfer
+                      ? AppStatusTone.info
+                      : netDelta >= 0
+                      ? AppStatusTone.good
+                      : AppStatusTone.damaged;
+                  final amountPrefix = isTransfer
+                      ? ''
+                      : item.isReversal
+                      ? (netDelta == 0 ? '' : (netDelta > 0 ? '+' : '-'))
+                      : (netDelta >= 0 ? '+' : '-');
+                  final canReverseEntry =
+                      !item.isReversed &&
+                      !item.isReversal &&
+                      item.cashbookEntry != null &&
+                      item.cashbookEntry!.entryType !=
+                          CashbookEntryType.openingCash &&
+                      item.cashbookEntry!.entryType !=
+                          CashbookEntryType.openingBank &&
+                      PermissionGate.hasPermission(
+                        context,
+                        AppPermission.recordNonCashExpenseAndTransfers,
+                      );
+                  final canReverseExp =
+                      !item.isReversed &&
+                      !item.isReversal &&
+                      item.expenseView != null &&
+                      PermissionGate.hasPermission(
+                        context,
+                        AppPermission.recordNonCashExpenseAndTransfers,
+                      );
+                  final subtitleText =
+                      '${AppDateTimeFormatter.formatDateTime(item.transactionAt)} • ${DomainLabelLocalizer.paymentMode(l10n, item.paymentMode)}'
+                      '${item.subtitle != null && item.subtitle!.isNotEmpty ? ' • ${item.subtitle}' : ''}';
 
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: AppCard.listItem(
-                  onTap: item.expenseView != null
-                      ? () => onOpenExpenseDetail(item.expenseView!)
-                      : null,
-                  child: AppActionRow(
-                    content: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AppText(
-                          _itemTitle(context, item),
-                          fontWeight: FontWeight.w700,
+                  final card = Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: AppCard.listItem(
+                      onTap: item.expenseView != null
+                          ? () => onOpenExpenseDetail(item.expenseView!)
+                          : null,
+                      child: AppActionRow(
+                        content: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppText(
+                              _itemTitle(context, item),
+                              fontWeight: FontWeight.w700,
+                            ),
+                            AppText(
+                              subtitleText,
+                              variant: AppTextVariant.bodySmall,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ],
                         ),
-                        AppText(
-                          subtitleText,
-                          variant: AppTextVariant.bodySmall,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                    actions: [
-                      AppStatusBadge(
-                        label:
-                            '$amountPrefix${MoneyFormatter.formatPaise(item.grossAmountPaise)}',
-                        tone: tone,
+                        actions: [
+                          AppStatusBadge(
+                            label:
+                                '$amountPrefix${MoneyFormatter.formatPaise(item.grossAmountPaise)}',
+                            tone: tone,
+                          ),
+                          if (item.isReversed || item.isReversal)
+                            AppStatusBadge(
+                              label: l10n.dispatchReversedBadge,
+                              tone: AppStatusTone.neutral,
+                            ),
+                          if (canReverseEntry)
+                            AppIconButton(
+                              icon: AppIcons.reverse,
+                              tooltip: l10n.stockReverseAction,
+                              onPressed: () =>
+                                  onConfirmReverseEntry(item.cashbookEntry!),
+                            ),
+                          if (canReverseExp)
+                            AppIconButton(
+                              icon: AppIcons.reverse,
+                              tooltip: l10n.stockReverseAction,
+                              onPressed: () =>
+                                  onConfirmReverseExpense(item.expenseView!),
+                            ),
+                        ],
                       ),
-                      if (item.isReversed || item.isReversal)
-                        AppStatusBadge(
-                          label: l10n.dispatchReversedBadge,
-                          tone: AppStatusTone.neutral,
+                    ),
+                  );
+
+                  if (group == null) return card;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppDateGroupHeader(
+                        label: AppDateGrouping.formatDayHeading(
+                          context,
+                          istDate: group.istDate,
+                          sampleTimestampUtcMillis:
+                              group.sampleTimestampUtcMillis,
                         ),
-                      if (canReverseEntry)
-                        AppIconButton(
-                          icon: AppIcons.reverse,
-                          tooltip: l10n.stockReverseAction,
-                          onPressed: () =>
-                              onConfirmReverseEntry(item.cashbookEntry!),
+                        trailing: AppText(
+                          '${group.items.length}',
+                          variant: AppTextVariant.label,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
-                      if (canReverseExp)
-                        AppIconButton(
-                          icon: AppIcons.reverse,
-                          tooltip: l10n.stockReverseAction,
-                          onPressed: () =>
-                              onConfirmReverseExpense(item.expenseView!),
-                        ),
+                      ),
+                      card,
                     ],
-                  ),
-                ),
+                  );
+                },
               );
             },
           ),
+        ],
       ],
     );
   }
@@ -895,6 +932,44 @@ final class _ExpensesTab extends StatelessWidget {
             level: AppHeadingLevel.h3,
           ),
           const AppGap.xs(),
+          Builder(
+            builder: (context) {
+              final scheme = Theme.of(context).colorScheme;
+              final semantic = context.semanticColors;
+              final palette = [
+                scheme.primary,
+                semantic.advanceCredit,
+                semantic.pending,
+                semantic.goodStock,
+                scheme.tertiary,
+                scheme.secondary,
+                semantic.damaged,
+              ];
+              final segments = <AppProportionSegment>[
+                for (var i = 0; i < summary.categoryBreakdowns.length; i++)
+                  if (summary.categoryBreakdowns[i].totalPaise > 0)
+                    AppProportionSegment(
+                      label: DomainLabelLocalizer.expenseCategory(
+                        l10n,
+                        summary.categoryBreakdowns[i].category,
+                      ),
+                      value: summary.categoryBreakdowns[i].totalPaise,
+                      displayValue: MoneyFormatter.formatPaise(
+                        summary.categoryBreakdowns[i].totalPaise,
+                      ),
+                      color: palette[i % palette.length],
+                    ),
+              ];
+              if (segments.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: AppProportionBar(
+                  segments: segments,
+                  semanticLabel: l10n.cashbookCategoryBreakdownHeading,
+                ),
+              );
+            },
+          ),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,

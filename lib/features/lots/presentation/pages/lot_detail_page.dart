@@ -24,23 +24,73 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class LotDetailPage extends StatelessWidget {
-  const LotDetailPage({super.key, required this.lotId});
+  const LotDetailPage({super.key, required this.lotId, this.embedded = false});
 
   final String lotId;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<LotDetailCubit>(
       create: (_) => getIt<LotDetailCubit>()..loadLot(lotId),
-      child: _LotDetailView(lotId: lotId),
+      child: _LotDetailView(lotId: lotId, embedded: embedded),
     );
   }
 }
 
 final class _LotDetailView extends StatelessWidget {
-  const _LotDetailView({required this.lotId});
+  const _LotDetailView({required this.lotId, required this.embedded});
 
   final String lotId;
+  final bool embedded;
+
+  Future<void> _archiveLot(BuildContext context, LotDetailAggregate detail) async {
+    final l10n = context.l10n;
+    final confirmed = await AppDialog.showConfirmation(
+      context,
+      title: l10n.lotArchiveConfirmTitle,
+      message: l10n.lotArchiveConfirmMessage,
+      confirmLabel: l10n.lotArchiveAction,
+      cancelLabel: l10n.actionCancel,
+      isDestructive: true,
+    );
+    if (confirmed == true && context.mounted) {
+      final previousStatus = detail.lot.status;
+      final archivedId = detail.lot.id;
+      final archivedNumber = detail.lot.lotNumber;
+      final undoRepo = getIt<LotRepository>();
+      final feedbackContext = Navigator.of(
+        context,
+        rootNavigator: true,
+      ).context;
+      await context.read<LotDetailCubit>().archiveLot(archivedId);
+      if (!context.mounted) return;
+      AppFeedback.showSuccess(
+        context,
+        l10n.lotArchivedToast(archivedNumber),
+        duration: const Duration(seconds: 6),
+        actionLabel: l10n.uxUndo,
+        onAction: () async {
+          try {
+            await undoRepo.unarchiveLot(
+              archivedId,
+              restoreStatus: previousStatus,
+            );
+          } catch (e) {
+            if (feedbackContext.mounted) {
+              AppFeedback.showError(
+                feedbackContext,
+                ValidationLocalizer.describeError(l10n, e),
+              );
+            }
+          }
+        },
+      );
+      if (!embedded && context.canPop()) {
+        context.pop(true);
+      }
+    }
+  }
 
   Future<void> _pickAndSavePhoto(
     BuildContext context,
@@ -95,6 +145,7 @@ final class _LotDetailView extends StatelessWidget {
       builder: (context, slice) {
         final detail = slice.detail;
         return AppScaffold(
+          embedded: embedded,
           title: detail?.lot.lotNumber ?? l10n.lotsHeading,
           actions: detail == null
               ? null
@@ -108,55 +159,7 @@ final class _LotDetailView extends StatelessWidget {
                   AppIconButton(
                     icon: AppIcons.archive,
                     tooltip: l10n.lotArchiveAction,
-                    onPressed: () async {
-                      final confirmed = await AppDialog.showConfirmation(
-                        context,
-                        title: l10n.lotArchiveConfirmTitle,
-                        message: l10n.lotArchiveConfirmMessage,
-                        confirmLabel: l10n.lotArchiveAction,
-                        cancelLabel: l10n.actionCancel,
-                        isDestructive: true,
-                      );
-                      if (confirmed == true && context.mounted) {
-                        final previousStatus = detail.lot.status;
-                        final archivedId = detail.lot.id;
-                        final archivedNumber = detail.lot.lotNumber;
-                        final undoRepo = getIt<LotRepository>();
-                        final feedbackContext = Navigator.of(
-                          context,
-                          rootNavigator: true,
-                        ).context;
-                        await context.read<LotDetailCubit>().archiveLot(
-                          archivedId,
-                        );
-                        if (!context.mounted) return;
-                        AppFeedback.showSuccess(
-                          context,
-                          l10n.lotArchivedToast(archivedNumber),
-                          duration: const Duration(seconds: 6),
-                          actionLabel: l10n.uxUndo,
-                          onAction: () async {
-                            try {
-                              await undoRepo.unarchiveLot(
-                                archivedId,
-                                restoreStatus: previousStatus,
-                              );
-                            } catch (e) {
-                              if (feedbackContext.mounted) {
-                                AppFeedback.showError(
-                                  feedbackContext,
-                                  ValidationLocalizer.describeError(
-                                    l10n,
-                                    e,
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                        );
-                        context.pop(true);
-                      }
-                    },
+                    onPressed: () => _archiveLot(context, detail),
                   ),
                 ],
           padding: EdgeInsets.zero,
@@ -233,7 +236,7 @@ final class _LotDetailView extends StatelessWidget {
                           variant: AppTextVariant.bodySmall,
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.md),
+                      const AppGap.md(),
                       AppButton(
                         label: context.l10n.lotRoutingHandovers,
                         icon: AppIcons.routeTransfer,
@@ -241,7 +244,7 @@ final class _LotDetailView extends StatelessWidget {
                         onPressed: () =>
                             context.push(RoutePaths.lotRouting(lotId)),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const AppGap.sm(),
                       Row(
                         children: [
                           Expanded(
@@ -253,15 +256,38 @@ final class _LotDetailView extends StatelessWidget {
                                   context.push(RoutePaths.lotHistory(lotId)),
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: AppButton(
-                              label: l10n.prodHistoryViewTimeline,
-                              icon: AppIcons.timeline,
-                              variant: AppButtonVariant.outlined,
-                              onPressed: () =>
-                                  context.push(RoutePaths.lotTimeline(lotId)),
-                            ),
+                          const AppGap.hXs(),
+                          AppActionOverflowMenu(
+                            items: [
+                              AppOverflowMenuItem(
+                                id: 'timeline',
+                                label: l10n.prodHistoryViewTimeline,
+                                icon: AppIcons.timeline,
+                              ),
+                              AppOverflowMenuItem(
+                                id: 'edit',
+                                label: l10n.lotEditAction,
+                                icon: AppIcons.edit,
+                              ),
+                              AppOverflowMenuItem(
+                                id: 'archive',
+                                label: l10n.lotArchiveAction,
+                                icon: AppIcons.archive,
+                                isDestructive: true,
+                              ),
+                            ],
+                            onSelected: (id) {
+                              if (id == 'timeline') {
+                                context.push(RoutePaths.lotTimeline(lotId));
+                              } else if (id == 'edit') {
+                                LotEditSheets.showEditLotSheet(
+                                  context,
+                                  detail.lot,
+                                );
+                              } else if (id == 'archive') {
+                                _archiveLot(context, detail);
+                              }
+                            },
                           ),
                         ],
                       ),

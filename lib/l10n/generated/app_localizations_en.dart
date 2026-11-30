@@ -5165,4 +5165,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockIssueSummarySelectedLabel => 'Selected Summary';
+
+  @override
+  String get uxOpenFullScreen => 'Open full screen';
+
+  @override
+  String get uxMoreActions => 'More actions';
+
+  @override
+  String get uxDecreaseQty => 'Decrease';
+
+  @override
+  String get uxIncreaseQty => 'Increase';
+
+  @override
+  String get partyCollectQuickAction => 'Collect';
+
+  @override
+  String get uxSelectItemToView => 'Select an item to view details';
 }

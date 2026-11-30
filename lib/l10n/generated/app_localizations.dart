@@ -9271,6 +9271,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected Summary'**
   String get stockIssueSummarySelectedLabel;
+
+  /// No description provided for @uxOpenFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen'**
+  String get uxOpenFullScreen;
+
+  /// No description provided for @uxMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get uxMoreActions;
+
+  /// No description provided for @uxDecreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get uxDecreaseQty;
+
+  /// No description provided for @uxIncreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get uxIncreaseQty;
+
+  /// No description provided for @partyCollectQuickAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get partyCollectQuickAction;
+
+  /// No description provided for @uxSelectItemToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item to view details'**
+  String get uxSelectItemToView;
 }
 
 class _AppLocalizationsDelegate

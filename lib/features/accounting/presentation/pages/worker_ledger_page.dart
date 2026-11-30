@@ -530,15 +530,50 @@ final class _WorkerLedgerViewState extends State<_WorkerLedgerView> {
                 Builder(
                   builder: (context) {
                     final visibleLines = _visibleLines(detail.lines);
+                    final groups = AppDateGrouping.groupByIstDay(
+                      visibleLines,
+                      (l) => l.transactionAt,
+                    );
+                    final flatLines = [
+                      for (final g in groups)
+                        for (var i = 0; i < g.items.length; i++)
+                          (i == 0 ? g : null, g.items[i]),
+                    ];
                     return SliverList.separated(
-                      itemCount: visibleLines.length,
+                      itemCount: flatLines.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(height: AppSpacing.sm),
-                      itemBuilder: (ctx, i) => _buildLedgerLineCard(
-                        ctx,
-                        visibleLines[i],
-                        localeCode,
-                      ),
+                      itemBuilder: (ctx, i) {
+                        final entry = flatLines[i];
+                        final card = _buildLedgerLineCard(
+                          ctx,
+                          entry.$2,
+                          localeCode,
+                        );
+                        final group = entry.$1;
+                        if (group == null) return card;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppDateGroupHeader(
+                              label: AppDateGrouping.formatDayHeading(
+                                ctx,
+                                istDate: group.istDate,
+                                sampleTimestampUtcMillis:
+                                    group.sampleTimestampUtcMillis,
+                              ),
+                              trailing: AppText(
+                                '${group.items.length}',
+                                variant: AppTextVariant.label,
+                                color: Theme.of(
+                                  ctx,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            card,
+                          ],
+                        );
+                      },
                     );
                   },
                 ),

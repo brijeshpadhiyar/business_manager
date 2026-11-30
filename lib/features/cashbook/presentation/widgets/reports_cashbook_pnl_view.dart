@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -122,7 +123,48 @@ final class ReportsCashbookPnlView extends StatelessWidget {
             title: l10n.cashbookEmptyTitle,
             subtitle: l10n.cashbookEmptySubtitle,
           )
-        else
+        else ...[
+          Builder(
+            builder: (context) {
+              final scheme = Theme.of(context).colorScheme;
+              final semantic = context.semanticColors;
+              final palette = [
+                scheme.primary,
+                semantic.advanceCredit,
+                semantic.pending,
+                semantic.goodStock,
+                scheme.tertiary,
+                scheme.secondary,
+                semantic.damaged,
+              ];
+              final segments = <AppProportionSegment>[
+                for (var i = 0; i < cb.categoryBreakdowns.length; i++)
+                  if (cb.categoryBreakdowns[i].totalPaise > 0)
+                    AppProportionSegment(
+                      label: DomainLabelLocalizer.expenseCategory(
+                        l10n,
+                        cb.categoryBreakdowns[i].category,
+                      ),
+                      value: cb.categoryBreakdowns[i].totalPaise,
+                      displayValue: MoneyFormatter.formatPaise(
+                        cb.categoryBreakdowns[i].totalPaise,
+                      ),
+                      color: palette[i % palette.length],
+                    ),
+              ];
+              if (segments.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppProportionBar(
+                    segments: segments,
+                    semanticLabel: l10n.cashbookCategoryBreakdownHeading,
+                  ),
+                  const AppGap.md(),
+                ],
+              );
+            },
+          ),
           AppDataTable<ExpenseCategoryBreakdown>(
             items: cb.categoryBreakdowns,
             columns: [
@@ -157,6 +199,7 @@ final class ReportsCashbookPnlView extends StatelessWidget {
               ),
             ),
           ),
+        ],
         const AppGap.md(),
       ],
     );

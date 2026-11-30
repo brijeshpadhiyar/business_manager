@@ -1,10 +1,12 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/theme/navigation_sidebar_cubit.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/reports/domain/entities/advanced_report_entities.dart';
 import 'package:business_manager/features/reports/presentation/widgets/report_trend_chart.dart';
+import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -332,6 +334,179 @@ void main() {
         expect(btnRect.bottom, lessThanOrEqualTo(440));
       },
     );
+
+    testWidgets(
+      'AppMasterDetailSplit collapses on narrow width and splits on >= 1024dp',
+      (tester) async {
+        var openedFullScreen = 0;
+
+        Widget buildHarness(double width) {
+          return MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Center(
+              child: SizedBox(
+                width: width,
+                height: 640,
+                child: AppMasterDetailSplit(
+                  master: const Text('MasterPane'),
+                  detail: const Text('DetailPane'),
+                  detailTitle: 'Selected Lot',
+                  onOpenFullScreen: () => openedFullScreen++,
+                ),
+              ),
+            ),
+          );
+        }
+
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        tester.view.physicalSize = const Size(600, 700);
+        await tester.pumpWidget(buildHarness(600));
+        await tester.pumpAndSettle();
+        expect(find.text('MasterPane'), findsOneWidget);
+        expect(find.text('DetailPane'), findsNothing);
+
+        tester.view.physicalSize = const Size(1100, 700);
+        await tester.pumpWidget(buildHarness(1100));
+        await tester.pumpAndSettle();
+        expect(find.text('MasterPane'), findsOneWidget);
+        expect(find.text('DetailPane'), findsOneWidget);
+        expect(find.text('Selected Lot'), findsOneWidget);
+
+        await tester.tap(find.byIcon(AppIcons.openInFull));
+        await tester.pumpAndSettle();
+        expect(openedFullScreen, 1);
+      },
+    );
+
+    testWidgets(
+      'AppDateGrouping groups items by IST day and AppDateGroupHeader renders labels',
+      (tester) async {
+        final now = DateTime.utc(2026, 11, 30, 8, 0).millisecondsSinceEpoch;
+        final yesterday =
+            now - const Duration(days: 1).inMilliseconds;
+        final older = DateTime.utc(2026, 11, 20, 8, 0).millisecondsSinceEpoch;
+        final groups = AppDateGrouping.groupByIstDay<int>(
+          [now, now - 60000, yesterday, older],
+          (ts) => ts,
+        );
+        expect(groups.length, 3);
+        expect(groups[0].items.length, 2);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) {
+                final todayLabel = AppDateGrouping.formatDayHeading(
+                  context,
+                  istDate: groups[0].istDate,
+                  sampleTimestampUtcMillis: groups[0].sampleTimestampUtcMillis,
+                  nowUtcMillis: now,
+                );
+                final yesterdayLabel = AppDateGrouping.formatDayHeading(
+                  context,
+                  istDate: groups[1].istDate,
+                  sampleTimestampUtcMillis: groups[1].sampleTimestampUtcMillis,
+                  nowUtcMillis: now,
+                );
+                return Scaffold(
+                  body: Column(
+                    children: [
+                      AppDateGroupHeader(label: todayLabel),
+                      AppDateGroupHeader(label: yesterdayLabel),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Today'), findsOneWidget);
+        expect(find.text('Yesterday'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'AppQuantityField increments, decrements, and clamps within min/max',
+      (tester) async {
+        final ctrl = TextEditingController(text: '2');
+        addTearDown(ctrl.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(16),
+                child: AppQuantityField(
+                  controller: ctrl,
+                  label: 'Qty',
+                  minValue: 1,
+                  maxValue: 4,
+                  step: 2,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(AppIcons.add));
+        await tester.pumpAndSettle();
+        expect(ctrl.text, '4');
+
+        await tester.tap(find.byIcon(AppIcons.decrement));
+        await tester.pumpAndSettle();
+        expect(ctrl.text, '2');
+
+        await tester.tap(find.byIcon(AppIcons.decrement));
+        await tester.pumpAndSettle();
+        expect(ctrl.text, '1');
+      },
+    );
+
+    testWidgets('AppActionOverflowMenu shows options and fires selection', (
+      tester,
+    ) async {
+      String? chosen;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AppActionOverflowMenu(
+              onSelected: (id) => chosen = id,
+              items: const [
+                AppOverflowMenuItem(
+                  id: 'archive',
+                  label: 'Archive Lot',
+                  icon: AppIcons.archive,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(AppIcons.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archive Lot'));
+      await tester.pumpAndSettle();
+
+      expect(chosen, 'archive');
+    });
   });
 }
 
