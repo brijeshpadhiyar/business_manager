@@ -3455,7 +3455,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideTrainingTabLabel => 'Interactive Training';
 
   @override
-  String get guideTopicsTabLabel => 'Complete Guide (19)';
+  String get guideTopicsTabLabel => 'Complete Guide (22)';
 
   @override
   String guideProgressSummary(int completed, int total) {
@@ -4419,4 +4419,726 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get buyerReturnExceedsDispatchedError =>
       'Return quantity exceeds remaining dispatched quantity.';
+
+  @override
+  String get appearanceSurfaceStyleTitle => 'Surface Style';
+
+  @override
+  String get appearanceSurfaceModernGlass => 'Modern Frosted Glass';
+
+  @override
+  String get appearanceSurfaceModernGlassDesc =>
+      'Translucent frosted chrome & focal cards with smooth 120Hz lists';
+
+  @override
+  String get appearanceSurfaceLiquidAurora => 'Liquid Aurora Glass';
+
+  @override
+  String get appearanceSurfaceLiquidAuroraDesc =>
+      'Subtle single-hue ambient wash & frosted crystal surfaces';
+
+  @override
+  String get appearanceSurfaceClassicSolid => 'Classic Solid';
+
+  @override
+  String get appearanceSurfaceClassicSolidDesc =>
+      'High-contrast opaque cards with soft elevation';
+
+  @override
+  String get appearanceColorPresetTitle => 'Color Theme';
+
+  @override
+  String get appearancePresetIndigoThread => 'Indigo Thread';
+
+  @override
+  String get appearancePresetEmeraldMint => 'Emerald Mint';
+
+  @override
+  String get appearancePresetMidnightCyan => 'Midnight Cyan';
+
+  @override
+  String get appearancePresetRoyalSaffron => 'Royal Saffron';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navAllModules => 'All Modules';
+
+  @override
+  String get navSectionOverview => 'Overview';
+
+  @override
+  String get navSectionProduction => 'Production';
+
+  @override
+  String get navSectionStockQc => 'Stock & QC';
+
+  @override
+  String get navSectionFinanceParties => 'Finance & Parties';
+
+  @override
+  String get navSectionSystem => 'System';
+
+  @override
+  String get navSidebarCollapse => 'Collapse to compact rail';
+
+  @override
+  String get navSidebarExpand => 'Expand sidebar';
+
+  @override
+  String get navSidebarHide => 'Hide sidebar';
+
+  @override
+  String get navSidebarShow => 'Show sidebar (Ctrl+B)';
+
+  @override
+  String lotArchivedToast(String lotNumber) {
+    return 'Lot $lotNumber archived.';
+  }
+
+  @override
+  String lotUnarchivedToast(String lotNumber) {
+    return 'Lot $lotNumber restored.';
+  }
+
+  @override
+  String get lotUnarchiveAction => 'Restore Lot';
+
+  @override
+  String get lotUnarchiveFailed => 'Could not restore archived lot.';
+
+  @override
+  String traceLotCreatedTitle(String lotNumber) {
+    return 'Lot $lotNumber created';
+  }
+
+  @override
+  String traceLotCreatedSubtitle(String title, int qty) {
+    return '$title • $qty pcs';
+  }
+
+  @override
+  String traceInitialQtySubtitle(int qty) {
+    return '$qty pcs initial quantity';
+  }
+
+  @override
+  String traceProcessAssignedTitle(String process, int qty, String worker) {
+    return '$process assigned & $qty pcs issued to $worker';
+  }
+
+  @override
+  String traceRatePerPcSubtitle(String designColour, String rate) {
+    return '$designColour • Rate $rate/pc';
+  }
+
+  @override
+  String traceReturnAcceptedTitle(int qty, String process) {
+    return '$qty pcs returned & accepted ($process)';
+  }
+
+  @override
+  String traceEarnedSubtitle(String worker, String amount) {
+    return '$worker • Earned $amount';
+  }
+
+  @override
+  String traceDamagedRecordedTitle(int qty) {
+    return '$qty pcs recorded as damaged/rejected';
+  }
+
+  @override
+  String traceSettledLostTitle(int qty) {
+    return '$qty pcs settled as Lost';
+  }
+
+  @override
+  String traceSettledShortageTitle(int qty) {
+    return '$qty pcs settled as Shortage';
+  }
+
+  @override
+  String traceMovementReversedTitle(int qty) {
+    return 'Movement reversed ($qty pcs)';
+  }
+
+  @override
+  String traceDamagedRepairedGoodTitle(int qty) {
+    return '$qty damaged pcs repaired to Good stock';
+  }
+
+  @override
+  String traceReturnedByTitle(int qty, String worker, String process) {
+    return '$qty pcs returned by $worker ($process)';
+  }
+
+  @override
+  String get traceReturnPendingQcSubtitle => 'Logged as Pending QC Inspection';
+
+  @override
+  String get traceReturnImmediateSubtitle =>
+      'Returned with Immediate Inspection';
+
+  @override
+  String traceRepairedReapprovedTitle(int qty, String process) {
+    return '$qty repaired pcs re-approved ($process)';
+  }
+
+  @override
+  String traceApprovedTitle(int qty, String process) {
+    return '$qty pcs approved ($process)';
+  }
+
+  @override
+  String traceEarnedAtRateSubtitle(String worker, String amount, String rate) {
+    return '$worker • Earned $amount @ $rate/pc';
+  }
+
+  @override
+  String get traceInHouseNoEarningSubtitle =>
+      'In-house repair • No worker earning credited';
+
+  @override
+  String traceRepairedFailedReinspTitle(int qty) {
+    return '$qty repaired pcs failed reinspection';
+  }
+
+  @override
+  String traceRejectedTitle(int qty, String process) {
+    return '$qty pcs rejected/damaged ($process)';
+  }
+
+  @override
+  String get traceZeroPayableLabel => '₹0 payable';
+
+  @override
+  String traceRejectedRepairedTitle(int qty, String source) {
+    return '$qty rejected pcs repaired ($source)';
+  }
+
+  @override
+  String get traceInHouseLabel => 'In-House';
+
+  @override
+  String traceSubmittedReinspSubtitle(String process) {
+    return 'Submitted for QC Reinspection • $process';
+  }
+
+  @override
+  String traceDirectTransferTitle(int qty, String from, String to) {
+    return 'Direct transfer $qty pcs: $from → $to';
+  }
+
+  @override
+  String traceLotCompletedTitle(String lotNumber) {
+    return 'Lot $lotNumber completed';
+  }
+
+  @override
+  String get traceLotCompletedSubtitle => 'Production finished and reconciled';
+
+  @override
+  String get traceParentIssueLink => 'Parent Assignment Issue';
+
+  @override
+  String traceLabourEntryLink(String basis) {
+    return 'Labour Entry ($basis)';
+  }
+
+  @override
+  String traceInspectionLink(int acc, int rej) {
+    return 'Inspection (Acc $acc, Rej $rej)';
+  }
+
+  @override
+  String traceReinspectionLink(int acc) {
+    return 'Re-Inspection (Acc $acc)';
+  }
+
+  @override
+  String get traceProductionReturnLink => 'Production Return Receipt';
+
+  @override
+  String get traceWorkerEarningLink => 'Generated Worker Earning';
+
+  @override
+  String get traceOriginalRejectionLink => 'Original Rejection Record';
+
+  @override
+  String get traceInspectionEventLink => 'Inspection Event';
+
+  @override
+  String traceRepairLink(int qty) {
+    return 'Repair ($qty pcs)';
+  }
+
+  @override
+  String get traceLinkedMovementLink => 'Linked Stock Movement';
+
+  @override
+  String traceTxnStockMovementTitle(String type) {
+    return 'Stock Movement — $type';
+  }
+
+  @override
+  String get traceTxnReinspectionTitle => 'Repair Re-Inspection & Approval';
+
+  @override
+  String get traceTxnInspectionTitle => 'Quality Inspection & Approval';
+
+  @override
+  String get traceTxnRejectionTitle => 'Rejection / Defect Record';
+
+  @override
+  String get traceTxnRepairTitle => 'Rejection Repair Operation';
+
+  @override
+  String traceTxnHandoverTitle(String type) {
+    return 'Process Handover — $type';
+  }
+
+  @override
+  String traceTxnLabourTitle(String basis) {
+    return 'Worker Labour Earning ($basis)';
+  }
+
+  @override
+  String traceTxnPaymentTitle(String type) {
+    return 'Worker Payment — $type';
+  }
+
+  @override
+  String traceTxnAdjustmentTitle(String type) {
+    return 'Worker Ledger Adjustment — $type';
+  }
+
+  @override
+  String traceFeedIssuedTitle(String process, String lotNumber) {
+    return '$process Issued • $lotNumber';
+  }
+
+  @override
+  String traceFeedMovementTitle(String type, String lotNumber) {
+    return '$type • $lotNumber';
+  }
+
+  @override
+  String traceFeedReturnTitle(String process, String lotNumber) {
+    return '$process Return • $lotNumber';
+  }
+
+  @override
+  String traceFeedReinspectionTitle(String lotNumber, String process) {
+    return 'Re-Inspection • $lotNumber ($process)';
+  }
+
+  @override
+  String traceFeedInspectionTitle(String lotNumber, String process) {
+    return 'QC Inspection • $lotNumber ($process)';
+  }
+
+  @override
+  String traceFeedInspectionSubtitle(String worker, int acc, int rej) {
+    return '$worker • Acc: $acc, Rej: $rej';
+  }
+
+  @override
+  String get traceBadgeIssued => 'ISSUED';
+
+  @override
+  String get traceBadgePendingQc => 'PENDING QC';
+
+  @override
+  String get traceBadgeReturned => 'RETURNED';
+
+  @override
+  String get traceBadgeReapproved => 'RE-APPROVED';
+
+  @override
+  String get traceBadgeInspected => 'INSPECTED';
+
+  @override
+  String get traceBadgePayable => 'PAYABLE';
+
+  @override
+  String get traceBadgeInformational => 'INFORMATIONAL';
+
+  @override
+  String txnIdLabel(String id) {
+    return 'Transaction ID: $id';
+  }
+
+  @override
+  String txnTimeLabel(String time) {
+    return 'Transaction Time: $time';
+  }
+
+  @override
+  String txnRecordedTimeLabel(String time) {
+    return 'Recorded Time: $time';
+  }
+
+  @override
+  String txnRecordedByLabel(String actor) {
+    return 'Recorded By: $actor';
+  }
+
+  @override
+  String txnApprovedByLabel(String actor) {
+    return 'Approved By: $actor';
+  }
+
+  @override
+  String get txnPinVerifiedSuffix => ' (PIN Verified)';
+
+  @override
+  String timelineReasonPrefix(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get teamChangeRoleAction => 'Change Role';
+
+  @override
+  String get teamChangeRoleTitle => 'Change Member Role';
+
+  @override
+  String get teamRoleUpdatedSuccess => 'Member role updated.';
+
+  @override
+  String syncConflictsDetectedBanner(int count) {
+    return '$count sync conflict(s) auto-merged. Review to restore any local edit.';
+  }
+
+  @override
+  String get notificationsPartyReceivableTitle => 'Party Receivable Reminders';
+
+  @override
+  String get notificationsPartyReceivableSubtitle =>
+      'Weekly reminder when buyer receivables exceed minimum threshold';
+
+  @override
+  String get notificationsPartyMinLabel => 'Minimum Receivable Threshold';
+
+  @override
+  String get navCashbookExpenses => 'Cashbook & Expenses';
+
+  @override
+  String get cashbookHeading => 'Cashbook & Expenses';
+
+  @override
+  String get cashbookSubtitle =>
+      'Live Cash & Bank balances, workshop bills & transfers';
+
+  @override
+  String get cashbookCashInHandLabel => 'Cash in Hand';
+
+  @override
+  String get cashbookBankBalanceLabel => 'Bank / UPI Balance';
+
+  @override
+  String get cashbookTotalBalanceLabel => 'Total Balance';
+
+  @override
+  String get cashbookPendingBillsLabel => 'Pending Bills';
+
+  @override
+  String get cashbookTodayExpensesLabel => 'Today\'s Expenses';
+
+  @override
+  String get cashbookTabAll => 'All Cashbook';
+
+  @override
+  String get cashbookTabExpenses => 'Expenses';
+
+  @override
+  String get cashbookTabPendingBills => 'Pending Bills';
+
+  @override
+  String get cashbookRecordExpenseAction => 'Record Expense';
+
+  @override
+  String get cashbookTransferAction => 'Transfer / Capital';
+
+  @override
+  String get cashbookOpeningBalanceAction => 'Opening Balance';
+
+  @override
+  String get cashbookFilterAllBuckets => 'All';
+
+  @override
+  String get cashbookFilterCash => 'Cash';
+
+  @override
+  String get cashbookFilterBank => 'Bank / UPI';
+
+  @override
+  String get cashbookFilterAllSources => 'All Sources';
+
+  @override
+  String get cashbookSourceExpense => 'Expenses';
+
+  @override
+  String get cashbookSourceWorkerPayment => 'Worker Payments';
+
+  @override
+  String get cashbookSourcePartyReceipt => 'Party Receipts';
+
+  @override
+  String get cashbookSourceTransfer => 'Transfers & Opening';
+
+  @override
+  String get cashbookEmptyTitle => 'No Cashbook Entries Yet';
+
+  @override
+  String get cashbookEmptySubtitle =>
+      'Record workshop expenses, transfers, or worker and party payments to see live Cash & Bank balances.';
+
+  @override
+  String get cashbookPendingBillsEmptyTitle => 'No Pending Unpaid Bills';
+
+  @override
+  String get cashbookPendingBillsEmptySubtitle =>
+      'All workshop credit bills are settled.';
+
+  @override
+  String get cashbookMarkPaidAction => 'Mark Paid';
+
+  @override
+  String get cashbookMarkPaidTitle => 'Settle Unpaid Bill';
+
+  @override
+  String get cashbookPaidSuccess => 'Expense marked as paid.';
+
+  @override
+  String get cashbookExpenseSavedSuccess => 'Workshop expense saved.';
+
+  @override
+  String get cashbookTransferSavedSuccess => 'Cashbook entry saved.';
+
+  @override
+  String get cashbookOpeningSavedSuccess => 'Opening balances updated.';
+
+  @override
+  String get cashbookReversedSuccess => 'Entry reversed.';
+
+  @override
+  String get cashbookReverseExpenseTitle => 'Reverse Workshop Expense?';
+
+  @override
+  String get cashbookReverseEntryTitle => 'Reverse Cashbook Entry?';
+
+  @override
+  String get cashbookExpenseFormHeading => 'Record Workshop Expense';
+
+  @override
+  String get cashbookExpenseCategoryLabel => 'Expense Category';
+
+  @override
+  String get cashbookExpenseTitleLabel => 'Expense Title / Description';
+
+  @override
+  String get cashbookExpensePayeeLabel => 'Payee / Vendor Name (optional)';
+
+  @override
+  String get cashbookExpenseStatusLabel => 'Payment Status';
+
+  @override
+  String get cashbookExpenseStatusPaid => 'Paid Now';
+
+  @override
+  String get cashbookExpenseStatusUnpaid => 'Unpaid / Credit Bill';
+
+  @override
+  String get cashbookExpenseManagerCashNote =>
+      'Manager role can record Paid Cash expenses only.';
+
+  @override
+  String get cashbookExpenseReceiptLabel => 'Receipt Photo (optional)';
+
+  @override
+  String get cashbookExpenseAddReceipt => 'Attach Receipt';
+
+  @override
+  String get cashbookExpenseRemoveReceipt => 'Remove';
+
+  @override
+  String get cashbookExpenseHasReceiptBadge => 'Receipt';
+
+  @override
+  String get cashbookExpensePaidBadge => 'Paid';
+
+  @override
+  String get cashbookExpenseUnpaidBadge => 'Unpaid';
+
+  @override
+  String cashbookExpenseSettledValue(String paid, String total) {
+    return 'Paid $paid of $total';
+  }
+
+  @override
+  String get cashbookTransferFormHeading => 'Cashbook Transfer / Capital';
+
+  @override
+  String get cashbookEntryTypeLabel => 'Entry Type';
+
+  @override
+  String get cashbookAccountBucketLabel => 'Account';
+
+  @override
+  String get cashbookOpeningCashLabel => 'Opening Cash Balance (₹)';
+
+  @override
+  String get cashbookOpeningBankLabel => 'Opening Bank / UPI Balance (₹)';
+
+  @override
+  String get cashbookOpeningBalanceHelper =>
+      'Sets the starting balance for your Cash Drawer and Bank / UPI accounts.';
+
+  @override
+  String get cashbookCatRent => 'Rent';
+
+  @override
+  String get cashbookCatElectricity => 'Electricity & Water';
+
+  @override
+  String get cashbookCatMachineRepair => 'Machine & Repair';
+
+  @override
+  String get cashbookCatStaffSalary => 'Staff Salary';
+
+  @override
+  String get cashbookCatSupplies => 'Thread / Oil / Supplies';
+
+  @override
+  String get cashbookCatRefreshments => 'Tea & Refreshments';
+
+  @override
+  String get cashbookCatTransport => 'Transport & Courier';
+
+  @override
+  String get cashbookCatOther => 'Other Overhead';
+
+  @override
+  String get cashbookTypeOpeningCash => 'Opening Cash Balance';
+
+  @override
+  String get cashbookTypeOpeningBank => 'Opening Bank Balance';
+
+  @override
+  String get cashbookTypeCashToBank => 'Cash → Bank Deposit';
+
+  @override
+  String get cashbookTypeBankToCash => 'Bank → Cash Withdrawal';
+
+  @override
+  String get cashbookTypeCapitalIn => 'Owner Capital In';
+
+  @override
+  String get cashbookTypeOwnerDrawing => 'Owner Drawing';
+
+  @override
+  String get cashbookTypeExpenseSettlement => 'Bill Settlement';
+
+  @override
+  String get cashbookTypeReversal => 'Reversal';
+
+  @override
+  String get cashbookCategoryBreakdownHeading => 'Expenses by Category';
+
+  @override
+  String get reportCategoryCashbookNetProfit => 'Cashbook & Net Profit';
+
+  @override
+  String get reportTrueNetProfitHeading => 'True Workshop Net Profit';
+
+  @override
+  String get reportOverheadExpensesLabel => 'Workshop Overheads';
+
+  @override
+  String get reportCashflowSummaryHeading => 'Cash & Bank Flow Summary';
+
+  @override
+  String get reportOpeningBalanceLabel => 'Opening Balance';
+
+  @override
+  String get reportTotalInflowsLabel => 'Total Inflows';
+
+  @override
+  String get reportTotalOutflowsLabel => 'Total Outflows';
+
+  @override
+  String get reportClosingBalanceLabel => 'Closing Balance';
+
+  @override
+  String get cashbookPermissionDeniedError =>
+      'You do not have permission for this Cashbook action.';
+
+  @override
+  String get cashbookExpenseHasSettlementError =>
+      'Reverse the bill payment settlement before reversing this expense.';
+
+  @override
+  String get cashbookSettlementExceedsError =>
+      'Settlement amount exceeds remaining unpaid balance.';
+
+  @override
+  String get guideChapterCashbookTitle => '13. Cashbook & Workshop Expenses';
+
+  @override
+  String get guideChapterCashbookSubtitle =>
+      'Track Cash in Hand, Bank/UPI balance, overhead bills & true Net Profit.';
+
+  @override
+  String get helpTopicCashbookTitle => 'Cashbook, Expenses & True Net Profit';
+
+  @override
+  String get helpTopicCashbookWhen =>
+      'Use daily for workshop rent, electricity, machine repair, cash deposits/withdrawals, and checking Cash vs Bank balance.';
+
+  @override
+  String get cashbookSearchHint => 'Search expenses, payee, ref, notes';
+
+  @override
+  String get cashbookPeriodCashFlow => 'Period Cash';
+
+  @override
+  String get cashbookPeriodBankFlow => 'Period Bank / UPI';
+
+  @override
+  String cashbookPeriodInOutValue(String inflow, String outflow) {
+    return '+$inflow / -$outflow';
+  }
+
+  @override
+  String get cashbookExpensePartialBadge => 'Partially Paid';
+
+  @override
+  String get cashbookSettlementAmountLabel => 'Settlement Amount (₹)';
+
+  @override
+  String get cashbookExpenseDetailTitle => 'Expense Details';
+
+  @override
+  String get cashbookSettlementHistoryHeading => 'Settlement History';
+
+  @override
+  String get cashbookNoSettlementsYet =>
+      'No payments recorded for this bill yet.';
+
+  @override
+  String get cashbookReceiptAttachedSuccess => 'Receipt attached.';
+
+  @override
+  String get cashbookRemainingDueLabel => 'Remaining Due';
+
+  @override
+  String get cashbookTotalAmountLabel => 'Total Bill';
+
+  @override
+  String get cashbookReversalReasonLabel => 'Reversal Reason';
+
+  @override
+  String get cashbookCreatedByLabel => 'Recorded By';
 }

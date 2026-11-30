@@ -28,6 +28,12 @@ abstract final class AppIcons {
   static const IconData settingsSelected = Icons.settings_rounded;
   static const IconData home = Icons.home_rounded;
   static const IconData moreScreens = Icons.apps_rounded;
+  static const IconData moreApps = Icons.grid_view_rounded;
+  static const IconData menu = Icons.menu_rounded;
+  static const IconData sidebarToggle = Icons.view_sidebar_rounded;
+  static const IconData sidebarCollapse = Icons.keyboard_double_arrow_left_rounded;
+  static const IconData sidebarExpand = Icons.keyboard_double_arrow_right_rounded;
+  static const IconData sidebarHide = Icons.visibility_off_outlined;
 
   // ── Lots, designs & colours ─────────────────────────────────────────────
   static const IconData lot = StitchIcons.lot;
@@ -90,6 +96,10 @@ abstract final class AppIcons {
   static const IconData buyerReturn = Icons.assignment_return_rounded;
   static const IconData directCost = Icons.request_quote_rounded;
   static const IconData profitLoss = Icons.assessment_rounded;
+  static const IconData cashbook = Icons.account_balance_wallet_rounded;
+  static const IconData expense = Icons.receipt_long_rounded;
+  static const IconData transfer = Icons.swap_horiz_rounded;
+  static const IconData bank = Icons.account_balance_rounded;
 
   // ── Reports, export & data ──────────────────────────────────────────────
   static const IconData reports = Icons.analytics_rounded;

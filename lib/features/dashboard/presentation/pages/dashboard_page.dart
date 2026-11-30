@@ -6,6 +6,8 @@ import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
+import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
+import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
 import 'package:business_manager/features/dashboard/presentation/bloc/dashboard_cubit.dart';
 import 'package:business_manager/features/dashboard/presentation/widgets/dashboard_sections.dart';
 import 'package:business_manager/features/dashboard/presentation/widgets/setup_checklist_card.dart';
@@ -99,7 +101,6 @@ final class _DashboardViewState extends State<_DashboardView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final localeCode = Localizations.localeOf(context).languageCode;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final d = context.density;
 
     return Align(
@@ -141,9 +142,9 @@ final class _DashboardViewState extends State<_DashboardView> {
                     child: AppCard(
                       glassStyle: AppGlassStyle.full,
                       blurSigma: 12,
-                      gradient: isDark
-                          ? AppColors.heroGradientDark
-                          : AppColors.heroGradientLight,
+                      gradient: context.themePresetPalette.heroGradientFor(
+                        Theme.of(context).brightness,
+                      ),
                       borderColor: AppColors.onHero.withValues(alpha: 0.16),
                       borderRadius: d.radiusXlBorder,
                       padding: EdgeInsets.all(d.isCompact ? d.md : d.lg),
@@ -294,6 +295,19 @@ final class _DashboardViewState extends State<_DashboardView> {
                                 onPressed: () => _pushAndRefresh(
                                   context,
                                   RoutePaths.parties,
+                                ),
+                              ),
+                              PermissionGate(
+                                permission:
+                                    AppPermission.viewCashbookAndExpenses,
+                                child: AppButton(
+                                  label: l10n.navCashbookExpenses,
+                                  icon: AppIcons.cashbook,
+                                  variant: AppButtonVariant.outlined,
+                                  onPressed: () => _pushAndRefresh(
+                                    context,
+                                    RoutePaths.cashbook,
+                                  ),
                                 ),
                               ),
                               AppButton(

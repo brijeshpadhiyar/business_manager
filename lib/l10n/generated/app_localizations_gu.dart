@@ -3449,7 +3449,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get guideTrainingTabLabel => 'લાઇવ તાલીમ';
 
   @override
-  String get guideTopicsTabLabel => 'સંપૂર્ણ ગાઇડ (૧૯)';
+  String get guideTopicsTabLabel => 'સંપૂર્ણ ગાઇડ (૨૨)';
 
   @override
   String guideProgressSummary(int completed, int total) {
@@ -4408,4 +4408,726 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get buyerReturnExceedsDispatchedError =>
       'પરત જથ્થો બાકી ડિસ્પેચ જથ્થા કરતાં વધુ છે.';
+
+  @override
+  String get appearanceSurfaceStyleTitle => 'સપાટી શૈલી (Surface Style)';
+
+  @override
+  String get appearanceSurfaceModernGlass => 'મોડર્ન ફ્રોસ્ટેડ ગ્લાસ';
+
+  @override
+  String get appearanceSurfaceModernGlassDesc =>
+      'સ્મૂથ 120Hz લિસ્ટ સાથે પારદર્શક ફ્રોસ્ટેડ ગ્લાસ દેખાવ';
+
+  @override
+  String get appearanceSurfaceLiquidAurora => 'લિક્વિડ ઓરોરા ગ્લાસ';
+
+  @override
+  String get appearanceSurfaceLiquidAuroraDesc =>
+      'સોફ્ટ સિંગલ-કલર બેકડ્રોપ અને ક્લિયર ફ્રોસ્ટેડ ગ્લાસ દેખાવ';
+
+  @override
+  String get appearanceSurfaceClassicSolid => 'ક્લાસિક સોલિડ';
+
+  @override
+  String get appearanceSurfaceClassicSolidDesc =>
+      'સ્પષ્ટ સોલિડ કાર્ડ્સ અને સોફ્ટ એલિવેશન';
+
+  @override
+  String get appearanceColorPresetTitle => 'રંગ થીમ (Color Theme)';
+
+  @override
+  String get appearancePresetIndigoThread => 'ઇન્ડિગો થ્રેડ';
+
+  @override
+  String get appearancePresetEmeraldMint => 'એમેરાલ્ડ મિન્ટ';
+
+  @override
+  String get appearancePresetMidnightCyan => 'મિડનાઇટ સાયન';
+
+  @override
+  String get appearancePresetRoyalSaffron => 'રોયલ કેસરી';
+
+  @override
+  String get navMore => 'વધુ';
+
+  @override
+  String get navAllModules => 'બધા વિભાગો';
+
+  @override
+  String get navSectionOverview => 'ઝાંખી';
+
+  @override
+  String get navSectionProduction => 'ઉત્પાદન';
+
+  @override
+  String get navSectionStockQc => 'સ્ટોક અને QC';
+
+  @override
+  String get navSectionFinanceParties => 'નાણાં અને પાર્ટી';
+
+  @override
+  String get navSectionSystem => 'સિસ્ટમ';
+
+  @override
+  String get navSidebarCollapse => 'નાની રેલ પર સંકોચો';
+
+  @override
+  String get navSidebarExpand => 'સાઇડબાર વિસ્તૃત કરો';
+
+  @override
+  String get navSidebarHide => 'સાઇડબાર છુપાવો';
+
+  @override
+  String get navSidebarShow => 'સાઇડબાર બતાવો (Ctrl+B)';
+
+  @override
+  String lotArchivedToast(String lotNumber) {
+    return 'લોટ $lotNumber આર્કાઇવ થયો.';
+  }
+
+  @override
+  String lotUnarchivedToast(String lotNumber) {
+    return 'લોટ $lotNumber પુનઃસ્થાપિત થયો.';
+  }
+
+  @override
+  String get lotUnarchiveAction => 'લોટ પુનઃસ્થાપિત કરો';
+
+  @override
+  String get lotUnarchiveFailed =>
+      'આર્કાઇવ કરેલો લોટ પુનઃસ્થાપિત થઈ શક્યો નહીં.';
+
+  @override
+  String traceLotCreatedTitle(String lotNumber) {
+    return 'લોટ $lotNumber બનાવ્યો';
+  }
+
+  @override
+  String traceLotCreatedSubtitle(String title, int qty) {
+    return '$title • $qty પીસ';
+  }
+
+  @override
+  String traceInitialQtySubtitle(int qty) {
+    return '$qty પીસ શરૂઆતનો જથ્થો';
+  }
+
+  @override
+  String traceProcessAssignedTitle(String process, int qty, String worker) {
+    return '$process સોંપાયો અને $qty પીસ $worker ને આપ્યા';
+  }
+
+  @override
+  String traceRatePerPcSubtitle(String designColour, String rate) {
+    return '$designColour • ભાવ $rate/પીસ';
+  }
+
+  @override
+  String traceReturnAcceptedTitle(int qty, String process) {
+    return '$qty પીસ પરત અને મંજૂર ($process)';
+  }
+
+  @override
+  String traceEarnedSubtitle(String worker, String amount) {
+    return '$worker • કમાણી $amount';
+  }
+
+  @override
+  String traceDamagedRecordedTitle(int qty) {
+    return '$qty પીસ ડેમેજ/રિજેક્ટ નોંધાયા';
+  }
+
+  @override
+  String traceSettledLostTitle(int qty) {
+    return '$qty પીસ ખોવાયેલા (Lost) તરીકે નોંધાયા';
+  }
+
+  @override
+  String traceSettledShortageTitle(int qty) {
+    return '$qty પીસ ઘટ (Shortage) તરીકે નોંધાયા';
+  }
+
+  @override
+  String traceMovementReversedTitle(int qty) {
+    return 'વ્યવહાર રિવર્સ થયો ($qty પીસ)';
+  }
+
+  @override
+  String traceDamagedRepairedGoodTitle(int qty) {
+    return '$qty ડેમેજ પીસ રિપેર કરીને સારા સ્ટોકમાં ઉમેરાયા';
+  }
+
+  @override
+  String traceReturnedByTitle(int qty, String worker, String process) {
+    return '$worker દ્વારા $qty પીસ પરત ($process)';
+  }
+
+  @override
+  String get traceReturnPendingQcSubtitle => 'બાકી QC તપાસ તરીકે નોંધાયું';
+
+  @override
+  String get traceReturnImmediateSubtitle => 'તાત્કાલિક તપાસ સાથે પરત';
+
+  @override
+  String traceRepairedReapprovedTitle(int qty, String process) {
+    return '$qty રિપેર પીસ ફરી મંજૂર ($process)';
+  }
+
+  @override
+  String traceApprovedTitle(int qty, String process) {
+    return '$qty પીસ મંજૂર ($process)';
+  }
+
+  @override
+  String traceEarnedAtRateSubtitle(String worker, String amount, String rate) {
+    return '$worker • કમાણી $amount @ $rate/પીસ';
+  }
+
+  @override
+  String get traceInHouseNoEarningSubtitle =>
+      'ઇન-હાઉસ રિપેર • કારીગર મજૂરી જમા નહીં';
+
+  @override
+  String traceRepairedFailedReinspTitle(int qty) {
+    return '$qty રિપેર પીસ ફરી તપાસમાં નાપાસ';
+  }
+
+  @override
+  String traceRejectedTitle(int qty, String process) {
+    return '$qty પીસ રિજેક્ટ/ડેમેજ ($process)';
+  }
+
+  @override
+  String get traceZeroPayableLabel => '₹0 ચૂકવવાપાત્ર';
+
+  @override
+  String traceRejectedRepairedTitle(int qty, String source) {
+    return '$qty રિજેક્ટ પીસ રિપેર ($source)';
+  }
+
+  @override
+  String get traceInHouseLabel => 'ઇન-હાઉસ';
+
+  @override
+  String traceSubmittedReinspSubtitle(String process) {
+    return 'QC ફરી તપાસ માટે મોકલ્યું • $process';
+  }
+
+  @override
+  String traceDirectTransferTitle(int qty, String from, String to) {
+    return 'સીધું ટ્રાન્સફર $qty પીસ: $from → $to';
+  }
+
+  @override
+  String traceLotCompletedTitle(String lotNumber) {
+    return 'લોટ $lotNumber પૂર્ણ';
+  }
+
+  @override
+  String get traceLotCompletedSubtitle => 'ઉત્પાદન પૂર્ણ અને હિસાબ સરભર';
+
+  @override
+  String get traceParentIssueLink => 'મૂળ કામ સોંપણી (ઇશ્યૂ)';
+
+  @override
+  String traceLabourEntryLink(String basis) {
+    return 'મજૂરી નોંધ ($basis)';
+  }
+
+  @override
+  String traceInspectionLink(int acc, int rej) {
+    return 'તપાસ (મંજૂર $acc, રિજેક્ટ $rej)';
+  }
+
+  @override
+  String traceReinspectionLink(int acc) {
+    return 'ફરી તપાસ (મંજૂર $acc)';
+  }
+
+  @override
+  String get traceProductionReturnLink => 'ઉત્પાદન પરત રસીદ';
+
+  @override
+  String get traceWorkerEarningLink => 'જનરેટ થયેલ કારીગર મજૂરી';
+
+  @override
+  String get traceOriginalRejectionLink => 'મૂળ રિજેક્શન નોંધ';
+
+  @override
+  String get traceInspectionEventLink => 'તપાસ વિગત';
+
+  @override
+  String traceRepairLink(int qty) {
+    return 'રિપેર ($qty પીસ)';
+  }
+
+  @override
+  String get traceLinkedMovementLink => 'જોડાયેલ સ્ટોક વ્યવહાર';
+
+  @override
+  String traceTxnStockMovementTitle(String type) {
+    return 'સ્ટોક વ્યવહાર — $type';
+  }
+
+  @override
+  String get traceTxnReinspectionTitle => 'રિપેર ફરી તપાસ અને મંજૂરી';
+
+  @override
+  String get traceTxnInspectionTitle => 'ગુણવત્તા તપાસ (QC) અને મંજૂરી';
+
+  @override
+  String get traceTxnRejectionTitle => 'રિજેક્શન / ખામી નોંધ';
+
+  @override
+  String get traceTxnRepairTitle => 'રિજેક્શન રિપેર કામગીરી';
+
+  @override
+  String traceTxnHandoverTitle(String type) {
+    return 'તબક્કા હસ્તાંતરણ — $type';
+  }
+
+  @override
+  String traceTxnLabourTitle(String basis) {
+    return 'કારીગર મજૂરી કમાણી ($basis)';
+  }
+
+  @override
+  String traceTxnPaymentTitle(String type) {
+    return 'કારીગર ચુકવણી — $type';
+  }
+
+  @override
+  String traceTxnAdjustmentTitle(String type) {
+    return 'કારીગર ખાતા ફેરફાર — $type';
+  }
+
+  @override
+  String traceFeedIssuedTitle(String process, String lotNumber) {
+    return '$process આપ્યું • $lotNumber';
+  }
+
+  @override
+  String traceFeedMovementTitle(String type, String lotNumber) {
+    return '$type • $lotNumber';
+  }
+
+  @override
+  String traceFeedReturnTitle(String process, String lotNumber) {
+    return '$process પરત • $lotNumber';
+  }
+
+  @override
+  String traceFeedReinspectionTitle(String lotNumber, String process) {
+    return 'ફરી તપાસ • $lotNumber ($process)';
+  }
+
+  @override
+  String traceFeedInspectionTitle(String lotNumber, String process) {
+    return 'QC તપાસ • $lotNumber ($process)';
+  }
+
+  @override
+  String traceFeedInspectionSubtitle(String worker, int acc, int rej) {
+    return '$worker • મંજૂર: $acc, રિજેક્ટ: $rej';
+  }
+
+  @override
+  String get traceBadgeIssued => 'આપ્યું';
+
+  @override
+  String get traceBadgePendingQc => 'બાકી QC';
+
+  @override
+  String get traceBadgeReturned => 'પરત';
+
+  @override
+  String get traceBadgeReapproved => 'ફરી મંજૂર';
+
+  @override
+  String get traceBadgeInspected => 'તપાસેલ';
+
+  @override
+  String get traceBadgePayable => 'ચૂકવવાપાત્ર';
+
+  @override
+  String get traceBadgeInformational => 'માહિતીપ્રદ';
+
+  @override
+  String txnIdLabel(String id) {
+    return 'વ્યવહાર ID: $id';
+  }
+
+  @override
+  String txnTimeLabel(String time) {
+    return 'વ્યવહાર સમય: $time';
+  }
+
+  @override
+  String txnRecordedTimeLabel(String time) {
+    return 'નોંધ સમય: $time';
+  }
+
+  @override
+  String txnRecordedByLabel(String actor) {
+    return 'નોંધનાર: $actor';
+  }
+
+  @override
+  String txnApprovedByLabel(String actor) {
+    return 'મંજૂર કરનાર: $actor';
+  }
+
+  @override
+  String get txnPinVerifiedSuffix => ' (PIN ચકાસાયેલ)';
+
+  @override
+  String timelineReasonPrefix(String reason) {
+    return 'કારણ: $reason';
+  }
+
+  @override
+  String get teamChangeRoleAction => 'રોલ બદલો';
+
+  @override
+  String get teamChangeRoleTitle => 'સભ્યનો રોલ બદલો';
+
+  @override
+  String get teamRoleUpdatedSuccess => 'સભ્યનો રોલ અપડેટ થયો.';
+
+  @override
+  String syncConflictsDetectedBanner(int count) {
+    return '$count સિંક તફાવત આપમેળે મર્જ થયા. તમારો ફેરફાર પુનઃસ્થાપિત કરવા તપાસો.';
+  }
+
+  @override
+  String get notificationsPartyReceivableTitle => 'પાર્ટી લેણાંની યાદ અપાવણી';
+
+  @override
+  String get notificationsPartyReceivableSubtitle =>
+      'ખરીદદાર પાસેથી બાકી લેણાં ન્યૂનતમ મર્યાદાથી વધે ત્યારે સાપ્તાહિક યાદ';
+
+  @override
+  String get notificationsPartyMinLabel => 'ન્યૂનતમ લેણાંની મર્યાદા';
+
+  @override
+  String get navCashbookExpenses => 'કેશબુક અને ખર્ચ';
+
+  @override
+  String get cashbookHeading => 'કેશબુક અને ખર્ચ';
+
+  @override
+  String get cashbookSubtitle =>
+      'હાથ પર રોકડ, બેંક/UPI બેલેન્સ, બિલ અને ટ્રાન્સફર';
+
+  @override
+  String get cashbookCashInHandLabel => 'હાથ પર રોકડ';
+
+  @override
+  String get cashbookBankBalanceLabel => 'બેંક / UPI બેલેન્સ';
+
+  @override
+  String get cashbookTotalBalanceLabel => 'કુલ બેલેન્સ';
+
+  @override
+  String get cashbookPendingBillsLabel => 'બાકી બિલ';
+
+  @override
+  String get cashbookTodayExpensesLabel => 'આજનો ખર્ચ';
+
+  @override
+  String get cashbookTabAll => 'બધી કેશબુક';
+
+  @override
+  String get cashbookTabExpenses => 'ખર્ચ';
+
+  @override
+  String get cashbookTabPendingBills => 'બાકી બિલ';
+
+  @override
+  String get cashbookRecordExpenseAction => 'ખર્ચ નોંધો';
+
+  @override
+  String get cashbookTransferAction => 'ટ્રાન્સફર / મૂડી';
+
+  @override
+  String get cashbookOpeningBalanceAction => 'શરૂઆતનું બેલેન્સ';
+
+  @override
+  String get cashbookFilterAllBuckets => 'બધા';
+
+  @override
+  String get cashbookFilterCash => 'રોકડ';
+
+  @override
+  String get cashbookFilterBank => 'બેંક / UPI';
+
+  @override
+  String get cashbookFilterAllSources => 'બધા સ્ત્રોત';
+
+  @override
+  String get cashbookSourceExpense => 'ખર્ચ';
+
+  @override
+  String get cashbookSourceWorkerPayment => 'કારીગર ચુકવણી';
+
+  @override
+  String get cashbookSourcePartyReceipt => 'પાર્ટી આવક';
+
+  @override
+  String get cashbookSourceTransfer => 'ટ્રાન્સફર અને ઓપનિંગ';
+
+  @override
+  String get cashbookEmptyTitle => 'હજુ સુધી કોઈ કેશબુક નોંધ નથી';
+
+  @override
+  String get cashbookEmptySubtitle =>
+      'રોકડ અને બેંક બેલેન્સ જોવા માટે વર્કશોપ ખર્ચ, ટ્રાન્સફર અથવા કારીગર/પાર્ટી વ્યવહાર નોંધો.';
+
+  @override
+  String get cashbookPendingBillsEmptyTitle => 'કોઈ બાકી બિલ નથી';
+
+  @override
+  String get cashbookPendingBillsEmptySubtitle =>
+      'બધા ઉધાર વર્કશોપ બિલ ચૂકવાઈ ગયા છે.';
+
+  @override
+  String get cashbookMarkPaidAction => 'ચૂકવેલ નોંધો';
+
+  @override
+  String get cashbookMarkPaidTitle => 'બાકી બિલ ચૂકવો';
+
+  @override
+  String get cashbookPaidSuccess => 'ખર્ચ ચૂકવેલ તરીકે નોંધાયો.';
+
+  @override
+  String get cashbookExpenseSavedSuccess => 'વર્કશોપ ખર્ચ સચવાયો.';
+
+  @override
+  String get cashbookTransferSavedSuccess => 'કેશબુક નોંધ સચવાઈ.';
+
+  @override
+  String get cashbookOpeningSavedSuccess => 'શરૂઆતનું બેલેન્સ અપડેટ થયું.';
+
+  @override
+  String get cashbookReversedSuccess => 'નોંધ રિવર્સ થઈ.';
+
+  @override
+  String get cashbookReverseExpenseTitle => 'વર્કશોપ ખર્ચ રિવર્સ કરવો?';
+
+  @override
+  String get cashbookReverseEntryTitle => 'કેશબુક નોંધ રિવર્સ કરવી?';
+
+  @override
+  String get cashbookExpenseFormHeading => 'વર્કશોપ ખર્ચ નોંધો';
+
+  @override
+  String get cashbookExpenseCategoryLabel => 'ખર્ચનો પ્રકાર';
+
+  @override
+  String get cashbookExpenseTitleLabel => 'ખર્ચની વિગત / નામ';
+
+  @override
+  String get cashbookExpensePayeeLabel => 'વેપારી / મેળવનારનું નામ (વૈકલ્પિક)';
+
+  @override
+  String get cashbookExpenseStatusLabel => 'ચુકવણી સ્થિતિ';
+
+  @override
+  String get cashbookExpenseStatusPaid => 'અત્યારે ચૂકવેલ';
+
+  @override
+  String get cashbookExpenseStatusUnpaid => 'બાકી / ઉધાર બિલ';
+
+  @override
+  String get cashbookExpenseManagerCashNote =>
+      'મેનેજર રોલ ફક્ત રોકડમાં ચૂકવેલ ખર્ચ નોંધી શકે છે.';
+
+  @override
+  String get cashbookExpenseReceiptLabel => 'બિલ / રસીદ ફોટો (વૈકલ્પિક)';
+
+  @override
+  String get cashbookExpenseAddReceipt => 'રસીદ ઉમેરો';
+
+  @override
+  String get cashbookExpenseRemoveReceipt => 'દૂર કરો';
+
+  @override
+  String get cashbookExpenseHasReceiptBadge => 'રસીદ';
+
+  @override
+  String get cashbookExpensePaidBadge => 'ચૂકવેલ';
+
+  @override
+  String get cashbookExpenseUnpaidBadge => 'બાકી';
+
+  @override
+  String cashbookExpenseSettledValue(String paid, String total) {
+    return '$total માંથી $paid ચૂકવેલ';
+  }
+
+  @override
+  String get cashbookTransferFormHeading => 'કેશબુક ટ્રાન્સફર / મૂડી';
+
+  @override
+  String get cashbookEntryTypeLabel => 'વ્યવહાર પ્રકાર';
+
+  @override
+  String get cashbookAccountBucketLabel => 'ખાતું';
+
+  @override
+  String get cashbookOpeningCashLabel => 'શરૂઆતનું રોકડ બેલેન્સ (₹)';
+
+  @override
+  String get cashbookOpeningBankLabel => 'શરૂઆતનું બેંક / UPI બેલેન્સ (₹)';
+
+  @override
+  String get cashbookOpeningBalanceHelper =>
+      'તમારા રોકડ અને બેંક / UPI ખાતાઓનું શરૂઆતનું બેલેન્સ સેટ કરો.';
+
+  @override
+  String get cashbookCatRent => 'ભાડું';
+
+  @override
+  String get cashbookCatElectricity => 'વીજળી અને પાણી';
+
+  @override
+  String get cashbookCatMachineRepair => 'મશીન અને રિપેરિંગ';
+
+  @override
+  String get cashbookCatStaffSalary => 'સ્ટાફ પગાર';
+
+  @override
+  String get cashbookCatSupplies => 'દોરા / તેલ / સામગ્રી';
+
+  @override
+  String get cashbookCatRefreshments => 'ચા અને નાસ્તો';
+
+  @override
+  String get cashbookCatTransport => 'વાહન અને કુરિયર';
+
+  @override
+  String get cashbookCatOther => 'અન્ય ખર્ચ';
+
+  @override
+  String get cashbookTypeOpeningCash => 'શરૂઆતની રોકડ';
+
+  @override
+  String get cashbookTypeOpeningBank => 'શરૂઆતની બેંક બેલેન્સ';
+
+  @override
+  String get cashbookTypeCashToBank => 'રોકડ → બેંકમાં જમા';
+
+  @override
+  String get cashbookTypeBankToCash => 'બેંક → રોકડ ઉપાડ';
+
+  @override
+  String get cashbookTypeCapitalIn => 'માલિકની મૂડી જમા';
+
+  @override
+  String get cashbookTypeOwnerDrawing => 'માલિકનો ઉપાડ';
+
+  @override
+  String get cashbookTypeExpenseSettlement => 'બિલ ચુકવણી';
+
+  @override
+  String get cashbookTypeReversal => 'રિવર્સલ';
+
+  @override
+  String get cashbookCategoryBreakdownHeading => 'કેટેગરી મુજબ ખર્ચ';
+
+  @override
+  String get reportCategoryCashbookNetProfit => 'કેશબુક અને ચોખ્ખો નફો';
+
+  @override
+  String get reportTrueNetProfitHeading => 'વર્કશોપનો સાચો ચોખ્ખો નફો';
+
+  @override
+  String get reportOverheadExpensesLabel => 'વર્કશોપ ખર્ચ';
+
+  @override
+  String get reportCashflowSummaryHeading => 'રોકડ અને બેંક પ્રવાહ સારાંશ';
+
+  @override
+  String get reportOpeningBalanceLabel => 'શરૂઆતનું બેલેન્સ';
+
+  @override
+  String get reportTotalInflowsLabel => 'કુલ આવક';
+
+  @override
+  String get reportTotalOutflowsLabel => 'કુલ જાવક';
+
+  @override
+  String get reportClosingBalanceLabel => 'અંતિમ બેલેન્સ';
+
+  @override
+  String get cashbookPermissionDeniedError =>
+      'આ કેશબુક કામગીરી માટે તમને પરવાનગી નથી.';
+
+  @override
+  String get cashbookExpenseHasSettlementError =>
+      'આ ખર્ચ રિવર્સ કરતા પહેલા તેની બિલ ચુકવણી રિવર્સ કરો.';
+
+  @override
+  String get cashbookSettlementExceedsError =>
+      'ચુકવણીની રકમ બાકી બિલ કરતા વધારે છે.';
+
+  @override
+  String get guideChapterCashbookTitle => '૧૩. કેશબુક અને વર્કશોપ ખર્ચ';
+
+  @override
+  String get guideChapterCashbookSubtitle =>
+      'રોકડ, બેંક/UPI બેલેન્સ, બિલ અને સાચો ચોખ્ખો નફો ટ્રેક કરો.';
+
+  @override
+  String get helpTopicCashbookTitle => 'કેશબુક, ખર્ચ અને સાચો ચોખ્ખો નફો';
+
+  @override
+  String get helpTopicCashbookWhen =>
+      'ભાડું, વીજળી, મશીન રિપેર, રોકડ જમા/ઉપાડ અને રોકડ વિરુદ્ધ બેંક બેલેન્સ જોવા દરરોજ ઉપયોગ કરો.';
+
+  @override
+  String get cashbookSearchHint => 'ખર્ચ, પાર્ટી, રેફરન્સ કે નોંધ શોધો';
+
+  @override
+  String get cashbookPeriodCashFlow => 'સમયગાળાની રોકડ';
+
+  @override
+  String get cashbookPeriodBankFlow => 'સમયગાળાનું બેંક / UPI';
+
+  @override
+  String cashbookPeriodInOutValue(String inflow, String outflow) {
+    return '+$inflow / -$outflow';
+  }
+
+  @override
+  String get cashbookExpensePartialBadge => 'અંશતઃ ચૂકવેલ';
+
+  @override
+  String get cashbookSettlementAmountLabel => 'ચુકવણીની રકમ (₹)';
+
+  @override
+  String get cashbookExpenseDetailTitle => 'ખર્ચની વિગતો';
+
+  @override
+  String get cashbookSettlementHistoryHeading => 'ચુકવણીનો ઇતિહાસ';
+
+  @override
+  String get cashbookNoSettlementsYet =>
+      'આ બિલ માટે હજુ સુધી કોઈ ચુકવણી નોંધાઈ નથી.';
+
+  @override
+  String get cashbookReceiptAttachedSuccess => 'રસીદ જોડાઈ ગઈ.';
+
+  @override
+  String get cashbookRemainingDueLabel => 'બાકી રકમ';
+
+  @override
+  String get cashbookTotalAmountLabel => 'કુલ બિલ';
+
+  @override
+  String get cashbookReversalReasonLabel => 'રિવર્સલનું કારણ';
+
+  @override
+  String get cashbookCreatedByLabel => 'નોંધનાર';
 }

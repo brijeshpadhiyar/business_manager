@@ -6413,7 +6413,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideTopicsTabLabel.
   ///
   /// In en, this message translates to:
-  /// **'Complete Guide (19)'**
+  /// **'Complete Guide (22)'**
   String get guideTopicsTabLabel;
 
   /// No description provided for @guideProgressSummary.
@@ -8005,6 +8005,1224 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return quantity exceeds remaining dispatched quantity.'**
   String get buyerReturnExceedsDispatchedError;
+
+  /// No description provided for @appearanceSurfaceStyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Style'**
+  String get appearanceSurfaceStyleTitle;
+
+  /// No description provided for @appearanceSurfaceModernGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern Frosted Glass'**
+  String get appearanceSurfaceModernGlass;
+
+  /// No description provided for @appearanceSurfaceModernGlassDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Translucent frosted chrome & focal cards with smooth 120Hz lists'**
+  String get appearanceSurfaceModernGlassDesc;
+
+  /// No description provided for @appearanceSurfaceLiquidAurora.
+  ///
+  /// In en, this message translates to:
+  /// **'Liquid Aurora Glass'**
+  String get appearanceSurfaceLiquidAurora;
+
+  /// No description provided for @appearanceSurfaceLiquidAuroraDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle single-hue ambient wash & frosted crystal surfaces'**
+  String get appearanceSurfaceLiquidAuroraDesc;
+
+  /// No description provided for @appearanceSurfaceClassicSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Solid'**
+  String get appearanceSurfaceClassicSolid;
+
+  /// No description provided for @appearanceSurfaceClassicSolidDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast opaque cards with soft elevation'**
+  String get appearanceSurfaceClassicSolidDesc;
+
+  /// No description provided for @appearanceColorPresetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Theme'**
+  String get appearanceColorPresetTitle;
+
+  /// No description provided for @appearancePresetIndigoThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo Thread'**
+  String get appearancePresetIndigoThread;
+
+  /// No description provided for @appearancePresetEmeraldMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald Mint'**
+  String get appearancePresetEmeraldMint;
+
+  /// No description provided for @appearancePresetMidnightCyan.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight Cyan'**
+  String get appearancePresetMidnightCyan;
+
+  /// No description provided for @appearancePresetRoyalSaffron.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal Saffron'**
+  String get appearancePresetRoyalSaffron;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @navAllModules.
+  ///
+  /// In en, this message translates to:
+  /// **'All Modules'**
+  String get navAllModules;
+
+  /// No description provided for @navSectionOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get navSectionOverview;
+
+  /// No description provided for @navSectionProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get navSectionProduction;
+
+  /// No description provided for @navSectionStockQc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock & QC'**
+  String get navSectionStockQc;
+
+  /// No description provided for @navSectionFinanceParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance & Parties'**
+  String get navSectionFinanceParties;
+
+  /// No description provided for @navSectionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get navSectionSystem;
+
+  /// No description provided for @navSidebarCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse to compact rail'**
+  String get navSidebarCollapse;
+
+  /// No description provided for @navSidebarExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get navSidebarExpand;
+
+  /// No description provided for @navSidebarHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sidebar'**
+  String get navSidebarHide;
+
+  /// No description provided for @navSidebarShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sidebar (Ctrl+B)'**
+  String get navSidebarShow;
+
+  /// No description provided for @lotArchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot {lotNumber} archived.'**
+  String lotArchivedToast(String lotNumber);
+
+  /// No description provided for @lotUnarchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot {lotNumber} restored.'**
+  String lotUnarchivedToast(String lotNumber);
+
+  /// No description provided for @lotUnarchiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Lot'**
+  String get lotUnarchiveAction;
+
+  /// No description provided for @lotUnarchiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore archived lot.'**
+  String get lotUnarchiveFailed;
+
+  /// No description provided for @traceLotCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot {lotNumber} created'**
+  String traceLotCreatedTitle(String lotNumber);
+
+  /// No description provided for @traceLotCreatedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} • {qty} pcs'**
+  String traceLotCreatedSubtitle(String title, int qty);
+
+  /// No description provided for @traceInitialQtySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs initial quantity'**
+  String traceInitialQtySubtitle(int qty);
+
+  /// No description provided for @traceProcessAssignedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{process} assigned & {qty} pcs issued to {worker}'**
+  String traceProcessAssignedTitle(String process, int qty, String worker);
+
+  /// No description provided for @traceRatePerPcSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{designColour} • Rate {rate}/pc'**
+  String traceRatePerPcSubtitle(String designColour, String rate);
+
+  /// No description provided for @traceReturnAcceptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs returned & accepted ({process})'**
+  String traceReturnAcceptedTitle(int qty, String process);
+
+  /// No description provided for @traceEarnedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{worker} • Earned {amount}'**
+  String traceEarnedSubtitle(String worker, String amount);
+
+  /// No description provided for @traceDamagedRecordedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs recorded as damaged/rejected'**
+  String traceDamagedRecordedTitle(int qty);
+
+  /// No description provided for @traceSettledLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs settled as Lost'**
+  String traceSettledLostTitle(int qty);
+
+  /// No description provided for @traceSettledShortageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs settled as Shortage'**
+  String traceSettledShortageTitle(int qty);
+
+  /// No description provided for @traceMovementReversedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement reversed ({qty} pcs)'**
+  String traceMovementReversedTitle(int qty);
+
+  /// No description provided for @traceDamagedRepairedGoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} damaged pcs repaired to Good stock'**
+  String traceDamagedRepairedGoodTitle(int qty);
+
+  /// No description provided for @traceReturnedByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs returned by {worker} ({process})'**
+  String traceReturnedByTitle(int qty, String worker, String process);
+
+  /// No description provided for @traceReturnPendingQcSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged as Pending QC Inspection'**
+  String get traceReturnPendingQcSubtitle;
+
+  /// No description provided for @traceReturnImmediateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned with Immediate Inspection'**
+  String get traceReturnImmediateSubtitle;
+
+  /// No description provided for @traceRepairedReapprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} repaired pcs re-approved ({process})'**
+  String traceRepairedReapprovedTitle(int qty, String process);
+
+  /// No description provided for @traceApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs approved ({process})'**
+  String traceApprovedTitle(int qty, String process);
+
+  /// No description provided for @traceEarnedAtRateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{worker} • Earned {amount} @ {rate}/pc'**
+  String traceEarnedAtRateSubtitle(String worker, String amount, String rate);
+
+  /// No description provided for @traceInHouseNoEarningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In-house repair • No worker earning credited'**
+  String get traceInHouseNoEarningSubtitle;
+
+  /// No description provided for @traceRepairedFailedReinspTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} repaired pcs failed reinspection'**
+  String traceRepairedFailedReinspTitle(int qty);
+
+  /// No description provided for @traceRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} pcs rejected/damaged ({process})'**
+  String traceRejectedTitle(int qty, String process);
+
+  /// No description provided for @traceZeroPayableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'₹0 payable'**
+  String get traceZeroPayableLabel;
+
+  /// No description provided for @traceRejectedRepairedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} rejected pcs repaired ({source})'**
+  String traceRejectedRepairedTitle(int qty, String source);
+
+  /// No description provided for @traceInHouseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In-House'**
+  String get traceInHouseLabel;
+
+  /// No description provided for @traceSubmittedReinspSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted for QC Reinspection • {process}'**
+  String traceSubmittedReinspSubtitle(String process);
+
+  /// No description provided for @traceDirectTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct transfer {qty} pcs: {from} → {to}'**
+  String traceDirectTransferTitle(int qty, String from, String to);
+
+  /// No description provided for @traceLotCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot {lotNumber} completed'**
+  String traceLotCompletedTitle(String lotNumber);
+
+  /// No description provided for @traceLotCompletedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Production finished and reconciled'**
+  String get traceLotCompletedSubtitle;
+
+  /// No description provided for @traceParentIssueLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent Assignment Issue'**
+  String get traceParentIssueLink;
+
+  /// No description provided for @traceLabourEntryLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour Entry ({basis})'**
+  String traceLabourEntryLink(String basis);
+
+  /// No description provided for @traceInspectionLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection (Acc {acc}, Rej {rej})'**
+  String traceInspectionLink(int acc, int rej);
+
+  /// No description provided for @traceReinspectionLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-Inspection (Acc {acc})'**
+  String traceReinspectionLink(int acc);
+
+  /// No description provided for @traceProductionReturnLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Production Return Receipt'**
+  String get traceProductionReturnLink;
+
+  /// No description provided for @traceWorkerEarningLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated Worker Earning'**
+  String get traceWorkerEarningLink;
+
+  /// No description provided for @traceOriginalRejectionLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Rejection Record'**
+  String get traceOriginalRejectionLink;
+
+  /// No description provided for @traceInspectionEventLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection Event'**
+  String get traceInspectionEventLink;
+
+  /// No description provided for @traceRepairLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair ({qty} pcs)'**
+  String traceRepairLink(int qty);
+
+  /// No description provided for @traceLinkedMovementLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Stock Movement'**
+  String get traceLinkedMovementLink;
+
+  /// No description provided for @traceTxnStockMovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Movement — {type}'**
+  String traceTxnStockMovementTitle(String type);
+
+  /// No description provided for @traceTxnReinspectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair Re-Inspection & Approval'**
+  String get traceTxnReinspectionTitle;
+
+  /// No description provided for @traceTxnInspectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality Inspection & Approval'**
+  String get traceTxnInspectionTitle;
+
+  /// No description provided for @traceTxnRejectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection / Defect Record'**
+  String get traceTxnRejectionTitle;
+
+  /// No description provided for @traceTxnRepairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection Repair Operation'**
+  String get traceTxnRepairTitle;
+
+  /// No description provided for @traceTxnHandoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Process Handover — {type}'**
+  String traceTxnHandoverTitle(String type);
+
+  /// No description provided for @traceTxnLabourTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker Labour Earning ({basis})'**
+  String traceTxnLabourTitle(String basis);
+
+  /// No description provided for @traceTxnPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker Payment — {type}'**
+  String traceTxnPaymentTitle(String type);
+
+  /// No description provided for @traceTxnAdjustmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker Ledger Adjustment — {type}'**
+  String traceTxnAdjustmentTitle(String type);
+
+  /// No description provided for @traceFeedIssuedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{process} Issued • {lotNumber}'**
+  String traceFeedIssuedTitle(String process, String lotNumber);
+
+  /// No description provided for @traceFeedMovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} • {lotNumber}'**
+  String traceFeedMovementTitle(String type, String lotNumber);
+
+  /// No description provided for @traceFeedReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{process} Return • {lotNumber}'**
+  String traceFeedReturnTitle(String process, String lotNumber);
+
+  /// No description provided for @traceFeedReinspectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-Inspection • {lotNumber} ({process})'**
+  String traceFeedReinspectionTitle(String lotNumber, String process);
+
+  /// No description provided for @traceFeedInspectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QC Inspection • {lotNumber} ({process})'**
+  String traceFeedInspectionTitle(String lotNumber, String process);
+
+  /// No description provided for @traceFeedInspectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{worker} • Acc: {acc}, Rej: {rej}'**
+  String traceFeedInspectionSubtitle(String worker, int acc, int rej);
+
+  /// No description provided for @traceBadgeIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'ISSUED'**
+  String get traceBadgeIssued;
+
+  /// No description provided for @traceBadgePendingQc.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING QC'**
+  String get traceBadgePendingQc;
+
+  /// No description provided for @traceBadgeReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'RETURNED'**
+  String get traceBadgeReturned;
+
+  /// No description provided for @traceBadgeReapproved.
+  ///
+  /// In en, this message translates to:
+  /// **'RE-APPROVED'**
+  String get traceBadgeReapproved;
+
+  /// No description provided for @traceBadgeInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'INSPECTED'**
+  String get traceBadgeInspected;
+
+  /// No description provided for @traceBadgePayable.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYABLE'**
+  String get traceBadgePayable;
+
+  /// No description provided for @traceBadgeInformational.
+  ///
+  /// In en, this message translates to:
+  /// **'INFORMATIONAL'**
+  String get traceBadgeInformational;
+
+  /// No description provided for @txnIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID: {id}'**
+  String txnIdLabel(String id);
+
+  /// No description provided for @txnTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Time: {time}'**
+  String txnTimeLabel(String time);
+
+  /// No description provided for @txnRecordedTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded Time: {time}'**
+  String txnRecordedTimeLabel(String time);
+
+  /// No description provided for @txnRecordedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded By: {actor}'**
+  String txnRecordedByLabel(String actor);
+
+  /// No description provided for @txnApprovedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved By: {actor}'**
+  String txnApprovedByLabel(String actor);
+
+  /// No description provided for @txnPinVerifiedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' (PIN Verified)'**
+  String get txnPinVerifiedSuffix;
+
+  /// No description provided for @timelineReasonPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String timelineReasonPrefix(String reason);
+
+  /// No description provided for @teamChangeRoleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Role'**
+  String get teamChangeRoleAction;
+
+  /// No description provided for @teamChangeRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Member Role'**
+  String get teamChangeRoleTitle;
+
+  /// No description provided for @teamRoleUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Member role updated.'**
+  String get teamRoleUpdatedSuccess;
+
+  /// No description provided for @syncConflictsDetectedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sync conflict(s) auto-merged. Review to restore any local edit.'**
+  String syncConflictsDetectedBanner(int count);
+
+  /// No description provided for @notificationsPartyReceivableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Party Receivable Reminders'**
+  String get notificationsPartyReceivableTitle;
+
+  /// No description provided for @notificationsPartyReceivableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly reminder when buyer receivables exceed minimum threshold'**
+  String get notificationsPartyReceivableSubtitle;
+
+  /// No description provided for @notificationsPartyMinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Receivable Threshold'**
+  String get notificationsPartyMinLabel;
+
+  /// No description provided for @navCashbookExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashbook & Expenses'**
+  String get navCashbookExpenses;
+
+  /// No description provided for @cashbookHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashbook & Expenses'**
+  String get cashbookHeading;
+
+  /// No description provided for @cashbookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Cash & Bank balances, workshop bills & transfers'**
+  String get cashbookSubtitle;
+
+  /// No description provided for @cashbookCashInHandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in Hand'**
+  String get cashbookCashInHandLabel;
+
+  /// No description provided for @cashbookBankBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank / UPI Balance'**
+  String get cashbookBankBalanceLabel;
+
+  /// No description provided for @cashbookTotalBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Balance'**
+  String get cashbookTotalBalanceLabel;
+
+  /// No description provided for @cashbookPendingBillsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Bills'**
+  String get cashbookPendingBillsLabel;
+
+  /// No description provided for @cashbookTodayExpensesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Expenses'**
+  String get cashbookTodayExpensesLabel;
+
+  /// No description provided for @cashbookTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Cashbook'**
+  String get cashbookTabAll;
+
+  /// No description provided for @cashbookTabExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get cashbookTabExpenses;
+
+  /// No description provided for @cashbookTabPendingBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Bills'**
+  String get cashbookTabPendingBills;
+
+  /// No description provided for @cashbookRecordExpenseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Expense'**
+  String get cashbookRecordExpenseAction;
+
+  /// No description provided for @cashbookTransferAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer / Capital'**
+  String get cashbookTransferAction;
+
+  /// No description provided for @cashbookOpeningBalanceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Balance'**
+  String get cashbookOpeningBalanceAction;
+
+  /// No description provided for @cashbookFilterAllBuckets.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cashbookFilterAllBuckets;
+
+  /// No description provided for @cashbookFilterCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get cashbookFilterCash;
+
+  /// No description provided for @cashbookFilterBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank / UPI'**
+  String get cashbookFilterBank;
+
+  /// No description provided for @cashbookFilterAllSources.
+  ///
+  /// In en, this message translates to:
+  /// **'All Sources'**
+  String get cashbookFilterAllSources;
+
+  /// No description provided for @cashbookSourceExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get cashbookSourceExpense;
+
+  /// No description provided for @cashbookSourceWorkerPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker Payments'**
+  String get cashbookSourceWorkerPayment;
+
+  /// No description provided for @cashbookSourcePartyReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Party Receipts'**
+  String get cashbookSourcePartyReceipt;
+
+  /// No description provided for @cashbookSourceTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers & Opening'**
+  String get cashbookSourceTransfer;
+
+  /// No description provided for @cashbookEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Cashbook Entries Yet'**
+  String get cashbookEmptyTitle;
+
+  /// No description provided for @cashbookEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record workshop expenses, transfers, or worker and party payments to see live Cash & Bank balances.'**
+  String get cashbookEmptySubtitle;
+
+  /// No description provided for @cashbookPendingBillsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Pending Unpaid Bills'**
+  String get cashbookPendingBillsEmptyTitle;
+
+  /// No description provided for @cashbookPendingBillsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All workshop credit bills are settled.'**
+  String get cashbookPendingBillsEmptySubtitle;
+
+  /// No description provided for @cashbookMarkPaidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Paid'**
+  String get cashbookMarkPaidAction;
+
+  /// No description provided for @cashbookMarkPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle Unpaid Bill'**
+  String get cashbookMarkPaidTitle;
+
+  /// No description provided for @cashbookPaidSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense marked as paid.'**
+  String get cashbookPaidSuccess;
+
+  /// No description provided for @cashbookExpenseSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop expense saved.'**
+  String get cashbookExpenseSavedSuccess;
+
+  /// No description provided for @cashbookTransferSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashbook entry saved.'**
+  String get cashbookTransferSavedSuccess;
+
+  /// No description provided for @cashbookOpeningSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balances updated.'**
+  String get cashbookOpeningSavedSuccess;
+
+  /// No description provided for @cashbookReversedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry reversed.'**
+  String get cashbookReversedSuccess;
+
+  /// No description provided for @cashbookReverseExpenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse Workshop Expense?'**
+  String get cashbookReverseExpenseTitle;
+
+  /// No description provided for @cashbookReverseEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse Cashbook Entry?'**
+  String get cashbookReverseEntryTitle;
+
+  /// No description provided for @cashbookExpenseFormHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Workshop Expense'**
+  String get cashbookExpenseFormHeading;
+
+  /// No description provided for @cashbookExpenseCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Category'**
+  String get cashbookExpenseCategoryLabel;
+
+  /// No description provided for @cashbookExpenseTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Title / Description'**
+  String get cashbookExpenseTitleLabel;
+
+  /// No description provided for @cashbookExpensePayeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payee / Vendor Name (optional)'**
+  String get cashbookExpensePayeeLabel;
+
+  /// No description provided for @cashbookExpenseStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get cashbookExpenseStatusLabel;
+
+  /// No description provided for @cashbookExpenseStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid Now'**
+  String get cashbookExpenseStatusPaid;
+
+  /// No description provided for @cashbookExpenseStatusUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid / Credit Bill'**
+  String get cashbookExpenseStatusUnpaid;
+
+  /// No description provided for @cashbookExpenseManagerCashNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager role can record Paid Cash expenses only.'**
+  String get cashbookExpenseManagerCashNote;
+
+  /// No description provided for @cashbookExpenseReceiptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt Photo (optional)'**
+  String get cashbookExpenseReceiptLabel;
+
+  /// No description provided for @cashbookExpenseAddReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach Receipt'**
+  String get cashbookExpenseAddReceipt;
+
+  /// No description provided for @cashbookExpenseRemoveReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get cashbookExpenseRemoveReceipt;
+
+  /// No description provided for @cashbookExpenseHasReceiptBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get cashbookExpenseHasReceiptBadge;
+
+  /// No description provided for @cashbookExpensePaidBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get cashbookExpensePaidBadge;
+
+  /// No description provided for @cashbookExpenseUnpaidBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get cashbookExpenseUnpaidBadge;
+
+  /// No description provided for @cashbookExpenseSettledValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid} of {total}'**
+  String cashbookExpenseSettledValue(String paid, String total);
+
+  /// No description provided for @cashbookTransferFormHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashbook Transfer / Capital'**
+  String get cashbookTransferFormHeading;
+
+  /// No description provided for @cashbookEntryTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry Type'**
+  String get cashbookEntryTypeLabel;
+
+  /// No description provided for @cashbookAccountBucketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get cashbookAccountBucketLabel;
+
+  /// No description provided for @cashbookOpeningCashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Cash Balance (₹)'**
+  String get cashbookOpeningCashLabel;
+
+  /// No description provided for @cashbookOpeningBankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Bank / UPI Balance (₹)'**
+  String get cashbookOpeningBankLabel;
+
+  /// No description provided for @cashbookOpeningBalanceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the starting balance for your Cash Drawer and Bank / UPI accounts.'**
+  String get cashbookOpeningBalanceHelper;
+
+  /// No description provided for @cashbookCatRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get cashbookCatRent;
+
+  /// No description provided for @cashbookCatElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity & Water'**
+  String get cashbookCatElectricity;
+
+  /// No description provided for @cashbookCatMachineRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine & Repair'**
+  String get cashbookCatMachineRepair;
+
+  /// No description provided for @cashbookCatStaffSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Salary'**
+  String get cashbookCatStaffSalary;
+
+  /// No description provided for @cashbookCatSupplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread / Oil / Supplies'**
+  String get cashbookCatSupplies;
+
+  /// No description provided for @cashbookCatRefreshments.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea & Refreshments'**
+  String get cashbookCatRefreshments;
+
+  /// No description provided for @cashbookCatTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport & Courier'**
+  String get cashbookCatTransport;
+
+  /// No description provided for @cashbookCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Overhead'**
+  String get cashbookCatOther;
+
+  /// No description provided for @cashbookTypeOpeningCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Cash Balance'**
+  String get cashbookTypeOpeningCash;
+
+  /// No description provided for @cashbookTypeOpeningBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Bank Balance'**
+  String get cashbookTypeOpeningBank;
+
+  /// No description provided for @cashbookTypeCashToBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash → Bank Deposit'**
+  String get cashbookTypeCashToBank;
+
+  /// No description provided for @cashbookTypeBankToCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank → Cash Withdrawal'**
+  String get cashbookTypeBankToCash;
+
+  /// No description provided for @cashbookTypeCapitalIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner Capital In'**
+  String get cashbookTypeCapitalIn;
+
+  /// No description provided for @cashbookTypeOwnerDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner Drawing'**
+  String get cashbookTypeOwnerDrawing;
+
+  /// No description provided for @cashbookTypeExpenseSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Settlement'**
+  String get cashbookTypeExpenseSettlement;
+
+  /// No description provided for @cashbookTypeReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal'**
+  String get cashbookTypeReversal;
+
+  /// No description provided for @cashbookCategoryBreakdownHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses by Category'**
+  String get cashbookCategoryBreakdownHeading;
+
+  /// No description provided for @reportCategoryCashbookNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashbook & Net Profit'**
+  String get reportCategoryCashbookNetProfit;
+
+  /// No description provided for @reportTrueNetProfitHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'True Workshop Net Profit'**
+  String get reportTrueNetProfitHeading;
+
+  /// No description provided for @reportOverheadExpensesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop Overheads'**
+  String get reportOverheadExpensesLabel;
+
+  /// No description provided for @reportCashflowSummaryHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash & Bank Flow Summary'**
+  String get reportCashflowSummaryHeading;
+
+  /// No description provided for @reportOpeningBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Balance'**
+  String get reportOpeningBalanceLabel;
+
+  /// No description provided for @reportTotalInflowsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Inflows'**
+  String get reportTotalInflowsLabel;
+
+  /// No description provided for @reportTotalOutflowsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Outflows'**
+  String get reportTotalOutflowsLabel;
+
+  /// No description provided for @reportClosingBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing Balance'**
+  String get reportClosingBalanceLabel;
+
+  /// No description provided for @cashbookPermissionDeniedError.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission for this Cashbook action.'**
+  String get cashbookPermissionDeniedError;
+
+  /// No description provided for @cashbookExpenseHasSettlementError.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse the bill payment settlement before reversing this expense.'**
+  String get cashbookExpenseHasSettlementError;
+
+  /// No description provided for @cashbookSettlementExceedsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement amount exceeds remaining unpaid balance.'**
+  String get cashbookSettlementExceedsError;
+
+  /// No description provided for @guideChapterCashbookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'13. Cashbook & Workshop Expenses'**
+  String get guideChapterCashbookTitle;
+
+  /// No description provided for @guideChapterCashbookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Cash in Hand, Bank/UPI balance, overhead bills & true Net Profit.'**
+  String get guideChapterCashbookSubtitle;
+
+  /// No description provided for @helpTopicCashbookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashbook, Expenses & True Net Profit'**
+  String get helpTopicCashbookTitle;
+
+  /// No description provided for @helpTopicCashbookWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Use daily for workshop rent, electricity, machine repair, cash deposits/withdrawals, and checking Cash vs Bank balance.'**
+  String get helpTopicCashbookWhen;
+
+  /// No description provided for @cashbookSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search expenses, payee, ref, notes'**
+  String get cashbookSearchHint;
+
+  /// No description provided for @cashbookPeriodCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Period Cash'**
+  String get cashbookPeriodCashFlow;
+
+  /// No description provided for @cashbookPeriodBankFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Period Bank / UPI'**
+  String get cashbookPeriodBankFlow;
+
+  /// No description provided for @cashbookPeriodInOutValue.
+  ///
+  /// In en, this message translates to:
+  /// **'+{inflow} / -{outflow}'**
+  String cashbookPeriodInOutValue(String inflow, String outflow);
+
+  /// No description provided for @cashbookExpensePartialBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Paid'**
+  String get cashbookExpensePartialBadge;
+
+  /// No description provided for @cashbookSettlementAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement Amount (₹)'**
+  String get cashbookSettlementAmountLabel;
+
+  /// No description provided for @cashbookExpenseDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Details'**
+  String get cashbookExpenseDetailTitle;
+
+  /// No description provided for @cashbookSettlementHistoryHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement History'**
+  String get cashbookSettlementHistoryHeading;
+
+  /// No description provided for @cashbookNoSettlementsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded for this bill yet.'**
+  String get cashbookNoSettlementsYet;
+
+  /// No description provided for @cashbookReceiptAttachedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt attached.'**
+  String get cashbookReceiptAttachedSuccess;
+
+  /// No description provided for @cashbookRemainingDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Due'**
+  String get cashbookRemainingDueLabel;
+
+  /// No description provided for @cashbookTotalAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Bill'**
+  String get cashbookTotalAmountLabel;
+
+  /// No description provided for @cashbookReversalReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal Reason'**
+  String get cashbookReversalReasonLabel;
+
+  /// No description provided for @cashbookCreatedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded By'**
+  String get cashbookCreatedByLabel;
 }
 
 class _AppLocalizationsDelegate

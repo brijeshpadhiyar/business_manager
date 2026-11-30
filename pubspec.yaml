@@ -2,7 +2,7 @@ name: business_manager
 description: "Offline-first multi-platform Flutter Business Management System (Business Manager / બિઝનેસ મેનેજર)."
 publish_to: 'none'
 
-version: 1.5.0+5
+version: 2.0.0+6
 
 environment:
   sdk: ^3.14.0
@@ -67,6 +67,11 @@ dependencies:
   flutter_tts: ^4.2.5
   dropdown_search: ^8.1.0
   calendar_date_picker2: ^4.0.0
+
+  # Next-Gen glass & spring motion
+  liquid_glass_renderer: ^1.0.0-dev.3
+  mesh: ^0.5.3
+  motor: ^1.1.0
 
 dev_dependencies:
   flutter_test:
