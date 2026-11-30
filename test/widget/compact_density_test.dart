@@ -281,7 +281,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(densityCubit.state.mode, UiDensityMode.comfortable);
+      expect(densityCubit.state.mode, UiDensityMode.auto);
 
       // Scroll to and tap Compact
       final compactFinder = find.textContaining('Compact');

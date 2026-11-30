@@ -9307,6 +9307,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select an item to view details'**
   String get uxSelectItemToView;
+
+  /// No description provided for @densityAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (Device Smart)'**
+  String get densityAuto;
+
+  /// No description provided for @uxSearchCommandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lots, workers, parties…'**
+  String get uxSearchCommandHint;
+
+  /// No description provided for @uxKeyboardShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard Shortcuts'**
+  String get uxKeyboardShortcutsTitle;
+
+  /// No description provided for @uxKeyboardShortcutsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts (?)'**
+  String get uxKeyboardShortcutsTooltip;
+
+  /// No description provided for @uxShortcutSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Search & Jump'**
+  String get uxShortcutSearchLabel;
+
+  /// No description provided for @uxShortcutTabsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Main Sections'**
+  String get uxShortcutTabsLabel;
+
+  /// No description provided for @uxShortcutNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Entry'**
+  String get uxShortcutNewLabel;
+
+  /// No description provided for @uxShortcutBackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back / Close Dialog'**
+  String get uxShortcutBackLabel;
+
+  /// No description provided for @uxShortcutHelpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Shortcuts'**
+  String get uxShortcutHelpLabel;
 }
 
 class _AppLocalizationsDelegate

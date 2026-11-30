@@ -191,7 +191,7 @@ final class _LotListViewState extends State<_LotListView> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isSplitMode =
-                AppBreakpoints.fromWidth(constraints.maxWidth).isExpanded &&
+                AppBreakpoints.supportsMasterDetail(constraints.maxWidth) &&
                 getIt.isRegistered<LotDetailCubit>();
 
             final List<Widget> slivers;

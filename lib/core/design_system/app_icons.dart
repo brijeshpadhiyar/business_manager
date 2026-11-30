@@ -159,6 +159,7 @@ abstract final class AppIcons {
   static const IconData decrement = Icons.remove_rounded;
   static const IconData remove = Icons.remove_circle_outline_rounded;
   static const IconData openInFull = Icons.open_in_full_rounded;
+  static const IconData keyboard = Icons.keyboard_rounded;
   static const IconData edit = Icons.edit_rounded;
   static const IconData notes = Icons.edit_note_rounded;
   static const IconData delete = Icons.delete_outline_rounded;

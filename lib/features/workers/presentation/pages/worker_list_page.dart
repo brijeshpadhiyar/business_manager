@@ -123,7 +123,7 @@ final class _WorkerListViewState extends State<_WorkerListView> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isSplitMode =
-                AppBreakpoints.fromWidth(constraints.maxWidth).isExpanded &&
+                AppBreakpoints.supportsMasterDetail(constraints.maxWidth) &&
                 getIt.isRegistered<WorkerDetailCubit>();
 
             final List<Widget> slivers;

@@ -45,8 +45,12 @@ enum AppContentWidth {
 
 abstract final class AppBreakpoints {
   static const double tabletMinWidth = 600;
+  static const double tabletLandscapeMinWidth = 840;
   static const double desktopMinWidth = 1024;
   static const double largeDesktopMinWidth = 1440;
+
+  static bool supportsMasterDetail(double width) =>
+      width >= tabletLandscapeMinWidth;
 
   static AppWindowSizeClass fromWidth(double width) {
     if (width >= desktopMinWidth) return AppWindowSizeClass.expanded;

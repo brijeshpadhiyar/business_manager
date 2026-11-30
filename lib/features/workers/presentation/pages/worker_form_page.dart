@@ -565,6 +565,7 @@ final class _WorkerFormPageState extends State<WorkerFormPage> {
                     },
                   ),
                   Expanded(
+                    flex: 3,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -583,19 +584,28 @@ final class _WorkerFormPageState extends State<WorkerFormPage> {
                       ],
                     ),
                   ),
-                  if (isSelected)
-                    AppStatusBadge(
-                      label: hasCustomText
-                          ? 'Custom Rate'
-                          : (proc.defaultRatePaise > 0
-                                ? 'Inherits Default'
-                                : 'Rate Optional'),
-                      tone: hasCustomText
-                          ? AppStatusTone.good
-                          : (proc.defaultRatePaise > 0
-                                ? AppStatusTone.info
-                                : AppStatusTone.neutral),
+                  if (isSelected) ...[
+                    const AppGap.hXs(),
+                    Flexible(
+                      flex: 2,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: AppStatusBadge(
+                          showToneIcon: false,
+                          label: hasCustomText
+                              ? 'Custom Rate'
+                              : (proc.defaultRatePaise > 0
+                                    ? 'Inherits Default'
+                                    : 'Rate Optional'),
+                          tone: hasCustomText
+                              ? AppStatusTone.good
+                              : (proc.defaultRatePaise > 0
+                                    ? AppStatusTone.info
+                                    : AppStatusTone.neutral),
+                        ),
+                      ),
                     ),
+                  ],
                 ],
               ),
             ),

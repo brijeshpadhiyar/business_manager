@@ -1993,5 +1993,14 @@
   "uxDecreaseQty": "Decrease",
   "uxIncreaseQty": "Increase",
   "partyCollectQuickAction": "Collect",
-  "uxSelectItemToView": "Select an item to view details"
+  "uxSelectItemToView": "Select an item to view details",
+  "densityAuto": "Auto (Device Smart)",
+  "uxSearchCommandHint": "Search lots, workers, parties…",
+  "uxKeyboardShortcutsTitle": "Keyboard Shortcuts",
+  "uxKeyboardShortcutsTooltip": "Shortcuts (?)",
+  "uxShortcutSearchLabel": "Quick Search & Jump",
+  "uxShortcutTabsLabel": "Switch Main Sections",
+  "uxShortcutNewLabel": "Create New Entry",
+  "uxShortcutBackLabel": "Go Back / Close Dialog",
+  "uxShortcutHelpLabel": "Show Shortcuts"
 }

@@ -4,6 +4,8 @@ import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/widgets/app_card.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -288,6 +290,80 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
         final mappedSortIndex = sortIndex == null
             ? null
             : visibleIndices.indexOf(sortIndex);
+        final enableSelection =
+            kIsWeb ||
+            defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.linux;
+
+        Widget tableWidget = DataTable(
+          showCheckboxColumn: false,
+          dividerThickness: 0.75,
+          headingRowHeight: d.tableHeadingHeight,
+          dataRowMinHeight: d.tableRowMinHeight,
+          dataRowMaxHeight: d.tableRowMaxHeight,
+          horizontalMargin: d.tableHorizontalMargin,
+          columnSpacing: sizeClass.isExpanded
+              ? d.tableColumnSpacingExpanded
+              : d.tableColumnSpacingMedium,
+          sortColumnIndex: mappedSortIndex != null && mappedSortIndex >= 0
+              ? mappedSortIndex
+              : null,
+          sortAscending: _effectiveSortAscending,
+          headingRowColor: WidgetStatePropertyAll(
+            colorScheme.surfaceContainerHigh.withValues(alpha: 0.72),
+          ),
+          headingTextStyle:
+              (d.isCompact
+                      ? theme.textTheme.labelMedium
+                      : theme.textTheme.labelLarge)
+                  ?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+          dataTextStyle: theme.textTheme.bodyMedium?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+          columns: [
+            for (final origIdx in visibleIndices)
+              DataColumn(
+                numeric: widget.columns[origIdx].numeric,
+                onSort: _sortHandlerFor(origIdx),
+                label: Text(widget.columns[origIdx].label),
+              ),
+          ],
+          rows: [
+            for (int i = 0; i < pageItems.length; i++)
+              () {
+                final allCells = widget.cellsBuilder(pageItems[i]);
+                return DataRow(
+                  color: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.hovered)) {
+                      return colorScheme.primary.withValues(alpha: 0.06);
+                    }
+                    return i.isOdd
+                        ? colorScheme.surfaceContainer.withValues(alpha: 0.45)
+                        : Colors.transparent;
+                  }),
+                  cells: [
+                    for (final origIdx in visibleIndices)
+                      DataCell(
+                        origIdx < allCells.length
+                            ? allCells[origIdx]
+                            : const SizedBox.shrink(),
+                        onTap: widget.onRowTap != null
+                            ? () => widget.onRowTap!(pageItems[i])
+                            : null,
+                      ),
+                  ],
+                );
+              }(),
+          ],
+        );
+
+        if (enableSelection) {
+          tableWidget = SelectionArea(child: tableWidget);
+        }
 
         return AppCard(
           padding: EdgeInsets.zero,
@@ -300,70 +376,7 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
                   constraints: BoxConstraints(
                     minWidth: math.max(0, constraints.maxWidth - 2),
                   ),
-                  child: DataTable(
-                    showCheckboxColumn: false,
-                    dividerThickness: 0.75,
-                    headingRowHeight: d.tableHeadingHeight,
-                    dataRowMinHeight: d.tableRowMinHeight,
-                    dataRowMaxHeight: d.tableRowMaxHeight,
-                    horizontalMargin: d.tableHorizontalMargin,
-                    columnSpacing: sizeClass.isExpanded
-                        ? d.tableColumnSpacingExpanded
-                        : d.tableColumnSpacingMedium,
-                    sortColumnIndex:
-                        mappedSortIndex != null && mappedSortIndex >= 0
-                        ? mappedSortIndex
-                        : null,
-                    sortAscending: _effectiveSortAscending,
-                    headingRowColor: WidgetStatePropertyAll(
-                      colorScheme.surfaceContainerHigh.withValues(alpha: 0.72),
-                    ),
-                    headingTextStyle:
-                        (d.isCompact
-                                ? theme.textTheme.labelMedium
-                                : theme.textTheme.labelLarge)
-                            ?.copyWith(
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                    dataTextStyle: theme.textTheme.bodyMedium?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                    columns: [
-                      for (final origIdx in visibleIndices)
-                        DataColumn(
-                          numeric: widget.columns[origIdx].numeric,
-                          onSort: _sortHandlerFor(origIdx),
-                          label: Text(widget.columns[origIdx].label),
-                        ),
-                    ],
-                    rows: [
-                      for (int i = 0; i < pageItems.length; i++)
-                        () {
-                          final allCells = widget.cellsBuilder(pageItems[i]);
-                          return DataRow(
-                            color: WidgetStatePropertyAll(
-                              i.isOdd
-                                  ? colorScheme.surfaceContainer.withValues(
-                                      alpha: 0.45,
-                                    )
-                                  : Colors.transparent,
-                            ),
-                            cells: [
-                              for (final origIdx in visibleIndices)
-                                DataCell(
-                                  origIdx < allCells.length
-                                      ? allCells[origIdx]
-                                      : const SizedBox.shrink(),
-                                  onTap: widget.onRowTap != null
-                                      ? () => widget.onRowTap!(pageItems[i])
-                                      : null,
-                                ),
-                            ],
-                          );
-                        }(),
-                    ],
-                  ),
+                  child: tableWidget,
                 ),
               ),
               if (showPagination) ...[

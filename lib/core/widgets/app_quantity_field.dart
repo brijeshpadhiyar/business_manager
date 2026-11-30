@@ -1,4 +1,5 @@
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_haptics.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_typography.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -46,6 +47,7 @@ final class AppQuantityField extends StatelessWidget {
   int get _currentValue => int.tryParse(controller.text.trim()) ?? 0;
 
   void _applyDelta(int delta) {
+    AppHaptics.selection();
     final rawNext = _currentValue + delta;
     final upper = maxValue;
     final clamped = upper != null

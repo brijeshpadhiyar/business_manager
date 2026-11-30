@@ -126,17 +126,9 @@ final class ReportsCashbookPnlView extends StatelessWidget {
         else ...[
           Builder(
             builder: (context) {
-              final scheme = Theme.of(context).colorScheme;
-              final semantic = context.semanticColors;
-              final palette = [
-                scheme.primary,
-                semantic.advanceCredit,
-                semantic.pending,
-                semantic.goodStock,
-                scheme.tertiary,
-                scheme.secondary,
-                semantic.damaged,
-              ];
+              final palette = AppChartPalette.categorical(
+                Theme.of(context).brightness,
+              );
               final segments = <AppProportionSegment>[
                 for (var i = 0; i < cb.categoryBreakdowns.length; i++)
                   if (cb.categoryBreakdowns[i].totalPaise > 0)

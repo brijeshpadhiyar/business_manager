@@ -9,11 +9,9 @@ import 'package:business_manager/core/widgets/app_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Responsive split-pane container:
-/// - `< 1024dp` (`compact` / `medium`): renders [master] full-width (normal
-///   push navigation).
-/// - `>= 1024dp` (`expanded`): renders a side-by-side `40% / 60%` workspace
-///   with [master] on the left and [detail] (plus optional full-screen button)
-///   on the right.
+/// - `< 840dp` (`compact` / portrait `medium`): renders [master] full-width.
+/// - `840..1023dp` (landscape tablet / foldable): `38% / 62%` split workspace.
+/// - `>= 1024dp` (`expanded`): `40% / 60%` workspace with [master] and [detail].
 final class AppMasterDetailSplit extends StatelessWidget {
   const AppMasterDetailSplit({
     super.key,
@@ -40,30 +38,31 @@ final class AppMasterDetailSplit extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sizeClass = AppBreakpoints.fromWidth(constraints.maxWidth);
-        if (!sizeClass.isExpanded) {
+        if (!AppBreakpoints.supportsMasterDetail(constraints.maxWidth)) {
           return master;
         }
 
         final d = context.density;
         final theme = Theme.of(context);
         final colorScheme = theme.colorScheme;
-        final isDark = theme.brightness == Brightness.dark;
         final l10n = context.l10n;
-        final borderColor = isDark
-            ? AppColors.darkBorder
-            : AppColors.lightBorder;
+        final borderColor = context.surfaceTokens.surfaceBorder;
+        final isExpanded = constraints.maxWidth >= AppBreakpoints.desktopMinWidth;
+        final effectiveMasterFlex =
+            (!isExpanded && masterFlex == 4 && detailFlex == 6) ? 38 : masterFlex;
+        final effectiveDetailFlex =
+            (!isExpanded && masterFlex == 4 && detailFlex == 6) ? 62 : detailFlex;
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              flex: masterFlex,
+              flex: effectiveMasterFlex,
               child: ClipRect(child: master),
             ),
             VerticalDivider(width: 1, thickness: 1, color: borderColor),
             Expanded(
-              flex: detailFlex,
+              flex: effectiveDetailFlex,
               child: ClipRect(
                 child: ColoredBox(
                   color: colorScheme.surface.withValues(alpha: 0.45),

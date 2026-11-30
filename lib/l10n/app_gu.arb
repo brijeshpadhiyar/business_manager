@@ -1572,5 +1572,14 @@
   "uxDecreaseQty": "ઘટાડો",
   "uxIncreaseQty": "વધારો",
   "partyCollectQuickAction": "વસૂલો",
-  "uxSelectItemToView": "વિગત જોવા માટે આઇટમ પસંદ કરો"
+  "uxSelectItemToView": "વિગત જોવા માટે આઇટમ પસંદ કરો",
+  "densityAuto": "ઑટો (ડિવાઇસ મુજબ)",
+  "uxSearchCommandHint": "લોટ, કારીગર, પાર્ટી શોધો…",
+  "uxKeyboardShortcutsTitle": "કીબોર્ડ શોર્ટકટ્સ",
+  "uxKeyboardShortcutsTooltip": "શોર્ટકટ્સ (?)",
+  "uxShortcutSearchLabel": "ઝડપી શોધ અને જમ્પ",
+  "uxShortcutTabsLabel": "મુખ્ય વિભાગો બદલો",
+  "uxShortcutNewLabel": "નવી એન્ટ્રી બનાવો",
+  "uxShortcutBackLabel": "પાછા જાઓ / ડાયલોગ બંધ કરો",
+  "uxShortcutHelpLabel": "શોર્ટકટ્સ જુઓ"
 }

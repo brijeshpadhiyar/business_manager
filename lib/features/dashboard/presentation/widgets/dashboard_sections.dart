@@ -327,7 +327,7 @@ final class DashboardStockHealthSection extends StatelessWidget {
                                 AppProportionSegment(
                                   label: l10n.stockPendingQcLabel,
                                   value: snap.pendingInspectionStock,
-                                  color: Theme.of(context).colorScheme.primary,
+                                  color: context.semanticColors.reversed,
                                   displayValue: '${snap.pendingInspectionStock}',
                                 ),
                               if (snap.damagedStock > 0)

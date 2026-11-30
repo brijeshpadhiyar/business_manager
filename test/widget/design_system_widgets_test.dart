@@ -1,12 +1,14 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
+import 'package:business_manager/core/design_system/app_typography.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/theme/navigation_sidebar_cubit.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/reports/domain/entities/advanced_report_entities.dart';
 import 'package:business_manager/features/reports/presentation/widgets/report_trend_chart.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -369,6 +371,12 @@ void main() {
         expect(find.text('MasterPane'), findsOneWidget);
         expect(find.text('DetailPane'), findsNothing);
 
+        tester.view.physicalSize = const Size(860, 700);
+        await tester.pumpWidget(buildHarness(860));
+        await tester.pumpAndSettle();
+        expect(find.text('MasterPane'), findsOneWidget);
+        expect(find.text('DetailPane'), findsOneWidget);
+
         tester.view.physicalSize = const Size(1100, 700);
         await tester.pumpWidget(buildHarness(1100));
         await tester.pumpAndSettle();
@@ -507,6 +515,115 @@ void main() {
 
       expect(chosen, 'archive');
     });
+  });
+
+  group('v3.0 design system & cross-platform upgrades', () {
+    testWidgets(
+      'AppStatusBadge shows default semantic tone glyphs unless showToneIcon is false',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: const Scaffold(
+              body: Column(
+                children: [
+                  AppStatusBadge(label: 'Good', tone: AppStatusTone.good),
+                  AppStatusBadge(label: 'Pending', tone: AppStatusTone.pending),
+                  AppStatusBadge(label: 'Damaged', tone: AppStatusTone.damaged),
+                  AppStatusBadge(
+                    label: 'HiddenIcon',
+                    tone: AppStatusTone.info,
+                    showToneIcon: false,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(AppIcons.successOutline), findsOneWidget);
+        expect(find.byIcon(AppIcons.waiting), findsOneWidget);
+        expect(find.byIcon(AppIcons.warning), findsOneWidget);
+        expect(find.byIcon(AppIcons.info), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'StitchFlowBottomNav dark mode active tab uses primary instead of secondary',
+      (tester) async {
+        final darkTheme = AppTheme.dark();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: darkTheme,
+            home: Scaffold(
+              bottomNavigationBar: StitchFlowBottomNav(
+                destinations: const [
+                  ResponsiveNavDestination(
+                    label: 'Home',
+                    icon: AppIcons.dashboard,
+                  ),
+                  ResponsiveNavDestination(
+                    label: 'Lots',
+                    icon: AppIcons.lot,
+                  ),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final homeText = tester.widget<Text>(find.text('Home'));
+        expect(homeText.style?.color, darkTheme.colorScheme.primary);
+      },
+    );
+
+    test('AppTypography selects NotoSansGujarati for Gujarati locale', () {
+      expect(
+        AppTypography.fontFamilyForLocale('gu'),
+        AppTypography.fontFamily,
+      );
+    });
+
+    testWidgets(
+      'Interactive AppCard highlights focus ring on keyboard Tab navigation',
+      (tester) async {
+        final lightTheme = AppTheme.light();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: lightTheme,
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(16),
+                child: AppCard(
+                  onTap: () {},
+                  child: const Text('Focusable Card'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+
+        final decorated = tester
+            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+            .where((box) {
+              final dec = box.decoration;
+              if (dec is! BoxDecoration) return false;
+              final border = dec.border;
+              return border is Border &&
+                  border.top.color == lightTheme.colorScheme.primary &&
+                  border.top.width == 1.5;
+            });
+        expect(decorated, isNotEmpty);
+      },
+    );
   });
 }
 

@@ -5183,4 +5183,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uxSelectItemToView => 'Select an item to view details';
+
+  @override
+  String get densityAuto => 'Auto (Device Smart)';
+
+  @override
+  String get uxSearchCommandHint => 'Search lots, workers, parties…';
+
+  @override
+  String get uxKeyboardShortcutsTitle => 'Keyboard Shortcuts';
+
+  @override
+  String get uxKeyboardShortcutsTooltip => 'Shortcuts (?)';
+
+  @override
+  String get uxShortcutSearchLabel => 'Quick Search & Jump';
+
+  @override
+  String get uxShortcutTabsLabel => 'Switch Main Sections';
+
+  @override
+  String get uxShortcutNewLabel => 'Create New Entry';
+
+  @override
+  String get uxShortcutBackLabel => 'Go Back / Close Dialog';
+
+  @override
+  String get uxShortcutHelpLabel => 'Show Shortcuts';
 }

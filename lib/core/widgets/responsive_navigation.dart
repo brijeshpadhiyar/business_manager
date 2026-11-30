@@ -5,6 +5,7 @@ import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_haptics.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
@@ -194,7 +195,10 @@ final class StitchFlowBottomNav extends StatelessWidget {
                           selected: !moreSelected && selectedIndex == i,
                           badgeCount: destinations[i].badgeCount,
                           guideTargetId: destinations[i].guideTargetId,
-                          onTap: () => onDestinationSelected(i),
+                          onTap: () {
+                            AppHaptics.selection();
+                            onDestinationSelected(i);
+                          },
                         ),
                       ),
                     if (showMoreButton && onMorePressed != null)
@@ -205,7 +209,10 @@ final class StitchFlowBottomNav extends StatelessWidget {
                           selectedIcon: AppIcons.moreApps,
                           selected: moreSelected,
                           badgeCount: moreBadgeCount,
-                          onTap: onMorePressed!,
+                          onTap: () {
+                            AppHaptics.selection();
+                            onMorePressed!();
+                          },
                         ),
                       ),
                   ],
@@ -243,11 +250,11 @@ final class _BottomNavItemTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final d = context.density;
-    final activeColor = isDark ? colorScheme.secondary : colorScheme.primary;
+    final activeColor = colorScheme.primary;
     final iconColor = selected ? activeColor : colorScheme.onSurfaceVariant;
     final pillColor = selected
         ? (isDark
-              ? colorScheme.secondary.withValues(alpha: 0.22)
+              ? colorScheme.primary.withValues(alpha: 0.22)
               : colorScheme.primaryContainer.withValues(alpha: 0.85))
         : Colors.transparent;
 

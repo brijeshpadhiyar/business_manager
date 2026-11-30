@@ -91,7 +91,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isSplitMode =
-                AppBreakpoints.fromWidth(constraints.maxWidth).isExpanded &&
+                AppBreakpoints.supportsMasterDetail(constraints.maxWidth) &&
                 getIt.isRegistered<PartyDetailCubit>();
 
             final masterScaffold = AppScaffold(

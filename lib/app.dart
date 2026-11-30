@@ -1,6 +1,7 @@
 import 'package:business_manager/core/config/app_config.dart';
 import 'package:business_manager/core/design_system/app_scroll_behavior.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
+import 'package:business_manager/core/design_system/app_theme_presets.dart';
 import 'package:business_manager/core/di/app_session_controller.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/locale_cubit.dart';
@@ -22,6 +23,7 @@ import 'package:business_manager/features/sync/domain/entities/sync_entities.dar
 import 'package:business_manager/features/sync/presentation/bloc/sync_cubit.dart';
 import 'package:business_manager/features/sync/presentation/widgets/first_login_merge_dialog.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -143,6 +145,7 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                   return BlocBuilder<DensityCubit, DensityState>(
                     builder: (context, densityState) {
                       final vd = densityState.mode.visualDensity;
+                      final appLocale = localeState.preference.locale;
                       return MaterialApp.router(
                         debugShowCheckedModeBanner: widget.config.isDev,
                         onGenerateTitle: (context) {
@@ -151,7 +154,7 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                               ? l10n.appTitleDev
                               : l10n.appTitle;
                         },
-                        locale: localeState.preference.locale,
+                        locale: appLocale,
                         supportedLocales: AppLocalizations.supportedLocales,
                         localizationsDelegates: const [
                           AppLocalizations.delegate,
@@ -162,11 +165,13 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                           visualDensity: vd,
                           surfaceStyle: themeState.surfaceStyle,
                           preset: themeState.preset,
+                          locale: appLocale,
                         ),
                         darkTheme: AppTheme.dark(
                           visualDensity: vd,
                           surfaceStyle: themeState.surfaceStyle,
                           preset: themeState.preset,
+                          locale: appLocale,
                         ),
                         themeAnimationDuration: const Duration(
                           milliseconds: 240,
@@ -179,18 +184,40 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                         // In Compact ERP mode, clamp a little tighter so high-density
                         // screens preserve maximum row visibility.
                         builder: (context, child) {
-                          final isCompact =
-                              densityState.mode == UiDensityMode.compact;
-                          return MediaQuery.withClampedTextScaling(
-                            minScaleFactor: isCompact ? 0.9 : 1.0,
-                            maxScaleFactor: isCompact ? 1.25 : 1.5,
-                            child: ToastificationWrapper(
-                              child: AppLockGate(
-                                onNavigateDeepLink: (routePath) =>
-                                    _router.push(routePath),
-                                child: GuideSpotlightHost(
-                                  router: _router,
-                                  child: child ?? const SizedBox.shrink(),
+                          final isCompact = vd == VisualDensity.compact;
+                          final brightness = Theme.of(context).brightness;
+                          final isDark = brightness == Brightness.dark;
+                          final palette = AppPresetPalette.of(
+                            themeState.preset,
+                          );
+                          final overlayStyle =
+                              (isDark
+                                      ? SystemUiOverlayStyle.light
+                                      : SystemUiOverlayStyle.dark)
+                                  .copyWith(
+                                    statusBarColor: Colors.transparent,
+                                    systemNavigationBarColor: palette.canvasFor(
+                                      brightness,
+                                    ),
+                                    systemNavigationBarIconBrightness: isDark
+                                        ? Brightness.light
+                                        : Brightness.dark,
+                                    systemNavigationBarDividerColor:
+                                        Colors.transparent,
+                                  );
+                          return AnnotatedRegion<SystemUiOverlayStyle>(
+                            value: overlayStyle,
+                            child: MediaQuery.withClampedTextScaling(
+                              minScaleFactor: isCompact ? 0.9 : 1.0,
+                              maxScaleFactor: isCompact ? 1.25 : 1.5,
+                              child: ToastificationWrapper(
+                                child: AppLockGate(
+                                  onNavigateDeepLink: (routePath) =>
+                                      _router.push(routePath),
+                                  child: GuideSpotlightHost(
+                                    router: _router,
+                                    child: child ?? const SizedBox.shrink(),
+                                  ),
                                 ),
                               ),
                             ),
