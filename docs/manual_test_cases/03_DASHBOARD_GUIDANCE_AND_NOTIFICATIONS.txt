@@ -1,0 +1,198 @@
+================================================================================
+FILE 03: DASHBOARD, INTERACTIVE GUIDANCE, HELP HUB & LOCAL NOTIFICATIONS
+================================================================================
+Module Scope    : DashboardPage, SetupChecklistCard, FirstTimeWelcomeCard,
+                  GuideSpotlightOverlay, HelpGuidancePage, NotificationSettings
+Routes Covered  : '/', '/dashboard', '/settings/help', '/settings/help/:topicId',
+                  '/settings/notifications'
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-DASH-001: Branded Hero Banner, Route Redirect & Lock/Refresh Actions
+--------------------------------------------------------------------------------
+Precondition    : App launched on mobile. Test both with App PIN OFF and ON.
+Steps           :
+  1. Open Dashboard (`/`). Also verify `/dashboard` redirects cleanly to `/`.
+  2. Check Hero title: `"StitchFlow Dev"` in dev flavor or `"StitchFlow"` in prod.
+  3. Check Hero subtitle: shows `businessNameEn` (or `businessNameGu` in Gujarati),
+     or tagline `"From Fabric to Finished."` when default.
+  4. Verify Lock icon appears ONLY when App PIN is enabled; tap Lock icon.
+  5. Tap Refresh icon, and also pull down to trigger `RefreshIndicator`.
+Expected Result :
+  - Brand symbol renders cleanly; Lock icon locks app immediately when enabled.
+  - Pull-to-refresh reloads all snapshot metrics and weekly trend chart.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-DASH-002: Setup Checklist Card Auto-Tracking & Persistent Dismissal
+--------------------------------------------------------------------------------
+Precondition    : Fresh workshop (0/4) OR partially configured workshop.
+Steps           :
+  1. Verify checklist shows `_completedCount / 4` badge and progress bar.
+  2. Complete Business Profile -> verify Step 1 shows struck-through text and
+     cannot be tapped (`onTap: null`).
+  3. Create 1 Process -> Step 2 completes; Create 1 Worker -> Step 3 completes;
+     Create 1 Lot -> Step 4 completes (card auto-hides at 4/4).
+  4. On an incomplete checklist (`< 4`), tap Dismiss -> restart app.
+Expected Result :
+  - Checklist tracks live DB state accurately and stays hidden once dismissed
+    (saved in `FormDraftService`) or once all 4 steps are done.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-DASH-003: Quick Actions Dock & Collapsible "More Screens" Panel
+--------------------------------------------------------------------------------
+Precondition    : Mobile (< 600dp) and Tablet (>= 600dp).
+Steps           :
+  1. Inspect Quick Actions strip on mobile: scroll horizontally across all 9
+     actions: `Issue stock to worker`, `Receive work back`, `Record payment`,
+     `Dispatch to Party`, `Record Expense`, `New lot`, `Inspection queue`,
+     `Add worker`, `New Work Stage`.
+  2. Verify `Issue` and `Receive` pills have highlighted primary styling.
+  3. Tap `More screens` toggle chip -> verify 8 buttons appear: `Daily Summary`,
+     `Labour & Payments`, `Parties & Dispatch`, `Cashbook & Expenses` (RBAC
+     gated), `Stock Movements`, `Inventory`, `Reports`, `Production History`.
+  4. Tap `New lot`, create a lot, pop back -> verify Dashboard auto-refreshes.
+Expected Result :
+  - Horizontal strip scrolls smoothly on mobile without pushing Today's KPIs
+    below the fold; `Wrap` layout applies on `>= 600dp`.
+  - Returning from any Quick Action triggers `loadDashboard()`.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-DASH-004: Today's Workshop KPIs (IST Day Boundary) & Alert Badge
+--------------------------------------------------------------------------------
+Precondition    : Transactions recorded today (IST) and yesterday (IST).
+Steps           :
+  1. Record an Issue (20 pcs), Return Good (10 pcs @ ₹20 = ₹200), Damaged Return
+     (2 pcs), and Payment (₹150) stamped for Today IST.
+  2. Record an Issue stamped for Yesterday IST (`23:50 IST`).
+  3. Inspect Dashboard -> Today's Workshop section.
+  4. Tap "Daily Summary" button and tap any Today KPI tile.
+Expected Result :
+  - Today's KPIs include ONLY Today IST transactions (00:00:00..23:59:59 IST):
+    Issued = 20, Good Returned = 10, Earned Labour = ₹200.00, Payments = ₹150.00.
+  - Conditional badge `"Damaged / Lost Today: 2 pcs"` displays in damaged red.
+  - Tapping tiles navigates to `/daily-summary` or `/accounting`.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-DASH-005: Cash & Receivables, Weekly Trend Chart, Pending Work & Health
+--------------------------------------------------------------------------------
+Precondition    : Active cashbook entries, party dues, open pending issues (>7d
+                  old and today), stock in multiple buckets, and audit logs.
+Steps           :
+  1. Check Cash & Receivables section (sign in as Owner vs QC Inspector):
+     - Owner sees `Cash + Bank`, `Total Receivable`, `Today's Expenses` (+ unpaid
+       bills subtitle).
+     - QC Inspector should NOT see `Cash + Bank` or `Today's Expenses`.
+  2. Check "This Week's Production" chart:
+     - Tap and drag horizontally across bars on mobile -> inspect tooltip pill
+       (`label: issued / good`).
+     - Verify section hides cleanly if weekly issued & good are both 0.
+  3. Check "Important Pending Work":
+     - Verify max 5 items sorted oldest `transactionAt` first, tie-broken by
+       highest pending qty; items >= 7 days old show red age label.
+     - Tap a row -> opens `StockSettlementPage` directly for that issue!
+  4. Check "Inventory & Production Health":
+     - Verify `AppProportionBar` reflects Available, With Workers, Pending QC,
+       Damaged, Dispatched.
+     - Tap each of the 6 KPI tiles (`Active Lots`, `Available Good`, `Pending w/
+       Workers`, `Pending QC`, `Damaged Stock`, `Dispatched`) -> verify each
+       opens the exact matching screen/tab.
+  5. Check "Worker Accounting Summary", "Stage-Wise Pending Work" (progress bar
+     & tap -> filtered Receive Return picker), and "Recent Audit Activity" (up to
+     6 localized rows, NO raw `RETURN_GOOD` or `STOCK_MOVEMENT` strings).
+Expected Result :
+  - Every tile, chart bar, progress bar, and drill-down route matches live DB.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-GUIDE-001: First-Time Welcome Card & AppBar (?) Guide Quick Menu
+--------------------------------------------------------------------------------
+Precondition    : Fresh workshop (0 lots, 0 stages, 0 workers) for Welcome Card;
+                  any state for `?` Guide Quick Menu.
+Steps           :
+  1. On Dashboard, verify Welcome Card shows EN/GU chips, Voice toggle, `Start
+     Complete Training`, `Explain This Screen`, `Skip for now`.
+  2. Tap `Skip for now` -> verify card disappears and stays dismissed on restart.
+  3. Tap the `?` Guide button in top AppBar on Dashboard, Lots, Stock, Workers,
+     and Settings.
+  4. Toggle Voice ON/OFF and Speed (`Slow`, `Normal`, `Fast`) inside Quick Menu.
+Expected Result :
+  - Quick Menu adapts dynamically to current screen (`GuideScreenId.fromLocation`).
+  - Voice settings persist across screens and app restarts.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-GUIDE-002: 12-Chapter Spotlight Overlay, Scroll-into-View & Action Coach
+--------------------------------------------------------------------------------
+Precondition    : Start Complete Training from Welcome Card or Help Hub.
+Steps           :
+  1. Advance through Steps in Chapter 1 (`Next`), testing `Back` and `Replay`.
+  2. Verify spotlight automatically scrolls targets into view, draws dimmed scrim
+     with cutout around button, and places callout bubble above or below without
+     clipping off mobile screen edges.
+  3. On a step with `Try Now` (`isInteractiveAction: true`, e.g., Chapter 2
+     Business Profile or Chapter 3 New Work Stage), tap `Try Now` (or tap inside
+     the spotlight cutout).
+  4. Observe `GuideActionCoachBanner` floating cleanly above the Bottom Nav Bar.
+  5. Tap `Spotlight` to re-expand or `Next` to navigate automatically across
+     chapters (`Settings -> Processes -> Workers -> Lots -> Stock -> Accounting
+     -> Reports -> Parties -> Lot P&L -> Team & Sync`).
+  6. Test Voice in Gujarati (`gu`): if device lacks offline Gujarati TTS pack,
+     verify silent graceful fallback / missing voice pack notice (no crash).
+Expected Result :
+  - All 12 chapters navigate reliably across routes without trapping user input.
+  - Action Coach banner sits cleanly above the mobile Bottom Nav Bar.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-GUIDE-003: First-Visit Screen Hints & Help & Guidance Hub (23 Topics)
+--------------------------------------------------------------------------------
+Precondition    : Open Settings -> Help & Guidance (`/settings/help`).
+Steps           :
+  1. Verify `ScreenFirstVisitHint` banner appears once on first visit to Lots /
+     Workers / Processes / Stock and stays dismissed once closed (`X`).
+  2. In Help & Guidance, type `"challan"` or Gujarati `"ચલણ"` in Search box.
+  3. Clear search, inspect Tab 0 (`Interactive Training` — 12 chapters + Reset
+     Training Progress) and Tab 1 (`Complete Guide` — 23 topics).
+     *Note: Check label text; ARB currently reads "Complete Guide (22)" while 23
+     topics render (topic #23 = Cashbook & Expenses).*
+  4. Open any Help Topic (`/settings/help/:topicId`):
+     - Tap `Listen` -> verify step-by-step highlighted audio playback.
+     - Tap `Show Me on Screen` -> launches live screen tour.
+     - Tap `What To Do Next` -> advances to next topic in workshop sequence.
+Expected Result :
+  - Bilingual search filters across EN & GU titles, steps, and examples.
+  - All 23 help topics open, play audio cleanly, and link to live screens.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-NOTIF-001: Notification Permission, 6 Categories, Thresholds & Test Alert
+--------------------------------------------------------------------------------
+Precondition    : Android physical phone (Android 13+ for runtime permission).
+Steps           :
+  1. Open Settings -> Notifications & Reminders (`/settings/notifications`).
+  2. If `Permission Needed`, tap `Allow Notifications` -> deny once -> verify
+     status updates (`Permission Needed` or `Blocked in Settings`); grant via
+     prompt or Android App Settings -> verify `Allowed`.
+  3. Toggle Master Switch OFF -> verify all category controls disable/cancel.
+     Toggle Master Switch ON.
+  4. Configure all 6 categories:
+     - Pending Work (`1001`): threshold `1d/2d/3d/5d/7d`, IST time picker.
+     - Worker Settlement (`1002`): weekday + IST time + min amount (`₹100..₹5000`).
+     - Daily Summary (`1003`): IST time + `Skip if no activity today` switch.
+     - Backup Reminder (`1004`): interval `3d/7d/14d/30d` + IST time.
+     - Important Alerts (`1005`): damaged threshold + overdue days.
+     - Party Receivable (`1006`): weekday + IST time + min amount (`₹500..₹10000`).
+  5. Tap `Send Test Notification` (ID `1099`).
+  6. Enable App PIN, re-sync plan, trigger/inspect notification privacy.
+  7. Tap the test notification -> verify deep-link opens `/daily-summary` (and if
+     app was locked, opens `/daily-summary` immediately after PIN unlock!).
+Expected Result :
+  - Notifications fire offline with zero internet.
+  - With App PIN ON, Rupee amounts & worker names are redacted.
+  - Clearing pending work/dues auto-cancels pending work / receivable schedules.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================

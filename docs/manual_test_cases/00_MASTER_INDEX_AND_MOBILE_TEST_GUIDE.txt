@@ -1,0 +1,237 @@
+================================================================================
+STITCHFLOW (BUSINESS MANAGER / બિઝનેસ મેનેજર)
+COMPLETE SYSTEM USE CASES, SCENARIOS & MANUAL MOBILE TEST SUITE
+================================================================================
+Document ID     : SF-QA-00
+App Identity    : StitchFlow (Prod: com.brijesh.stitchflow)
+                  StitchFlow Dev (Dev: com.brijesh.stitchflow.dev)
+App Version     : 2.0.0+6 (with v2.1 UI/Cashbook updates & v3.0 Schema v14 WIP)
+Target Platform : Mobile Primary (Android / iOS < 600dp Portrait & >= 840dp Split)
+Created Date    : 2026-11-30
+Folder Location : docs/manual_test_cases/
+
+--------------------------------------------------------------------------------
+1. PURPOSE OF THIS TEST SUITE
+--------------------------------------------------------------------------------
+This text-file suite provides a 100% complete manual testing guide for validating
+every workflow, calculation rule, UI layout, recent v2.1 change, and v3.0
+foundation update of StitchFlow directly on a mobile device.
+
+Every test file is structured so you can test sequentially from a fresh phone
+install, verify all mathematical invariants, check English and Gujarati layouts,
+verify offline-first vs cloud-sync behavior, and log PASS / FAIL / BLOCKED
+status per case.
+
+--------------------------------------------------------------------------------
+2. COMPLETE FILE INDEX
+--------------------------------------------------------------------------------
+00_MASTER_INDEX_AND_MOBILE_TEST_GUIDE.txt
+   -> Environment setup, mobile checklist, golden equations, codebase quirks.
+
+01_END_TO_END_SYSTEM_USECASE_SCENARIOS.txt
+   -> 12 Full-Lifecycle System Use Case Scenarios (UC-SYS-01 through UC-SYS-12)
+      covering real workshop workflows from onboarding to backup & sync.
+
+02_NAVIGATION_SHELL_SEARCH_AND_UI_SYSTEM.txt
+   -> Mobile 4+1 Bottom Bar, More Sheet Pinned Shortcuts, System Back Guard,
+      Tablet Split-Pane (>= 840dp), Global Search, Quick Actions, Data Tables,
+      Quantity Steppers, Bottom Sheets, Keyboard Behavior, Haptics, Edge-to-Edge.
+
+03_DASHBOARD_GUIDANCE_AND_NOTIFICATIONS.txt
+   -> Dashboard KPIs/Charts/Checklist/Audit Feed, 12-Chapter Interactive Guide,
+      Voice TTS Spotlight & 23 Help Topics, 6 Offline Local Notification
+      Categories & Deep-Link Routing.
+
+04_LOTS_DESIGNS_COLOURS_AND_INVENTORY.txt
+   -> Lots CRUD, Duplicate Guards, Designs & Colour-Only Sentinel, Photos
+      (Camera/Gallery), Visual Colour Picker (21 defaults + RGB custom),
+      Archive + 6s Undo, Lot Colour Detail, Designs & Colours Master Catalog,
+      Initial Inventory Overview vs Live 6-Bucket Stock Verification.
+
+05_PROCESSES_ROUTING_WORKERS_AND_RATES.txt
+   -> Custom Work Stages, Multi-Stage Job Process Routing (Add, Dispatch,
+      Confirm Receipt, Direct Transfer, Return to Factory, Reassign, Extra/Debit
+      Charges, Complete, Cancel), Workers CRUD & Inline Assignments/Rates,
+      Effective-Dated Historical Rates & Rate-Lock Protection.
+
+06_STOCK_MOVEMENTS_QC_HISTORY_AND_SLIPS.txt
+   -> 4-Step Stock Issue + Step 5 Success, 5-Point Validation & Over-Issue
+      Block, Receive Return Picker & Settlement (Good/Damaged/Lost/Shortage),
+      Damaged-to-Good Repair, Chronological Reversal Guard, Production History
+      & QC Inspection Queue (Pending QC, Rejections, Log Repair, Re-Inspect),
+      Bilingual Karigar Slips (PNG Image, WhatsApp/SMS Text, HTML/PDF Print).
+
+07_ACCOUNTING_CASHBOOK_AND_EXPENSES.txt
+   -> Labour Calculation Rules, Worker Ledger & Running Balance, Advances &
+      Negative Credit, Payment Form (Drafts + 6s Undo), Worker Adjustments,
+      Cashbook Opening Balances, Paid/Unpaid Workshop Expenses, Partial Bill
+      Settlement, Cash<->Bank Transfers, Capital/Drawings, Cashbook Sync &
+      True Net Profit.
+
+08_PARTIES_DISPATCH_LOT_PNL_AND_REPORTS.txt
+   -> Buyers/Parties Directory, Party Khata, Multi-Line Dispatch Challans,
+      Good & Damaged Buyer Returns, Party Receipts/Advances/Refunds, Lot Direct
+      Costs & Realized Lot P&L, 8 Business Report Categories, Date/Cascading
+      Filters, Interactive Trend Chart, Daily Summary, PDF/Excel/CSV Export.
+
+09_SECURITY_AUTH_TEAM_SYNC_BACKUP_AND_SETTINGS.txt
+   -> App PIN (4/6-digit), Biometrics, Recovery Key, Auto-Lock & Privacy Shield,
+      Android FLAG_SECURE, Brute-Force Lockout, System Picker Grace Window,
+      Google & Phone OTP Sign-In, Account Linking, Safe Sign-Out, 4-Role Team
+      RBAC & Invites, Cloud Sync Engine, First-Login Merge, Conflict Inspector,
+      ZIP Backup & Fail-Safe Restore, Raw SQLite Export, Data Health Center,
+      Appearance (Theme Presets, Surface Styles, Density, EN/GU Language).
+
+10_CHANGES_WISE_VERIFICATION_MATRIX.txt
+   -> Release & Commit-by-Commit Checklist covering:
+      - Commit 61bc571 ("last change 2.1")
+      - Commit 2caa4c2 ("Changed system design")
+      - Commit 66341aa ("V2.1")
+      - Commit 6adacc3 ("Cashbook & Expenses", Schema v13)
+      - Commit 49b74ba ("v2.0 Parties, Dispatch, Lot P&L, Team RBAC")
+      - v1.8 (Phases 1-5) & v1.5 (Auth & Sync)
+
+11_V3_UNCOMMITTED_ERP_EXPANSION_CHECKLIST.txt
+   -> Exact breakdown of uncommitted v3.0 ERP work (Schema v14):
+      What works in DB/Migration/Sync/Backup/RBAC vs what has NO UI yet,
+      plus active compile blockers detected in current working tree.
+
+--------------------------------------------------------------------------------
+3. MOBILE DEVICE PRE-TEST SETUP CHECKLIST
+--------------------------------------------------------------------------------
+Before running manual tests on your mobile phone, prepare:
+
+[ ] A. Build & Flavor Check
+    - Dev Flavor   : StitchFlow Dev (com.brijesh.stitchflow.dev)
+    - Prod Flavor  : StitchFlow (com.brijesh.stitchflow)
+    - Note: Dev and Prod are completely isolated in package ID, local DB,
+      secure storage namespace, and backup flavor validation (Dev backups
+      cannot restore into Prod).
+    - Keep config/dev.local.json or config/prod.local.json populated if testing
+      Cloud Auth (Google Sign-In / Phone OTP) and Supabase Sync.
+
+[ ] B. Device Test Conditions to Cover
+    1. Compact Portrait Phone (< 600dp width, e.g., 360x800 or 412x915)
+    2. Short Landscape Phone (height < 480dp) -> verifies unpinned headers
+    3. Tablet / Foldable Landscape (>= 840dp width) -> verifies Master-Detail
+       Split (38%/62% on 840..1023dp, 40%/60% on >= 1024dp)
+    4. System Text Scale 1.0x and 1.3x+ -> verifies clamped scaling & zero
+       Gujarati matra clipping or text overflow
+    5. Offline Mode (Airplane Mode ON) vs Online (Wi-Fi / Mobile Data)
+    6. Android Biometric Hardware (Fingerprint/Face enrolled on device)
+    7. Two Mobile Devices (for Multi-User Team RBAC & Cloud Sync Conflicts)
+
+[ ] C. Recommended Clean Starting State
+    - Take an initial backup or install on a fresh app storage state for
+      UC-SYS-01 (First-Time Welcome Card only shows when Total Lots = 0,
+      Active Stages = 0, Active Workers = 0).
+
+--------------------------------------------------------------------------------
+4. MASTER GOLDEN EQUATIONS (USE TO VERIFY NUMBERS ON MOBILE)
+--------------------------------------------------------------------------------
+1) GOLDEN STOCK EQUATION (per Design+Colour SKU):
+   Initial Qty
+     = Available Good (In-House)
+     + Pending with Workers (Issued & Unreturned)
+     + Pending QC Inspection
+     + Damaged Stock Bucket
+     + Lost Pieces
+     + Shortage Pieces
+     + Net Dispatched (Dispatched Out - Buyer Good Returns - Buyer Damaged Returns)
+
+   Note on Buyer Returns:
+   - Good Buyer Return    -> decreases Net Dispatched, INCREASES Available Good.
+   - Damaged Buyer Return -> decreases Net Dispatched, INCREASES Damaged Bucket.
+
+2) WORKER LABOUR & LEDGER EQUATION (per Worker):
+   Earned Labour = Sum(Payable Labour Entries, excluding Reversals)
+   Net Paid      = Regular Payments + Advance Payments - Advance Refunds
+   Net Balance   = Earned Labour + Adjustment Credits - Adjustment Debits - Net Paid
+   - If Net Balance > 0 -> Outstanding Payable (Workshop owes Worker)
+   - If Net Balance < 0 -> Advance Credit (Worker owes / carried-forward credit)
+   Note: Issuing stock creates an INFORMATIONAL entry (isPayable = false, ₹0 owed).
+
+3) PARTY KHATA EQUATION (per Party):
+   Net Balance
+     = Opening Balance (signed; negative = opening advance credit)
+     + Net Dispatched Challans (Gross - Discount + Other Charges)
+     - Buyer Returns Credit
+     - Supplier Credit Bills (v3.0 domain calculation)
+     - Party Receipts - Party Advances + Party Refunds
+   - If Net Balance > 0 -> Outstanding Receivable (Party owes Workshop)
+   - If Net Balance < 0 -> Advance Credit (or Supplier Payable for SUPPLIER)
+
+4) LOT REALIZED PROFIT & LOSS (P&L) EQUATION (per Lot):
+   Net Sales Revenue = Attributed Dispatch Net - Buyer Return Credits
+   Worker Labour     = Sum(Active Payable Labour Entries for Lot)
+   Direct Lot Costs  = Sum(Active Direct Costs: Fabric/Trims/Transport/Packing/Other)
+   Net Profit        = Net Sales Revenue - Worker Labour - Direct Lot Costs
+   Profit Margin %   = (Net Profit * 100.0) / Net Sales Revenue (when Revenue > 0)
+
+5) CASHBOOK & TRUE WORKSHOP NET PROFIT EQUATION:
+   Live Cash = Opening Cash + Cash Inflows (Capital In, Bank->Cash, Cash Party
+               Receipts/Advances, Cash Worker Advance Refunds)
+               - Cash Outflows (Owner Drawings, Cash->Bank, Cash Worker Payments,
+               Cash Party Refunds, Cash Paid Expenses, Cash Bill Settlements)
+   Live Bank = Opening Bank + Bank/UPI/Cheque Inflows - Bank/UPI/Cheque Outflows
+   True Net Profit = Total Net Dispatched Sales
+                   - (Worker Labour + Net Ledger Adjustments)
+                   - Total Lot Direct Costs
+                   - Total Workshop Overhead Expenses (Paid + Unpaid active bills)
+
+--------------------------------------------------------------------------------
+5. IMPORTANT CODEBASE FACTS & KNOWN QUIRKS BEFORE TESTING
+--------------------------------------------------------------------------------
+Keep these directly observed implementation facts in mind while verifying:
+
+1) Labour Billing Mode & Damaged Inclusion (Retired Legacy Settings):
+   - In Stock & Labour Settings and Process Form, dropdowns still show
+     "RECEIVED_QTY" and "GIVEN_QTY", and a disabled switch "Include damaged
+     pieces in labour (Retired - Always Excluded)" is shown.
+   - In runtime calculations (LabourCalculator & StockMovementRepositoryImpl),
+     ALL new stock issues hard-lock `RECEIVED_QTY` and `includeDamaged = false`.
+     Payable labour is credited ONLY on Good Returned / QC Accepted pieces.
+
+2) "Initial Inventory" vs "Live Stock":
+   - More -> Inventory (`/inventory`) shows INITIAL recorded quantities across
+     Active Lots / Designs / Colours (does NOT change when stock moves).
+   - Stock tab -> Live Stock (`/stock`) and Dashboard -> Stock Health show LIVE
+     6-bucket physical balances.
+
+3) Lot Status "All" Filter vs "Archived":
+   - On Lots tab, selecting "All" shows Active + Completed lots ONLY (excludes
+     Archived lots). Select the "Archived" filter chip specifically to view
+     and unarchive archived lots.
+
+4) Form Draft Autosave Scope:
+   - Payment Form (`/payments/new`) persists unfinished drafts in
+     SharedPreferences and restores them with a "Draft Restored" banner + Clear.
+   - Other forms (Lot Create, Stock Issue, Stock Settlement, Expense Form) use
+     in-memory dirty tracking (`AppUnsavedChangesGuard`) to warn on back press,
+     not disk draft restoration.
+
+5) Help Hub Tab Count Label:
+   - Settings -> Help & Guidance has 23 bilingual topics in catalog, while the
+     English tab label currently displays "Complete Guide (22)".
+
+6) Uncommitted v3.0 ERP Branch State (Important if building from current HEAD):
+   - Uncommitted files add Schema v14 (Materials, Buyer Orders, GST columns,
+     SUPPLIER PartyType).
+   - UI screens for Materials, Orders, GST Invoices, Lot Size/Ratio, and Batch
+     Payroll are NOT built yet.
+   - Two compile blockers exist in uncommitted WIP code if compiling as-is:
+     (a) `party_form_page.dart:221` and `parties_list_page.dart:43` switch over
+         `PartyType` without handling `PartyType.supplier`.
+     (b) `material_stock_calculator.dart:148` calls `SupplierCreditBill` with
+         `movementId`/`totalCostPaise` instead of `id`/`amountPaise`/`recordedAt`.
+   - See File 11 (`11_V3_UNCOMMITTED_ERP_EXPANSION_CHECKLIST.txt`) for details.
+
+--------------------------------------------------------------------------------
+6. HOW TO MARK RESULTS DURING MOBILE TESTING
+--------------------------------------------------------------------------------
+For every test case below, mark:
+  [ ] PASS     -> Actual behavior matches Expected Result completely.
+  [ ] FAIL     -> Bug, wrong math, crash, overflow, or UI mismatch found.
+  [ ] BLOCKED  -> Cannot test (e.g., missing cloud credentials or v3 WIP).
+Record device model, Android/iOS OS version, flavor (dev/prod), and notes.
+================================================================================

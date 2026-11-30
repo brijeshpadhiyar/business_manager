@@ -1,0 +1,141 @@
+================================================================================
+FILE 11: UNCOMMITTED V3.0 ERP EXPANSION (SCHEMA v14) — STATUS & TEST CHECKLIST
+================================================================================
+Important Notice:
+This file documents the exact uncommitted v3.0 changes currently sitting in the
+working tree (`git status` on branch `v3.0` as of 2026-11-30).
+READ THIS BEFORE BUILDING AN APK OR TESTING V3.0 FEATURES ON MOBILE!
+================================================================================
+
+--------------------------------------------------------------------------------
+1. CURRENT IMPLEMENTATION STATUS (HONEST CODEBASE SNAPSHOT)
+--------------------------------------------------------------------------------
+The uncommitted changes implement **Database Schema v14**, **Supabase Migration
+7**, **Cloud Sync Registry (36 tables)**, **Web Backup (36 tables)**, **RBAC
+permissions**, and **Partial Domain Entities/Calculators** for v3.0 ERP
+expansion:
+  1) Raw Material / Fabric Store (`material_items`, `material_movements`)
+  2) Buyer Sales Orders (`party_orders`, `party_order_items`, dispatch order link)
+  3) Optional GST Tax Invoice columns (`business_profile`, `dispatch_challans`,
+     `dispatch_items`)
+  4) Lot `size_ratio_note` column
+  5) `PartyType.supplier` (`'SUPPLIER'`) in `parties` + `SupplierCreditBill`
+  6) `AppPermission` entries (`manageMaterialsAndPurchases`, `manageBuyerOrders`,
+     `manageTaxInvoices`, `recordBatchPayroll`)
+
+HOWEVER — **NONE OF THE NEW V3.0 SCREENS ARE WIRED INTO THE MOBILE UI YET!**
+
+--------------------------------------------------------------------------------
+2. ACTIVE COMPILE / BUILD BLOCKERS IN CURRENT UNCOMMITTED FILES
+--------------------------------------------------------------------------------
+If you try to run `flutter build apk` or `flutter analyze` right now on the
+uncommitted working tree WITHOUT completing the WIP edits first, Dart static
+analysis/compilation will flag these exact mismatches observed in the code:
+
+[!] BLOCKER 1 — Non-exhaustive switch over `PartyType` in Parties UI:
+    - `lib/features/parties/presentation/pages/party_form_page.dart` (lines 214-225)
+      passes `PartyType.values` to `AppChipGroup` and switches only over
+      `buyer`, `jobClient`, `both` — missing `PartyType.supplier`!
+    - `lib/features/parties/presentation/pages/parties_list_page.dart` (lines 41-48)
+      `_partyTypeLabel` switches only over `buyer`, `jobClient`, `both` —
+      missing `PartyType.supplier`!
+
+[!] BLOCKER 2 — Constructor mismatch in `MaterialStockCalculator`:
+    - `lib/features/materials/domain/calculators/material_stock_calculator.dart`
+      (lines 148-156) calls `SupplierCreditBill(movementId: ...,
+      totalCostPaise: ...)` without `id`, `amountPaise`, `recordedAt`.
+    - `lib/features/parties/domain/entities/party_entities.dart` (lines 419-431)
+      defines `SupplierCreditBill` with `required this.id`,
+      `required this.amountPaise`, `required this.recordedAt`.
+
+[!] NOTE 3 — `RoutePaths` constants added without `app_router.dart` routes:
+    - `RoutePaths.materials`, `materialCreate`, `materialDetailPattern`,
+      `materialEditPattern`, `materialMovementCreatePath`, `orders`,
+      `orderCreate`, `orderDetailPattern`, `orderEditPattern`, `batchPayroll`
+      exist in `route_paths.dart`, with NO matching `GoRoute` or Page widgets in
+      `app_router.dart` yet.
+
+--------------------------------------------------------------------------------
+3. WHAT CAN BE TESTED RIGHT NOW (DATABASE, MIGRATION & AUTOMATED TESTS)
+--------------------------------------------------------------------------------
+Once the above WIP compile blockers are resolved (or via DB unit tests):
+
+[ ] TC-V3-DB-001: Fresh Schema v14 Database Creation (41 Tables)
+    - Reference Test: `test/database/schema_v14_v3_erp_test.dart`
+    - Expected:
+      * `DatabaseMigrationManager.currentSchemaVersion == 14`
+      * 41 SQLite tables created (`material_items`, `material_movements`,
+        `party_orders`, `party_order_items` added)
+      * `PRAGMA foreign_key_check` is empty; `PRAGMA integrity_check` = `ok`
+      * Sync triggers capture inserts into `sync_outbox` across all 36 synced
+        tables (`SyncTableRegistry.syncedTablesInPushOrder`).
+      Notes: _________________________________________________________________
+
+[ ] TC-V3-DB-002: Populated v13 -> v14 Upgrade on Existing Mobile App Data
+    - Scenario: Install an APK built with Schema v14 over a phone that ALREADY
+      has an existing Schema v13 (`v2.1`) database containing Buyers, Lots, and
+      Dispatch Challans.
+    - Expected:
+      * App launches cleanly without losing existing `parties`, `lots`, or
+        `dispatch_challans`.
+      * `_rebuildPartiesAllowingSupplier` preserves all existing party rows while
+        allowing `'SUPPLIER'`.
+      * Existing `business_profile` rows receive default `gst_billing_enabled = 0`.
+      * Existing `dispatch_challans` rows receive default `is_tax_invoice = 0`,
+        `taxable_total_paise = 0`, `cgst_paise = 0`, `sgst_paise = 0`,
+        `igst_paise = 0`, `round_off_paise = 0`.
+      * Open `Settings -> Data Health & Diagnostics` -> status must be `Healthy`
+        with `0` integrity or FK errors!
+      Notes: _________________________________________________________________
+
+[ ] TC-V3-DB-003: Supabase Migration 7 (`20261130000007_v3_0_erp_expansion.sql`)
+    - If deploying v3.0 to Supabase dev/prod:
+      * Verify `parties_party_type_check` permits `'SUPPLIER'`.
+      * Verify `party_orders`, `party_order_items`, `material_items`,
+        `material_movements` exist with RLS policies (`OWNER`/`MANAGER` write,
+        all 4 roles select) and `server_updated_at` triggers.
+      * Verify `SyncEngine` pushes/pulls all 36 tables without schema mismatch.
+      Notes: _________________________________________________________________
+
+[ ] TC-V3-DB-004: Web/JSON Snapshot Backup Parity Across v14 Tables
+    - Reference: `WebBackupRestoreService` includes `party_orders`,
+      `party_order_items`, `material_items`, `material_movements` in snapshot
+      and restore table order (`manifest.schemaVersion == 14`).
+      Notes: _________________________________________________________________
+
+--------------------------------------------------------------------------------
+4. V3.0 MOBILE UI TEST CASES TO EXECUTE ONCE UI SCREENS ARE BUILT (PENDING WIP)
+--------------------------------------------------------------------------------
+Do NOT test these until the corresponding UI pages & routes are implemented:
+
+[ ] TC-V3-UI-001 (PENDING UI): Raw Material Store (`/materials`)
+    - Create Fabric/Trims/Packing/Other items (`METER`/`KG`/`PCS`/`ROLL`) with
+      milli-unit (`x1000`) low-stock threshold & HSN code.
+    - Record `PURCHASE_IN` (`CREDIT_BILL` vs `PAID_NOW` vs `STOCK_ONLY`),
+      `ALLOCATE_TO_LOT` (linking to `lot_direct_costs`), `WASTAGE`,
+      `RETURN_TO_SUPPLIER`, and `REVERSAL`.
+    - Verify `SUPPLIER` party payable ledger updates for `CREDIT_BILL` items.
+    Status: [ ] BLOCKED (UI not implemented yet)  Notes: ______________________
+
+[ ] TC-V3-UI-002 (PENDING UI): Buyer Sales Orders (`/orders`)
+    - Create `PartyOrder` (`OPEN`, `NORMAL`/`URGENT`, due date) with
+      `PartyOrderItems` (`designName`, `colourName`, `sizeRatioNote`,
+      `orderedQty`, `expectedRatePaise`).
+    - Dispatch against an order (`dispatch_challans.party_order_id`) and
+      verify order status progresses `OPEN -> PARTIAL -> FULFILLED`.
+    Status: [ ] BLOCKED (UI not implemented yet)  Notes: ______________________
+
+[ ] TC-V3-UI-003 (PENDING UI): GST Tax Invoices & Business GST Config
+    - Configure `gstin`, `stateCode`, `defaultHsnCode`, `gstBillingEnabled` in
+      Business Profile.
+    - Issue Tax Invoice (`isTaxInvoice = true`) checking Intra-State (`CGST +
+      SGST`) vs Inter-State (`IGST`) based on `placeOfSupplyStateCode`, HSN,
+      `gstRateBps`, and `roundOffPaise` + slip/PDF rendering.
+    Status: [ ] BLOCKED (UI not implemented yet)  Notes: ______________________
+
+[ ] TC-V3-UI-004 (PENDING UI): Lot `sizeRatioNote` & Batch Payroll (`/payroll`)
+    - Enter `sizeRatioNote` (e.g., `"S:2 M:4 L:4 XL:2"`) on Lot Create/Edit.
+    - Run Batch Payroll (`recordBatchPayroll` gated to Owner & Accountant) to
+      settle multiple worker payables in one batch.
+    Status: [ ] BLOCKED (UI not implemented yet)  Notes: ______________________
+================================================================================

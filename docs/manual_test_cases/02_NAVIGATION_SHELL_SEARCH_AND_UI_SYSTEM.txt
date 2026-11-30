@@ -1,0 +1,206 @@
+================================================================================
+FILE 02: NAVIGATION SHELL, GLOBAL SEARCH, BACK HANDLING & MOBILE UI SYSTEM
+================================================================================
+Module Scope    : ResponsiveNavigation, StitchFlowShellScaffold, GlobalSearch,
+                  QuickActions, AppDataTable, AppQuantityField, AppBottomSheet,
+                  AppDialog, AppScaffold, AppHaptics, AppUnsavedChangesGuard
+Routes Covered  : All shell tabs & modal/push transitions
+================================================================================
+
+--------------------------------------------------------------------------------
+TC-NAV-001: Mobile 4+1 Bottom Navigation Bar & Alive Tab State Preservation
+--------------------------------------------------------------------------------
+Precondition    : Mobile device (< 600dp width). App open on Dashboard.
+Steps           :
+  1. Observe the frosted-glass Bottom Navigation Bar (`StitchFlowBottomNav`).
+  2. Verify exactly 5 slots exist: `Dashboard`, `Lots`, `Stock`, `Workers`, `More`.
+  3. Open `Lots` tab, scroll down or select `Active` filter chip.
+  4. Switch to `Stock` tab, then `Workers` tab, then tap `Lots` again.
+  5. Feel haptic pulse on tab tap (Android/iOS real device).
+Expected Result :
+  - Selected tab shows rounded pill highlight using `colorScheme.primary` (both
+    Light and Dark modes) and subtle spring scale animation.
+  - Returning to `Lots` preserves scroll/tab state with zero blank-screen flash
+    and triggers silent background refresh via `PrimaryTabRefreshBus`.
+  - Subtle selection haptic feedback fires on each tap.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-NAV-002: Mobile "More" Modules Sheet, Pinned Shortcuts & Lock Now Footer
+--------------------------------------------------------------------------------
+Precondition    : Mobile device (< 600dp). Authenticated as Owner (or Guest) and
+                  App PIN enabled.
+Steps           :
+  1. Tap `More` in the Bottom Navigation Bar.
+  2. Inspect the top "Pinned Shortcuts" strip (`mobilePinnedShortcuts`).
+  3. Inspect grouped sections (`Production`, `Stock & QC`, `Finance & Parties`,
+     `System`).
+  4. Inspect sheet footer action (`Lock Now` button).
+  5. Repeat while signed in as `QC Inspector` (no `viewCashbookAndExpenses` perm).
+Expected Result :
+  - Pinned Shortcuts show: `Parties & Dispatch`, `Cashbook & Expenses` (hidden
+    for QC Inspector), `Labour & Payments`, `Reports`.
+  - Grouped sections show `Work Stages`, `Designs & Colours`, `Production
+    History`, `Work Stage History`, `Inventory`, `Inspection Queue`, `Labour &
+    Payments`, `Cashbook & Expenses`, `Parties & Dispatch`, `Reports`,
+    `Settings`, `Help & Guidance` (omitting the 4 bottom-bar tabs).
+  - Sync attention badge count appears on `More` and `Settings` if failed sync
+    items or unresolved conflicts exist.
+  - `Lock Now` immediately locks the app to `AppLockScreen` when PIN is enabled.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-NAV-003: Mobile Pushed Route Chrome Isolation (Zero Layout Jump)
+--------------------------------------------------------------------------------
+Precondition    : Mobile device (< 600dp) on Dashboard or Lots.
+Steps           :
+  1. Tap `New Lot` FAB (or tap any Lot card to open `LotDetailPage`).
+  2. Watch transition closely.
+  3. Tap Back (app bar arrow or Android system back).
+Expected Result :
+  - Pushed detail/form route slides cleanly OVER the bottom-bar tab viewport.
+  - Bottom Navigation Bar does NOT flash, unmount, or overlap form buttons.
+  - Returning restores exact previous tab cleanly.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-NAV-004: Android System Back Guard & Double-Back to Exit (`_RootBackGuard`)
+--------------------------------------------------------------------------------
+Precondition    : Android phone on Dashboard (`/`).
+Steps           :
+  1. Open `Lots` tab -> tap `New Lot` -> type `"TEST-1"` -> press Android System
+     Back button. (Verify dirty form guard dialog runs FIRST.)
+  2. Discard changes -> now on `Lots` tab (root tab, nothing left to pop).
+  3. Press Android System Back button once.
+  4. Now on `Dashboard` (`/`). Press Android System Back button ONCE.
+  5. Wait 3 seconds -> press Back once again.
+  6. Press Back TWICE rapidly within 2 seconds on Dashboard.
+Expected Result :
+  - Step 1: `AppUnsavedChangesGuard` prompts discard confirmation before leaving.
+  - Step 3: Back from a non-Home root tab navigates to `Dashboard` (`/`), does
+    NOT close the app immediately.
+  - Step 4: First Back on Dashboard shows toast `"Press back again to exit"`.
+  - Step 5: After 2s timer expires, single Back again shows the toast (does not exit).
+  - Step 6: Second Back within 2s exits the app cleanly (`SystemNavigator.pop`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-NAV-005: Tablet Portrait (< 840dp) vs Tablet Landscape / Foldable (>= 840dp)
+--------------------------------------------------------------------------------
+Precondition    : Tablet or foldable device (or split-screen resize).
+Steps           :
+  1. Open `Lots`, `Workers`, and `Parties` in Portrait (width 600..839dp).
+  2. Rotate to Landscape (width >= 840dp, e.g. 900dp and >= 1024dp).
+  3. Tap a Lot / Worker / Party item in the left pane.
+  4. Tap the "Open Full Screen" icon in the right pane header.
+Expected Result :
+  - `600..839dp`: Mini Navigation Rail + clickable Breadcrumb bar + single-pane
+    master list (tapping pushes detail route).
+  - `840..1023dp`: `AppMasterDetailSplit` shows `38% / 62%` split workspace.
+  - `>= 1024dp`: `AppMasterDetailSplit` shows `40% / 60%` split workspace +
+    collapsible/hideable Sidebar (`NavigationSidebarCubit`).
+  - "Open Full Screen" navigates to standalone detail route cleanly.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-NAV-006: Short Landscape Phone Header Unpinning (`height < 480dp`)
+--------------------------------------------------------------------------------
+Precondition    : Mobile phone rotated to landscape where viewport height < 480dp.
+Steps           :
+  1. Open `Lots`, `Workers`, `Parties`, `Cashbook`, and `Reports`.
+  2. Scroll down the list.
+Expected Result :
+  - Collapsible header and pinned search/filter bar unpin cleanly (`shortScreen`)
+    so the scrollable list is NOT squeezed into a tiny strip at the bottom.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-SRCH-001: Global Search Dialog (Mobile Fullscreen & Empty Quick Launcher)
+--------------------------------------------------------------------------------
+Precondition    : Mobile phone (< 600dp) with at least 2 Lots, 2 Workers, 2 Stages.
+Steps           :
+  1. Tap the Search magnifying glass icon in the top AppBar.
+  2. Observe layout when search box is empty.
+  3. Type a Lot number (wait ~250ms), tap clear (`X`), type a Worker phone
+     number, then type a non-existent string `"ZZZZZ"`.
+  4. Type a valid query and tap keyboard Search/Enter action (`onSubmitted`).
+Expected Result :
+  - On `< 600dp`, opens as `Dialog.fullscreen` with Back arrow and autofocused
+    search field.
+  - Empty query displays all 9 Quick Actions as tappable list tiles.
+  - Matching query displays up to 6 results per section (`Lots`, `Workers`,
+    `Work Stages`) with spinner during load.
+  - Non-matching query displays localized "No results found" message.
+  - Keyboard Submit opens the first matched entity (`lot -> worker -> process`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-UI-001: Mobile AppDataTable Card Fallback vs Tablet DataTable
+--------------------------------------------------------------------------------
+Precondition    : Mobile (< 600dp) and Tablet (>= 600dp) with > 10 Lots/Workers.
+Steps           :
+  1. On mobile `< 600dp`, open `Lots`, `Workers`, `Parties`, `Stock -> Live Stock`,
+     and `Reports -> Inventory -> Lots`.
+  2. On tablet `600..1023dp`, inspect the same tables.
+Expected Result :
+  - On `< 600dp`, tables automatically render clean touch-friendly card lists
+    (`mobileCardBuilder`) with zero horizontal cutoffs.
+  - On `600..1023dp`, columns marked `expanded` (e.g., Worker Address, Process
+    Description, Party Dispatched Stock) automatically hide to avoid cramping,
+    and pagination footer (`10 / 25 / 50` or `25 / 50 / 100` in compact) appears.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-UI-002: AppQuantityField Steppers, Bounds Clamping & Haptics
+--------------------------------------------------------------------------------
+Precondition    : Open `Stock Issue` Step 3, `Stock Settlement`, `Lot Create`
+                  colour row, or `Dispatch Challan Form`.
+Steps           :
+  1. Tap `-` when value is at `minValue` (e.g. `0` or `1`).
+  2. Tap `+` repeatedly and verify value increments by `1`.
+  3. Try typing letters or `-` or `.` using keyboard/paste.
+  4. When `maxValue` is set (e.g. Available Good = `25`), type `25` and tap `+`.
+Expected Result :
+  - `-` button is disabled when at `minValue`; `+` button is disabled at `maxValue`.
+  - Input rejects non-digits (`FilteringTextInputFormatter.digitsOnly`).
+  - Each valid stepper tap triggers selection haptic feedback on mobile.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-UI-003: Sticky Action Bars & Bottom Sheets Above Mobile Soft Keyboard
+--------------------------------------------------------------------------------
+Precondition    : Mobile phone with soft keyboard enabled.
+Steps           :
+  1. Open `Stock Issue`, `Stock Settlement`, `Payment Form`, `Expense Form`, and
+     `Dispatch Challan Form`.
+  2. Tap an input near the bottom of the screen so the soft keyboard opens.
+  3. Open `AppBottomSheet` forms (e.g. `Add Direct Cost`, `Log Repair`, `Create
+     Invite Code`) and tap an input inside the sheet.
+  4. Drag down on the sheet list (`ScrollViewKeyboardDismissBehavior.onDrag`).
+Expected Result :
+  - Sticky `bottomAction` / `AppStickyActionBar` rises cleanly above the soft
+    keyboard without overlapping active fields or clipping off-screen.
+  - Bottom sheet adjusts bottom padding using `viewInsets.bottom` so all inputs
+    and Save CTA remain reachable when scrolled.
+  - Dragging down dismisses the keyboard smoothly on forms with drag-dismiss.
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+
+--------------------------------------------------------------------------------
+TC-UI-004: Toast Notifications, Dirty Form Guard & Edge-to-Edge System Bars
+--------------------------------------------------------------------------------
+Precondition    : Android phone running Light and Dark themes.
+Steps           :
+  1. Trigger a success toast (e.g. save a Payment) and an error toast.
+  2. On any form (`WorkerFormPage`, `ProcessFormPage`, `BusinessProfilePage`),
+     edit one field and press Back without saving.
+  3. Switch Light <-> Dark theme and switch Theme Presets (`Emerald Mint`,
+     `Royal Saffron`, etc.) while watching Android top status bar and bottom
+     system gesture/navigation bar.
+Expected Result :
+  - On `< 600dp`, glass toasts appear top-center without covering bottom CTA.
+  - Dirty form triggers "Unsaved changes" confirmation dialog; tapping Keep
+    Editing stays on form with inputs intact, Discard pops cleanly.
+  - Status bar stays transparent with matching dark/light icons; Android system
+    nav bar blends seamlessly with preset canvas background (`AnnotatedRegion`).
+Status          : [ ] PASS  [ ] FAIL  [ ] BLOCKED   Notes: _____________________
+================================================================================
