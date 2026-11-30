@@ -5199,4 +5199,135 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get uxShortcutHelpLabel => 'શોર્ટકટ્સ જુઓ';
+
+  @override
+  String get confirmReviewHint => 'સેવ કરતા પહેલા વિગતો તપાસો.';
+
+  @override
+  String get confirmNoChanges => 'કંઈ બદલાયું નથી, તેથી કંઈ સેવ થયું નથી.';
+
+  @override
+  String get confirmSaveTitle => 'ફેરફારો સેવ કરવા છે?';
+
+  @override
+  String get confirmCreateTitle => 'નવી એન્ટ્રી સેવ કરવી છે?';
+
+  @override
+  String get confirmApplyTitle => 'આ ફેરફાર લાગુ કરવો છે?';
+
+  @override
+  String get confirmStockIssueTitle => 'આ સ્ટોક આપવો છે?';
+
+  @override
+  String get confirmStockReturnTitle => 'આ પરત સેવ કરવું છે?';
+
+  @override
+  String get confirmRepairTitle => 'ખરાબ સ્ટોક સારામાં ખસેડવો છે?';
+
+  @override
+  String get confirmDispatchTitle => 'આ કામ મોકલવું છે?';
+
+  @override
+  String get confirmTransferTitle => 'આ કામ ટ્રાન્સફર કરવું છે?';
+
+  @override
+  String get confirmPaymentTitle => 'આ ચુકવણી સેવ કરવી છે?';
+
+  @override
+  String get confirmQcTitle => 'આ તપાસ સેવ કરવી છે?';
+
+  @override
+  String get confirmCompleteTitle => 'આ કામનો તબક્કો પૂર્ણ કરવો છે?';
+
+  @override
+  String get confirmReactivateTitle => 'આને ફરી સક્રિય કરવું છે?';
+
+  @override
+  String get confirmRevokeTitle => 'ઍક્સેસ દૂર કરવો છે?';
+
+  @override
+  String get confirmSyncKeepCloudTitle => 'ક્લાઉડ કૉપી રાખવી છે?';
+
+  @override
+  String get confirmSyncKeepCloudMessage =>
+      'તમારું સ્થાનિક સંસ્કરણ કાઢી નાખવામાં આવશે. આ પાછું ફેરવી શકાશે નહીં.';
+
+  @override
+  String get confirmSyncRestoreTitle => 'તમારું સંસ્કરણ પાછું લાવવું છે?';
+
+  @override
+  String get confirmSyncRestoreMessage =>
+      'તમારું સંસ્કરણ ક્લાઉડ કૉપીને બદલશે અને હમણાં સિંક થશે.';
+
+  @override
+  String get confirmCleanMediaTitle => 'વપરાયા વગરના ફોટા કાઢી નાખવા છે?';
+
+  @override
+  String get confirmCleanMediaMessage =>
+      'કોઈ રેકોર્ડ સાથે ન જોડાયેલી ફોટો ફાઇલો કાઢી નાખવામાં આવશે. આ પાછું ફેરવી શકાશે નહીં.';
+
+  @override
+  String get confirmRegenerateKeyTitle => 'નવી રિકવરી કી બનાવવી છે?';
+
+  @override
+  String get confirmRegenerateKeyMessage =>
+      'તમારી જૂની રિકવરી કી તરત જ કામ કરતી બંધ થઈ જશે.';
+
+  @override
+  String get confirmDiscardDraftTitle => 'આ ડ્રાફ્ટ સાફ કરવો છે?';
+
+  @override
+  String get confirmDiscardDraftMessage =>
+      'સેવ થયેલો ડ્રાફ્ટ કાઢી નાખવામાં આવશે.';
+
+  @override
+  String get confirmMergeTitle => 'આ પસંદગી લાગુ કરવી છે?';
+
+  @override
+  String get confirmUndoPaymentTitle => 'આ ચુકવણી રદ કરવી છે?';
+
+  @override
+  String get confirmFieldStatus => 'સ્થિતિ';
+
+  @override
+  String get confirmFieldActive => 'સક્રિય';
+
+  @override
+  String get confirmFieldDate => 'તારીખ';
+
+  @override
+  String get confirmFieldNotes => 'નોંધ';
+
+  @override
+  String get confirmFieldQty => 'જથ્થો';
+
+  @override
+  String get confirmFieldRate => 'દર';
+
+  @override
+  String get confirmFieldAmount => 'રકમ';
+
+  @override
+  String get confirmFieldTotal => 'કુલ';
+
+  @override
+  String get confirmFieldName => 'નામ';
+
+  @override
+  String get confirmFieldReason => 'કારણ';
+
+  @override
+  String get confirmYes => 'હા';
+
+  @override
+  String get confirmNo => 'ના';
+
+  @override
+  String get confirmFieldAssignments => 'કામના તબક્કાની સોંપણી';
+
+  @override
+  String get confirmFieldRepairSource => 'રિપેર કોણે કર્યું';
+
+  @override
+  String get confirmAssignedDefaultRate => 'સોંપેલ (મૂળ દર)';
 }

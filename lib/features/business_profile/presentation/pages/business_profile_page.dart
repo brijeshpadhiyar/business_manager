@@ -109,7 +109,56 @@ final class _BusinessProfileViewState extends State<_BusinessProfileView> {
       ],
     );
     if (!valid) return;
-    await context.read<BusinessProfileCubit>().saveProfile(
+    final cubit = context.read<BusinessProfileCubit>();
+    final o = cubit.state.profile;
+    if (o != null) {
+      final l10n = context.l10n;
+      const t = AppConfirmChanges.text;
+      String billing(BillingMode m) => m == BillingMode.givenQty
+          ? l10n.billingModeGivenQty
+          : l10n.billingModeReceivedQty;
+      final ok = await AppConfirmChanges.showDiff(
+        context,
+        title: l10n.confirmSaveTitle,
+        warnings: o.defaultBillingMode != _billingMode
+            ? [l10n.businessDefaultBillingLabel]
+            : const [],
+        rows: [
+          ConfirmRow.diff(
+            l10n.businessNameEnLabel,
+            t(o.nameEn),
+            t(_nameEnController.text),
+          ),
+          ConfirmRow.diff(
+            l10n.businessNameGuLabel,
+            t(o.nameGu),
+            t(_nameGuController.text),
+          ),
+          ConfirmRow.diff(
+            l10n.businessOwnerLabel,
+            t(o.ownerName),
+            t(_ownerController.text),
+          ),
+          ConfirmRow.diff(
+            l10n.businessPhoneLabel,
+            t(o.phone),
+            t(_phoneController.text),
+          ),
+          ConfirmRow.diff(
+            l10n.businessAddressLabel,
+            t(o.address),
+            t(_addressController.text),
+          ),
+          ConfirmRow.diff(
+            l10n.businessDefaultBillingLabel,
+            billing(o.defaultBillingMode),
+            billing(_billingMode),
+          ),
+        ],
+      );
+      if (!ok || !mounted) return;
+    }
+    await cubit.saveProfile(
       nameEn: _nameEnController.text,
       nameGu: _nameGuController.text,
       ownerName: _ownerController.text,

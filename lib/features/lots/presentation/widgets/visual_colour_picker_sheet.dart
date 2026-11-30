@@ -261,6 +261,39 @@ final class _VisualColourPickerContentState
                 cancelLabel: context.l10n.actionCancel,
                 confirmLabel: context.l10n.lotSaveColour,
                 onConfirm: () async {
+                  final l10n = context.l10n;
+                  final ok = editTarget == null
+                      ? await AppConfirmChanges.show(
+                          innerCtx,
+                          title: l10n.confirmCreateTitle,
+                          rows: [
+                            ConfirmRow(
+                              l10n.colourNameLabel,
+                              nameCtrl.text.trim(),
+                            ),
+                            ConfirmRow(
+                              l10n.lotHexCodeLabel,
+                              hexCtrl.text.trim(),
+                            ),
+                          ],
+                        )
+                      : await AppConfirmChanges.showDiff(
+                          innerCtx,
+                          title: l10n.confirmSaveTitle,
+                          rows: [
+                            ConfirmRow.diff(
+                              l10n.colourNameLabel,
+                              editTarget.name.trim(),
+                              nameCtrl.text.trim(),
+                            ),
+                            ConfirmRow.diff(
+                              l10n.lotHexCodeLabel,
+                              editTarget.hexCode.toUpperCase(),
+                              hexCtrl.text.trim().toUpperCase(),
+                            ),
+                          ],
+                        );
+                  if (!ok) return;
                   try {
                     final result = editTarget == null
                         ? await repo.createCustomColour(

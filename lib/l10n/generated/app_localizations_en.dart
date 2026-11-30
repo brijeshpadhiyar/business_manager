@@ -5210,4 +5210,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uxShortcutHelpLabel => 'Show Shortcuts';
+
+  @override
+  String get confirmReviewHint => 'Please check the details before saving.';
+
+  @override
+  String get confirmNoChanges => 'Nothing changed, so nothing was saved.';
+
+  @override
+  String get confirmSaveTitle => 'Save changes?';
+
+  @override
+  String get confirmCreateTitle => 'Save new entry?';
+
+  @override
+  String get confirmApplyTitle => 'Apply this change?';
+
+  @override
+  String get confirmStockIssueTitle => 'Issue this stock?';
+
+  @override
+  String get confirmStockReturnTitle => 'Save this return?';
+
+  @override
+  String get confirmRepairTitle => 'Move damaged stock to good?';
+
+  @override
+  String get confirmDispatchTitle => 'Dispatch this work?';
+
+  @override
+  String get confirmTransferTitle => 'Transfer this work?';
+
+  @override
+  String get confirmPaymentTitle => 'Save this payment?';
+
+  @override
+  String get confirmQcTitle => 'Save this inspection?';
+
+  @override
+  String get confirmCompleteTitle => 'Mark this work stage completed?';
+
+  @override
+  String get confirmReactivateTitle => 'Make this active again?';
+
+  @override
+  String get confirmRevokeTitle => 'Remove access?';
+
+  @override
+  String get confirmSyncKeepCloudTitle => 'Keep the cloud copy?';
+
+  @override
+  String get confirmSyncKeepCloudMessage =>
+      'Your local version will be thrown away. This cannot be undone.';
+
+  @override
+  String get confirmSyncRestoreTitle => 'Restore your version?';
+
+  @override
+  String get confirmSyncRestoreMessage =>
+      'Your version will replace the cloud copy and sync now.';
+
+  @override
+  String get confirmCleanMediaTitle => 'Delete unused photos?';
+
+  @override
+  String get confirmCleanMediaMessage =>
+      'Photo files not linked to any record will be deleted. This cannot be undone.';
+
+  @override
+  String get confirmRegenerateKeyTitle => 'Make a new recovery key?';
+
+  @override
+  String get confirmRegenerateKeyMessage =>
+      'Your old recovery key will stop working right away.';
+
+  @override
+  String get confirmDiscardDraftTitle => 'Clear this draft?';
+
+  @override
+  String get confirmDiscardDraftMessage => 'The saved draft will be deleted.';
+
+  @override
+  String get confirmMergeTitle => 'Apply this choice?';
+
+  @override
+  String get confirmUndoPaymentTitle => 'Undo this payment?';
+
+  @override
+  String get confirmFieldStatus => 'Status';
+
+  @override
+  String get confirmFieldActive => 'Active';
+
+  @override
+  String get confirmFieldDate => 'Date';
+
+  @override
+  String get confirmFieldNotes => 'Notes';
+
+  @override
+  String get confirmFieldQty => 'Quantity';
+
+  @override
+  String get confirmFieldRate => 'Rate';
+
+  @override
+  String get confirmFieldAmount => 'Amount';
+
+  @override
+  String get confirmFieldTotal => 'Total';
+
+  @override
+  String get confirmFieldName => 'Name';
+
+  @override
+  String get confirmFieldReason => 'Reason';
+
+  @override
+  String get confirmYes => 'Yes';
+
+  @override
+  String get confirmNo => 'No';
+
+  @override
+  String get confirmFieldAssignments => 'Work stage assignments';
+
+  @override
+  String get confirmFieldRepairSource => 'Repaired by';
+
+  @override
+  String get confirmAssignedDefaultRate => 'Assigned (default rate)';
 }

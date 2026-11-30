@@ -439,6 +439,41 @@ final class _LotCreatePageState extends State<LotCreatePage> {
       );
     }
 
+    final confirmed = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmCreateTitle,
+      rows: [
+        ConfirmRow(
+          l10n.lotNumberLabel,
+          AppConfirmChanges.text(_numberCtrl.text),
+        ),
+        ConfirmRow(l10n.lotTitleLabel, AppConfirmChanges.text(_titleCtrl.text)),
+        ConfirmRow(
+          l10n.lotDateLabel,
+          IstDateTimeHelper.formatIstDate(
+            _txDateUtc,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_useDesigns) ConfirmRow(l10n.designsTabLabel, '${_designs.length}'),
+        ConfirmRow(l10n.lotColoursLabel, '$_totalColoursCount'),
+        ConfirmRow(
+          l10n.lotTotalQtyLabel,
+          l10n.lotPiecesValue(MoneyFormatter.formatQuantity(_totalQuantity)),
+        ),
+        ConfirmRow(
+          l10n.lotSkuValueLabel,
+          MoneyFormatter.formatPaise(_totalValuePaise),
+        ),
+        if (_initialAssignments.isNotEmpty)
+          ConfirmRow(
+            l10n.confirmFieldAssignments,
+            '${_initialAssignments.length}',
+          ),
+      ],
+    );
+    if (!confirmed || !mounted) return;
+
     setState(() {
       _isSaving = true;
       _submitError = null;

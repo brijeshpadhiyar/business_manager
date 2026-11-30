@@ -53,7 +53,37 @@ final class _SyncConflictInspectorPageState
 
   String? get _actorId => context.read<AuthCubit?>()?.state.user?.id;
 
+  Future<bool> _confirmConflictAction(
+    SyncConflictRecord record, {
+    required String title,
+    required String message,
+  }) {
+    final l10n = context.l10n;
+    return AppConfirmChanges.show(
+      context,
+      title: title,
+      message: message,
+      isDestructive: true,
+      rows: [
+        ConfirmRow(record.tableName, record.entityId),
+        ConfirmRow(
+          l10n.confirmFieldDate,
+          IstDateTimeHelper.formatIstDateTime(
+            record.occurredAtUtcMillis,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _acknowledge(SyncConflictRecord record) async {
+    final ok = await _confirmConflictAction(
+      record,
+      title: context.l10n.confirmSyncKeepCloudTitle,
+      message: context.l10n.confirmSyncKeepCloudMessage,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
       await _service.acknowledgeConflict(record, actor: _actorId);
@@ -78,6 +108,12 @@ final class _SyncConflictInspectorPageState
   }
 
   Future<void> _restore(SyncConflictRecord record) async {
+    final ok = await _confirmConflictAction(
+      record,
+      title: context.l10n.confirmSyncRestoreTitle,
+      message: context.l10n.confirmSyncRestoreMessage,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
       await _service.restoreSupersededVersion(record, actor: _actorId);

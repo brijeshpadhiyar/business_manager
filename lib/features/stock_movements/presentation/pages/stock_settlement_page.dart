@@ -8,6 +8,8 @@ import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
+import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/calculators/labour_calculator.dart';
@@ -176,6 +178,25 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
     });
   }
 
+  List<ConfirmRow> _returnContextRows(AppLocalizations l10n) {
+    final v = _detail!.issueView;
+    return [
+      ConfirmRow(
+        '${l10n.lotLabelShort} / ${l10n.designNameLabel} / ${l10n.colourNameLabel}',
+        '${v.lotNumber} • ${v.designName} • ${v.colourName}',
+      ),
+      ConfirmRow(l10n.workerNameLabel, v.workerName ?? '-'),
+      ConfirmRow(l10n.processNameLabel, v.processName ?? '-'),
+      ConfirmRow(
+        l10n.stockTransactionDateTimeLabel,
+        IstDateTimeHelper.formatIstDateTime(
+          _transactionAtUtc,
+          locale: Localizations.localeOf(context).languageCode,
+        ),
+      ),
+    ];
+  }
+
   int _computeExpectedLabourPaise({
     required StockMovementEntity issue,
     required int good,
@@ -246,6 +267,18 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
         setState(() => _submitError = l10n.stockSettlementTotalExceedsError);
         return;
       }
+      final ok = await AppConfirmChanges.show(
+        context,
+        title: l10n.confirmStockReturnTitle,
+        confirmLabel: l10n.stockConfirmSaveReturnAction,
+        rows: [
+          ..._returnContextRows(l10n),
+          ConfirmRow(l10n.prodHistoryReturnModePending, '$good'),
+          if (_notesCtrl.text.trim().isNotEmpty)
+            ConfirmRow(l10n.stockNotesLabel, _notesCtrl.text.trim()),
+        ],
+      );
+      if (!ok || !mounted) return;
       setState(() {
         _saving = true;
         _submitError = null;
@@ -315,6 +348,36 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
       setState(() => _submitError = l10n.stockSettlementReasonRequiredError);
       return;
     }
+
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmStockReturnTitle,
+      confirmLabel: l10n.stockConfirmSaveReturnAction,
+      isDestructive: lost > 0 || shortage > 0,
+      rows: [
+        ..._returnContextRows(l10n),
+        if (good > 0) ConfirmRow(l10n.stockGoodReturnQtyLabel, '$good'),
+        if (damaged > 0)
+          ConfirmRow(l10n.stockDamagedReturnQtyLabel, '$damaged'),
+        if (lost > 0) ConfirmRow(l10n.stockLostQtyLabel, '$lost'),
+        if (shortage > 0) ConfirmRow(l10n.stockShortageQtyLabel, '$shortage'),
+        if (_reasonCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.stockSettlementReasonLabel, _reasonCtrl.text.trim()),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.stockNotesLabel, _notesCtrl.text.trim()),
+        ConfirmRow(
+          l10n.stockConsequenceLabourEarned,
+          MoneyFormatter.formatPaise(
+            _computeExpectedLabourPaise(
+              issue: _detail!.issueView.movement,
+              good: good,
+              damaged: damaged,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (!ok || !mounted) return;
 
     bool authorizedViaPin = false;
     if (good > 0 || damaged > 0) {
@@ -730,9 +793,8 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                         onChanged: (_) => setState(() => _submitError = null),
                       ),
                       Theme(
-                        data: Theme.of(
-                          context,
-                        ).copyWith(dividerColor: Colors.transparent),
+                        data: Theme.of(context)
+                            .copyWith(dividerColor: Colors.transparent),
                         child: ExpansionTile(
                           tilePadding: EdgeInsets.zero,
                           initiallyExpanded: _showAdvanced,

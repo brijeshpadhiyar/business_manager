@@ -1,6 +1,7 @@
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
@@ -16,6 +17,10 @@ import 'package:material_ui/material_ui.dart';
 /// Modal bottom sheets for editing lots, designs, and colour variants on
 /// [LotDetailPage].
 abstract final class LotEditSheets {
+  static String _qtyAtPrice(int qty, int pricePaise) =>
+      '${MoneyFormatter.formatQuantity(qty)} pcs @ '
+      '${MoneyFormatter.formatPaise(pricePaise)}';
+
   static Future<void> showEditLotSheet(
     BuildContext context,
     LotEntity lot,
@@ -126,6 +131,48 @@ abstract final class LotEditSheets {
                             if (!(formKey.currentState?.validate() ?? false)) {
                               return;
                             }
+                            String statusLabel(LotStatus s) =>
+                                s == LotStatus.active
+                                ? l10n.lotsStatusActive
+                                : l10n.lotsStatusCompleted;
+                            String dateLabel(int ms) =>
+                                IstDateTimeHelper.formatIstDate(
+                                  ms,
+                                  locale: Localizations.localeOf(ctx)
+                                      .languageCode,
+                                );
+                            final ok = await AppConfirmChanges.showDiff(
+                              ctx,
+                              title: l10n.confirmSaveTitle,
+                              rows: [
+                                ConfirmRow.diff(
+                                  l10n.lotNumberLabel,
+                                  lot.lotNumber.trim(),
+                                  numberCtrl.text.trim(),
+                                ),
+                                ConfirmRow.diff(
+                                  l10n.lotTitleLabel,
+                                  AppConfirmChanges.text(lot.title),
+                                  AppConfirmChanges.text(titleCtrl.text),
+                                ),
+                                ConfirmRow.diff(
+                                  l10n.lotStatusLabel,
+                                  statusLabel(lot.status),
+                                  statusLabel(status),
+                                ),
+                                ConfirmRow.diff(
+                                  l10n.lotDateLabel,
+                                  dateLabel(lot.transactionAt),
+                                  dateLabel(txDateUtc),
+                                ),
+                                ConfirmRow.diff(
+                                  l10n.lotNotesLabel,
+                                  AppConfirmChanges.text(lot.notes),
+                                  AppConfirmChanges.text(notesCtrl.text),
+                                ),
+                              ],
+                            );
+                            if (!ok || !sheetCtx.mounted) return;
                             setSheetState(() {
                               isSaving = true;
                               submitError = null;
@@ -345,6 +392,47 @@ abstract final class LotEditSheets {
                             if (!(formKey.currentState?.validate() ?? false)) {
                               return;
                             }
+                            final ok = existing == null
+                                ? await AppConfirmChanges.show(
+                                    ctx,
+                                    title: l10n.confirmCreateTitle,
+                                    rows: [
+                                      ConfirmRow(
+                                        l10n.designNameLabel,
+                                        nameCtrl.text.trim(),
+                                      ),
+                                      if (notesCtrl.text.trim().isNotEmpty)
+                                        ConfirmRow(
+                                          l10n.lotNotesLabel,
+                                          notesCtrl.text.trim(),
+                                        ),
+                                      for (final c in initialColours)
+                                        ConfirmRow(
+                                          c.colourName,
+                                          _qtyAtPrice(
+                                            c.quantity,
+                                            c.unitPricePaise,
+                                          ),
+                                        ),
+                                    ],
+                                  )
+                                : await AppConfirmChanges.showDiff(
+                                    ctx,
+                                    title: l10n.confirmSaveTitle,
+                                    rows: [
+                                      ConfirmRow.diff(
+                                        l10n.designNameLabel,
+                                        existing.designName.trim(),
+                                        nameCtrl.text.trim(),
+                                      ),
+                                      ConfirmRow.diff(
+                                        l10n.lotNotesLabel,
+                                        AppConfirmChanges.text(existing.notes),
+                                        AppConfirmChanges.text(notesCtrl.text),
+                                      ),
+                                    ],
+                                  );
+                            if (!ok || !sheetCtx.mounted) return;
                             setSheetState(() {
                               isSaving = true;
                               submitError = null;
@@ -532,6 +620,65 @@ abstract final class LotEditSheets {
                                 parsedPrice.paise == null) {
                               return;
                             }
+                            String qtyText(int q) =>
+                                MoneyFormatter.formatQuantity(q);
+                            final ok = existing == null
+                                ? await AppConfirmChanges.show(
+                                    ctx,
+                                    title: l10n.confirmCreateTitle,
+                                    rows: [
+                                      ConfirmRow(
+                                        l10n.colourNameLabel,
+                                        nameCtrl.text.trim(),
+                                      ),
+                                      ConfirmRow(
+                                        l10n.colourInitialQtyLabel,
+                                        qtyText(parsedQty.value!),
+                                      ),
+                                      ConfirmRow(
+                                        l10n.colourUnitPriceLabel,
+                                        MoneyFormatter.formatPaise(
+                                          parsedPrice.paise!,
+                                        ),
+                                      ),
+                                      if (notesCtrl.text.trim().isNotEmpty)
+                                        ConfirmRow(
+                                          l10n.lotNotesLabel,
+                                          notesCtrl.text.trim(),
+                                        ),
+                                    ],
+                                  )
+                                : await AppConfirmChanges.showDiff(
+                                    ctx,
+                                    title: l10n.confirmSaveTitle,
+                                    rows: [
+                                      ConfirmRow.diff(
+                                        l10n.colourNameLabel,
+                                        existing.colourName.trim(),
+                                        nameCtrl.text.trim(),
+                                      ),
+                                      ConfirmRow.diff(
+                                        l10n.colourInitialQtyLabel,
+                                        qtyText(existing.initialQuantity),
+                                        qtyText(parsedQty.value!),
+                                      ),
+                                      ConfirmRow.diff(
+                                        l10n.colourUnitPriceLabel,
+                                        MoneyFormatter.formatPaise(
+                                          existing.unitPricePaise,
+                                        ),
+                                        MoneyFormatter.formatPaise(
+                                          parsedPrice.paise!,
+                                        ),
+                                      ),
+                                      ConfirmRow.diff(
+                                        l10n.lotNotesLabel,
+                                        AppConfirmChanges.text(existing.notes),
+                                        AppConfirmChanges.text(notesCtrl.text),
+                                      ),
+                                    ],
+                                  );
+                            if (!ok || !sheetCtx.mounted) return;
                             setSheetState(() {
                               isSaving = true;
                               submitError = null;
@@ -603,6 +750,18 @@ abstract final class LotEditSheets {
           .toSet(),
     );
     if (selected == null || selected.isEmpty || !context.mounted) return;
+
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: context.l10n.confirmCreateTitle,
+      rows: [
+        if (designDisplayName != null)
+          ConfirmRow(context.l10n.designNameLabel, designDisplayName),
+        for (final c in selected)
+          ConfirmRow(c.colourName, _qtyAtPrice(c.quantity, c.unitPricePaise)),
+      ],
+    );
+    if (!ok || !context.mounted) return;
 
     final err = await cubit.addColoursBatch(
       lotId: lotId,

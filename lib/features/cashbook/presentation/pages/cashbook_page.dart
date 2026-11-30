@@ -92,6 +92,23 @@ final class _CashbookView extends StatelessWidget {
       initialBankPaise: summary.openingBankPaise,
     );
     if (res == null || !context.mounted) return;
+    final ok = await AppConfirmChanges.showDiff(
+      context,
+      title: l10n.confirmSaveTitle,
+      rows: [
+        ConfirmRow.diff(
+          l10n.cashbookOpeningCashLabel,
+          MoneyFormatter.formatPaise(summary.openingCashPaise),
+          MoneyFormatter.formatPaise(res.openingCashPaise),
+        ),
+        ConfirmRow.diff(
+          l10n.cashbookOpeningBankLabel,
+          MoneyFormatter.formatPaise(summary.openingBankPaise),
+          MoneyFormatter.formatPaise(res.openingBankPaise),
+        ),
+      ],
+    );
+    if (!ok || !context.mounted) return;
     try {
       await cubit.setOpeningBalances(
         openingCashPaise: res.openingCashPaise,
@@ -122,6 +139,25 @@ final class _CashbookView extends StatelessWidget {
       builder: (_) => _MarkBillPaidDialog(view: view),
     );
     if (result == null || !context.mounted) return;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.cashbookMarkPaidTitle,
+      confirmLabel: l10n.cashbookMarkPaidAction,
+      rows: [
+        ConfirmRow(l10n.cashbookExpenseTitleLabel, view.expense.title),
+        ConfirmRow(
+          l10n.accountingAmountLabel,
+          MoneyFormatter.formatPaise(result.amountPaise),
+        ),
+        ConfirmRow(
+          l10n.accountingPaymentModeLabel,
+          DomainLabelLocalizer.paymentMode(l10n, result.mode),
+        ),
+        if (result.referenceNo.trim().isNotEmpty)
+          ConfirmRow(l10n.accountingReferenceLabel, result.referenceNo.trim()),
+      ],
+    );
+    if (!ok || !context.mounted) return;
 
     try {
       await cubit.markExpensePaid(

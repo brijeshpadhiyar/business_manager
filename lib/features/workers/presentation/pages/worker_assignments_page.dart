@@ -61,7 +61,11 @@ final class _WorkerAssignmentsViewState extends State<_WorkerAssignmentsView> {
     };
   }
 
-  Future<void> _assign(BuildContext context) async {
+  Future<void> _assign(
+    BuildContext context, {
+    required String workerName,
+    required String processName,
+  }) async {
     final procId = _selectedProcessId;
     if (procId == null || _isAssigning) return;
 
@@ -81,6 +85,24 @@ final class _WorkerAssignmentsViewState extends State<_WorkerAssignmentsView> {
       }
       customRatePaise = parsed.paise;
     }
+
+    final l10n = context.l10n;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmCreateTitle,
+      confirmLabel: l10n.assignmentsAddAction,
+      rows: [
+        ConfirmRow(l10n.workerNameLabel, workerName),
+        ConfirmRow(l10n.assignmentsAddLabel, processName),
+        ConfirmRow(
+          l10n.workerCustomRateLabel,
+          customRatePaise == null
+              ? l10n.confirmAssignedDefaultRate
+              : MoneyFormatter.formatPaise(customRatePaise),
+        ),
+      ],
+    );
+    if (!ok || !mounted || !context.mounted) return;
 
     setState(() {
       _isAssigning = true;
@@ -105,8 +127,20 @@ final class _WorkerAssignmentsViewState extends State<_WorkerAssignmentsView> {
     }
   }
 
-  Future<void> _reactivate(BuildContext context, String processId) async {
+  Future<void> _reactivate(
+    BuildContext context,
+    String processId,
+    String processName,
+  ) async {
     if (_isAssigning) return;
+    final l10n = context.l10n;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmReactivateTitle,
+      confirmLabel: l10n.assignmentsReactivateAction,
+      rows: [ConfirmRow(l10n.assignmentsAddLabel, processName)],
+    );
+    if (!ok || !mounted || !context.mounted) return;
     setState(() {
       _isAssigning = true;
       _actionError = null;
@@ -152,7 +186,13 @@ final class _WorkerAssignmentsViewState extends State<_WorkerAssignmentsView> {
         duration: const Duration(seconds: 6),
         actionLabel: l10n.uxUndo,
         onAction: () {
-          if (mounted) _reactivate(this.context, assignment.processId);
+          if (mounted) {
+            _reactivate(
+              this.context,
+              assignment.processId,
+              assignment.processName,
+            );
+          }
         },
       );
     }
@@ -275,7 +315,11 @@ final class _WorkerAssignmentsViewState extends State<_WorkerAssignmentsView> {
                         isLoading: _isAssigning,
                         onPressed: effectiveSelection == null || _isAssigning
                             ? null
-                            : () => _assign(context),
+                            : () => _assign(
+                                context,
+                                workerName: worker.name,
+                                processName: selectedProc?.name ?? '-',
+                              ),
                       ),
                     ],
                     if (_actionError != null) ...[
@@ -382,7 +426,11 @@ final class _WorkerAssignmentsViewState extends State<_WorkerAssignmentsView> {
                               variant: AppButtonVariant.outlined,
                               onPressed: _isAssigning
                                   ? null
-                                  : () => _reactivate(context, a.processId),
+                                  : () => _reactivate(
+                                      context,
+                                      a.processId,
+                                      a.processName,
+                                    ),
                             ),
                         ],
                       ),

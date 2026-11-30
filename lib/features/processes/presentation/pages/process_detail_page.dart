@@ -69,7 +69,12 @@ final class _ProcessDetailViewState extends State<_ProcessDetailView> {
         await cubit.setActive(false);
       }
     } else {
-      await cubit.setActive(true);
+      final ok = await AppConfirmChanges.show(
+        context,
+        title: l10n.confirmReactivateTitle,
+        rows: [ConfirmRow(l10n.processNameLabel, process.name)],
+      );
+      if (ok) await cubit.setActive(true);
     }
   }
 

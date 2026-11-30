@@ -77,6 +77,8 @@ void main() {
       await tester.enterText(find.byType(TextFormField).first, 'Cutting');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+      await tester.pumpAndSettle();
       expect(find.text('Cutting'), findsOneWidget);
 
       // Work Stages is a primary section, so go straight to the Workers tab
@@ -96,6 +98,8 @@ void main() {
       await tester.enterText(find.byType(TextFormField).first, 'Hasmukh Bhai');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+      await tester.pumpAndSettle();
       expect(find.text('Hasmukh Bhai'), findsOneWidget);
 
       // 3. Open Worker Profile Summary -> Manage Assignments -> Assign 'Cutting'
@@ -106,6 +110,8 @@ void main() {
       await tester.tap(find.text('Manage Assignments').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Assign Work Stage'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
       expect(find.text('Cutting'), findsOneWidget);
 
@@ -118,6 +124,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, '20');
       await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
       expect(find.textContaining('₹20.00'), findsWidgets);
 

@@ -32,6 +32,7 @@ export 'app_chip.dart';
 export 'app_collapsible_filters.dart';
 export 'app_collapsible_header.dart';
 export 'app_colour_swatch.dart';
+export 'app_confirm_changes.dart';
 export 'app_data_table.dart';
 export 'app_date_group_header.dart';
 export 'app_dialog.dart';

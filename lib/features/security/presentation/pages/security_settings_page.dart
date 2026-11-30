@@ -92,6 +92,13 @@ final class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
   Future<void> _handleRegenerateRecoveryKey(BuildContext context) async {
     final l10n = context.l10n;
     final cubit = context.read<AppLockCubit>();
+    final confirmed = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmRegenerateKeyTitle,
+      message: l10n.confirmRegenerateKeyMessage,
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
     final ok = await SecurityReauthDialog.verify(
       context,
       title: l10n.securityVerifyCurrentPinTitle,
@@ -325,9 +332,27 @@ final class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                         label: l10n.securityRequireApprovalAuthLabel,
                         subtitle: l10n.securityRequireApprovalAuthSubtitle,
                         value: settings.requireAuthForApprovals,
-                        onChanged: (v) => context
-                            .read<AppLockCubit>()
-                            .setRequireAuthForApprovals(v),
+                        onChanged: (v) async {
+                          final cubit = context.read<AppLockCubit>();
+                          if (!v) {
+                            // Turning this off lets stock and QC approvals
+                            // go through without a PIN.
+                            final ok = await AppConfirmChanges.show(
+                              context,
+                              title: l10n.confirmApplyTitle,
+                              isDestructive: true,
+                              rows: [
+                                ConfirmRow.diff(
+                                  l10n.securityRequireApprovalAuthLabel,
+                                  l10n.confirmYes,
+                                  l10n.confirmNo,
+                                ),
+                              ],
+                            );
+                            if (!ok) return;
+                          }
+                          await cubit.setRequireAuthForApprovals(v);
+                        },
                       ),
                     ],
                   ),

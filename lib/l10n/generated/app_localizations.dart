@@ -9361,6 +9361,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Shortcuts'**
   String get uxShortcutHelpLabel;
+
+  /// No description provided for @confirmReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the details before saving.'**
+  String get confirmReviewHint;
+
+  /// No description provided for @confirmNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed, so nothing was saved.'**
+  String get confirmNoChanges;
+
+  /// No description provided for @confirmSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes?'**
+  String get confirmSaveTitle;
+
+  /// No description provided for @confirmCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new entry?'**
+  String get confirmCreateTitle;
+
+  /// No description provided for @confirmApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply this change?'**
+  String get confirmApplyTitle;
+
+  /// No description provided for @confirmStockIssueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue this stock?'**
+  String get confirmStockIssueTitle;
+
+  /// No description provided for @confirmStockReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this return?'**
+  String get confirmStockReturnTitle;
+
+  /// No description provided for @confirmRepairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move damaged stock to good?'**
+  String get confirmRepairTitle;
+
+  /// No description provided for @confirmDispatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch this work?'**
+  String get confirmDispatchTitle;
+
+  /// No description provided for @confirmTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer this work?'**
+  String get confirmTransferTitle;
+
+  /// No description provided for @confirmPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this payment?'**
+  String get confirmPaymentTitle;
+
+  /// No description provided for @confirmQcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this inspection?'**
+  String get confirmQcTitle;
+
+  /// No description provided for @confirmCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this work stage completed?'**
+  String get confirmCompleteTitle;
+
+  /// No description provided for @confirmReactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this active again?'**
+  String get confirmReactivateTitle;
+
+  /// No description provided for @confirmRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove access?'**
+  String get confirmRevokeTitle;
+
+  /// No description provided for @confirmSyncKeepCloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the cloud copy?'**
+  String get confirmSyncKeepCloudTitle;
+
+  /// No description provided for @confirmSyncKeepCloudMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your local version will be thrown away. This cannot be undone.'**
+  String get confirmSyncKeepCloudMessage;
+
+  /// No description provided for @confirmSyncRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore your version?'**
+  String get confirmSyncRestoreTitle;
+
+  /// No description provided for @confirmSyncRestoreMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version will replace the cloud copy and sync now.'**
+  String get confirmSyncRestoreMessage;
+
+  /// No description provided for @confirmCleanMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete unused photos?'**
+  String get confirmCleanMediaTitle;
+
+  /// No description provided for @confirmCleanMediaMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo files not linked to any record will be deleted. This cannot be undone.'**
+  String get confirmCleanMediaMessage;
+
+  /// No description provided for @confirmRegenerateKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new recovery key?'**
+  String get confirmRegenerateKeyTitle;
+
+  /// No description provided for @confirmRegenerateKeyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old recovery key will stop working right away.'**
+  String get confirmRegenerateKeyMessage;
+
+  /// No description provided for @confirmDiscardDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this draft?'**
+  String get confirmDiscardDraftTitle;
+
+  /// No description provided for @confirmDiscardDraftMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved draft will be deleted.'**
+  String get confirmDiscardDraftMessage;
+
+  /// No description provided for @confirmMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply this choice?'**
+  String get confirmMergeTitle;
+
+  /// No description provided for @confirmUndoPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this payment?'**
+  String get confirmUndoPaymentTitle;
+
+  /// No description provided for @confirmFieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get confirmFieldStatus;
+
+  /// No description provided for @confirmFieldActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get confirmFieldActive;
+
+  /// No description provided for @confirmFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get confirmFieldDate;
+
+  /// No description provided for @confirmFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get confirmFieldNotes;
+
+  /// No description provided for @confirmFieldQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get confirmFieldQty;
+
+  /// No description provided for @confirmFieldRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get confirmFieldRate;
+
+  /// No description provided for @confirmFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get confirmFieldAmount;
+
+  /// No description provided for @confirmFieldTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get confirmFieldTotal;
+
+  /// No description provided for @confirmFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get confirmFieldName;
+
+  /// No description provided for @confirmFieldReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get confirmFieldReason;
+
+  /// No description provided for @confirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get confirmYes;
+
+  /// No description provided for @confirmNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get confirmNo;
+
+  /// No description provided for @confirmFieldAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Work stage assignments'**
+  String get confirmFieldAssignments;
+
+  /// No description provided for @confirmFieldRepairSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaired by'**
+  String get confirmFieldRepairSource;
+
+  /// No description provided for @confirmAssignedDefaultRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned (default rate)'**
+  String get confirmAssignedDefaultRate;
 }
 
 class _AppLocalizationsDelegate

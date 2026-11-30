@@ -3,6 +3,7 @@ import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
@@ -120,6 +121,55 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
         ).paise ??
         0;
 
+    final item = _selectedItem!;
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmStockReturnTitle,
+      rows: [
+        if (_returnNumberCtrl.text.trim().isNotEmpty)
+          ConfirmRow(
+            l10n.buyerReturnNumberLabel,
+            _returnNumberCtrl.text.trim(),
+          ),
+        if (_selectedChallan != null)
+          ConfirmRow(
+            l10n.dispatchDetailHeading,
+            _selectedChallan!.challan.challanNumber,
+          ),
+        ConfirmRow(
+          l10n.txnDesignColourLabel,
+          '${item.lotNumber} • ${item.designName} • ${item.colourName}',
+        ),
+        ConfirmRow(
+          l10n.buyerReturnConditionLabel,
+          _condition == BuyerReturnCondition.good
+              ? l10n.buyerReturnConditionGood
+              : l10n.buyerReturnConditionDamaged,
+        ),
+        ConfirmRow(l10n.lotQtyPcsLabel, '$qty'),
+        ConfirmRow(
+          l10n.dispatchRatePerPcLabel,
+          MoneyFormatter.formatPaise(ratePaise),
+        ),
+        ConfirmRow(
+          l10n.confirmFieldTotal,
+          MoneyFormatter.formatPaise(qty * ratePaise),
+        ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _transactionAt,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_reasonCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.txnReasonLabel, _reasonCtrl.text.trim()),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.lotNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
+
     setState(() => _isSaving = true);
     try {
       final res = await _repo.createBuyerReturn(
@@ -161,7 +211,8 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final challanItems = _selectedChallan?.items ?? const <DispatchItemEntity>[];
+    final challanItems =
+        _selectedChallan?.items ?? const <DispatchItemEntity>[];
 
     return AppUnsavedChangesGuard.tracked(
       tracker: _dirty,
@@ -296,7 +347,10 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
                                     ),
                                 validator: ValidationLocalizer.wrap(
                                   l10n,
-                                  (v) => AppValidators.nonNegativeAmountValidator(v),
+                                  (v) =>
+                                      AppValidators.nonNegativeAmountValidator(
+                                        v,
+                                      ),
                                 ),
                               ),
                             ],

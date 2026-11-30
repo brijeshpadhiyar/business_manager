@@ -397,6 +397,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm & Issue Stock'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
+      await tester.pumpAndSettle();
 
       // Step 5 Success Screen shows updated available stock = 60 pcs
       expect(find.text('Stock Issued Successfully'), findsOneWidget);
@@ -437,6 +439,8 @@ void main() {
       await tester.ensureVisible(find.text('Confirm & Save Return'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm & Save Return'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
 
       expect(find.text('Return Recorded Successfully'), findsOneWidget);
@@ -506,6 +510,8 @@ void main() {
       await tester.ensureVisible(find.text('Confirm & Save Return'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm & Save Return'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppConfirmChanges.confirmKey));
       await tester.pumpAndSettle();
 
       expect(find.text('Return Recorded Successfully'), findsOneWidget);

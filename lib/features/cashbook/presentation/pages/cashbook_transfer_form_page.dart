@@ -4,6 +4,7 @@ import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
@@ -68,13 +69,50 @@ final class _CashbookTransferFormPageState
       return;
     }
 
+    final bucket = _isContra ? CashbookAccountBucket.both : _bucket;
+    final mode = _isContra
+        ? PaymentMode.bankTransfer
+        : (_bucket == CashbookAccountBucket.cash ? PaymentMode.cash : _mode);
+    final ok = await AppConfirmChanges.show(
+      context,
+      title: l10n.confirmCreateTitle,
+      rows: [
+        ConfirmRow(
+          l10n.cashbookEntryTypeLabel,
+          DomainLabelLocalizer.cashbookEntryType(l10n, _entryType),
+        ),
+        if (!_isContra)
+          ConfirmRow(
+            l10n.cashbookAccountBucketLabel,
+            _bucket == CashbookAccountBucket.cash
+                ? l10n.cashbookFilterCash
+                : l10n.cashbookFilterBank,
+          ),
+        ConfirmRow(
+          l10n.accountingPaymentModeLabel,
+          DomainLabelLocalizer.paymentMode(l10n, mode),
+        ),
+        ConfirmRow(
+          l10n.accountingAmountLabel,
+          MoneyFormatter.formatPaise(parsed.paise!),
+        ),
+        ConfirmRow(
+          l10n.stockTransactionDateTimeLabel,
+          IstDateTimeHelper.formatIstDateTime(
+            _txUtcMillis,
+            locale: Localizations.localeOf(context).languageCode,
+          ),
+        ),
+        if (_refCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.accountingReferenceLabel, _refCtrl.text.trim()),
+        if (_notesCtrl.text.trim().isNotEmpty)
+          ConfirmRow(l10n.lotNotesLabel, _notesCtrl.text.trim()),
+      ],
+    );
+    if (!ok || !mounted) return;
+
     setState(() => _saving = true);
     try {
-      final bucket = _isContra ? CashbookAccountBucket.both : _bucket;
-      final mode = _isContra
-          ? PaymentMode.bankTransfer
-          : (_bucket == CashbookAccountBucket.cash ? PaymentMode.cash : _mode);
-
       await getIt<CashbookRepository>().recordCashbookEntry(
         entryType: _entryType,
         accountBucket: bucket,

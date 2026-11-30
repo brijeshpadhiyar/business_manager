@@ -101,6 +101,34 @@ final class _DesignsColoursViewState extends State<_DesignsColoursView> {
                   ? null
                   : () async {
                       if (!formKey.currentState!.validate()) return;
+                      final name = nameController.text.trim();
+                      final hex = hexController.text.trim().toUpperCase();
+                      final ok = existing == null
+                          ? await AppConfirmChanges.show(
+                              ctx,
+                              title: l10n.confirmCreateTitle,
+                              rows: [
+                                ConfirmRow(l10n.colourNameLabel, name),
+                                ConfirmRow(l10n.lotHexCodeLabel, hex),
+                              ],
+                            )
+                          : await AppConfirmChanges.showDiff(
+                              ctx,
+                              title: l10n.confirmSaveTitle,
+                              rows: [
+                                ConfirmRow.diff(
+                                  l10n.colourNameLabel,
+                                  existing.name.trim(),
+                                  name,
+                                ),
+                                ConfirmRow.diff(
+                                  l10n.lotHexCodeLabel,
+                                  existing.hexCode.toUpperCase(),
+                                  hex,
+                                ),
+                              ],
+                            );
+                      if (!ok || !ctx.mounted) return;
                       setDialogState(() => submitting = true);
                       try {
                         await context.read<DesignsColoursCubit>().saveColour(

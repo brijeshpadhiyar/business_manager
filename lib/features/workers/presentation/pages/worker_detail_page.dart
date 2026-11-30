@@ -72,7 +72,12 @@ final class _WorkerDetailView extends StatelessWidget {
         await cubit.setActive(false);
       }
     } else {
-      await cubit.setActive(true);
+      final ok = await AppConfirmChanges.show(
+        context,
+        title: l10n.confirmReactivateTitle,
+        rows: [ConfirmRow(l10n.workerNameLabel, worker.name)],
+      );
+      if (ok) await cubit.setActive(true);
     }
   }
 
