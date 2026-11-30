@@ -167,16 +167,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Field index 3 is Business Phone
-      await tester.enterText(find.byType(TextFormField).at(3), '5432109876');
+      // Text fields in order: name, owner, phone (business type is a
+      // dropdown, not a text field).
+      await tester.enterText(find.byType(TextFormField).at(2), '5432109876');
+      final save = find.byKey(const Key('business-profile-save'));
       await tester.scrollUntilVisible(
-        find.text('Save'),
-        200,
+        save,
+        300,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.text('Save'));
+      await tester.ensureVisible(save);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
+      await tester.tap(save);
       await tester.pumpAndSettle();
 
       expect(

@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/business_setup_fixture.dart';
 
 /// Compact-screen matrix: every screen of the app must lay out without
 /// overflow on phones (portrait and landscape), with large text, in Gujarati
@@ -45,6 +46,7 @@ void main() {
     await configureDependencies(config);
     await getIt.unregister<AppDatabase>();
     getIt.registerSingleton<AppDatabase>(testDb);
+    await markBusinessConfigured(testDb);
     await getIt.unregister<MediaStorageService>();
     getIt.registerSingleton<MediaStorageService>(
       NativeMediaStorageService(

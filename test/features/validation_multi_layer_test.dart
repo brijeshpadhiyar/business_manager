@@ -82,7 +82,7 @@ void main() {
     );
 
     workerRepo = WorkerRepositoryImpl(db, tx, idGen);
-    profileRepo = BusinessProfileRepositoryImpl(db, tx, idGen);
+    profileRepo = BusinessProfileRepositoryImpl(db, tx, idGen, media);
     processRepo = ProcessRepositoryImpl(db, tx, idGen);
     lotRepo = LotRepositoryImpl(db, tx, idGen, media);
     rateRepo = RateRepositoryImpl(db, tx, idGen);
@@ -150,10 +150,10 @@ void main() {
       final cubit = BusinessProfileCubit(profileRepo);
       await cubit.loadProfile();
       await cubit.saveProfile(
-        nameEn: 'Patel Studio',
-        nameGu: 'પટેલ સ્ટુડિયો',
-        phone: '5555555555', // invalid Indian prefix
-        defaultBillingMode: BillingMode.receivedQty,
+        const BusinessProfileInput(
+          name: 'Patel Studio',
+          phone: '5555555555', // invalid Indian prefix
+        ),
       );
       expect(cubit.state.status, BusinessProfileStatus.error);
       expect(cubit.state.errorMessage, 'mobile_invalid_indian');

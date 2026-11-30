@@ -108,7 +108,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessProfileSubtitle =>
-      'Configure your workshop details separately from the StitchFlow app name.';
+      'Details printed on your slips, challans and reports.';
 
   @override
   String get businessNameEnLabel => 'Business Name (English)';
@@ -1150,7 +1150,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBusinessSubtitle =>
-      'Workshop names in English & Gujarati, owner, phone, address, and default billing.';
+      'Business name, GST, contact & address, bank & UPI, logo and default billing.';
 
   @override
   String get settingsStockLabourTitle => 'Stock & Labour Preferences';
@@ -5340,4 +5340,228 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmAssignedDefaultRate => 'Assigned (default rate)';
+
+  @override
+  String get validationGstinInvalid => 'Enter a valid 15-character GSTIN.';
+
+  @override
+  String get validationPanInvalid => 'Enter a valid PAN (e.g. ABCDE1234F).';
+
+  @override
+  String get validationIfscInvalid => 'Enter a valid IFSC (e.g. SBIN0001234).';
+
+  @override
+  String get validationPinCodeInvalid => 'Enter a valid 6-digit PIN code.';
+
+  @override
+  String get validationUpiInvalid => 'Enter a valid UPI ID (e.g. name@bank).';
+
+  @override
+  String get validationUdyamInvalid =>
+      'Enter a valid Udyam number (e.g. UDYAM-GJ-01-1234567).';
+
+  @override
+  String get validationBankAccountInvalid =>
+      'Enter a valid account number (9 to 18 digits).';
+
+  @override
+  String get businessNameLabel => 'Business name';
+
+  @override
+  String get setupTitle => 'Business setup';
+
+  @override
+  String get setupHeading => 'Welcome! Let\'s set up your business';
+
+  @override
+  String get setupSubtitle =>
+      'Your business name appears on slips, challans and reports. You can change it any time in Settings.';
+
+  @override
+  String get setupNameHint => 'e.g. Shree Ganesh Garments';
+
+  @override
+  String get setupStartAction => 'Save and start';
+
+  @override
+  String get setupSavedSuccess => 'Business setup saved.';
+
+  @override
+  String get setupMoreLaterHint =>
+      'GST, bank, UPI, address and logo can be added later in Settings → Business Profile.';
+
+  @override
+  String get setupRestoreLink =>
+      'Already use the app? Sign in to restore your data';
+
+  @override
+  String get mapPickerTitle => 'Pick address on map';
+
+  @override
+  String get mapMyLocationAction => 'My location';
+
+  @override
+  String get mapFindingAddress => 'Finding address…';
+
+  @override
+  String get mapAddressNotFound =>
+      'No address found here. Map needs internet; you can type the address instead.';
+
+  @override
+  String get mapDragHint => 'Drag the map to place the pin on your workshop.';
+
+  @override
+  String get mapUseAddressAction => 'Use this address';
+
+  @override
+  String get mapLocationServiceOff => 'Turn on location (GPS) and try again.';
+
+  @override
+  String get mapLocationDenied =>
+      'Location permission was not given. Drag the map instead.';
+
+  @override
+  String get mapLocationUnavailable =>
+      'Could not read your location. Drag the map instead.';
+
+  @override
+  String get profileSectionBusiness => 'Business';
+
+  @override
+  String get profileSectionTax => 'Tax & registration';
+
+  @override
+  String get profileSectionContact => 'Contact & address';
+
+  @override
+  String get profileSectionBank => 'Bank & UPI';
+
+  @override
+  String get profileSectionBranding => 'Documents & branding';
+
+  @override
+  String get profileSectionDone => 'Done';
+
+  @override
+  String get profileCompleteDone => 'Profile complete';
+
+  @override
+  String get profileMissingTitle => 'Still missing — tap to fill:';
+
+  @override
+  String get businessTypeLabel => 'Business type';
+
+  @override
+  String get businessTypeManufacturer => 'Manufacturer (own goods)';
+
+  @override
+  String get businessTypeJobWorker => 'Job worker (work for others)';
+
+  @override
+  String get businessTypeBoth => 'Both';
+
+  @override
+  String get businessGstinLabel => 'GSTIN';
+
+  @override
+  String get businessPanLabel => 'PAN';
+
+  @override
+  String get businessUdyamLabel => 'Udyam / MSME number';
+
+  @override
+  String get businessGstinAutofilled => 'State and PAN filled from GSTIN.';
+
+  @override
+  String get businessWhatsappLabel => 'WhatsApp number';
+
+  @override
+  String get businessEmailLabel => 'Email';
+
+  @override
+  String get businessCityLabel => 'City / town';
+
+  @override
+  String get businessStateLabel => 'State';
+
+  @override
+  String get businessPinCodeLabel => 'PIN code';
+
+  @override
+  String get businessPickOnMap => 'Pick address on map';
+
+  @override
+  String get businessMapPinSaved => 'Map pin';
+
+  @override
+  String get businessMapPinRemove => 'Remove pin';
+
+  @override
+  String get confirmFieldLocation => 'Map location';
+
+  @override
+  String get businessBankAccountNameLabel => 'Account holder name';
+
+  @override
+  String get businessBankAccountNoLabel => 'Account number';
+
+  @override
+  String get businessBankIfscLabel => 'IFSC code';
+
+  @override
+  String get businessBankNameLabel => 'Bank name & branch';
+
+  @override
+  String get businessUpiLabel => 'UPI ID';
+
+  @override
+  String get businessLogoLabel => 'Logo';
+
+  @override
+  String get businessLogoAdd => 'Add logo';
+
+  @override
+  String get businessLogoChange => 'Change logo';
+
+  @override
+  String get businessLogoRemove => 'Remove logo';
+
+  @override
+  String get businessLogoHint => 'The logo is shown on slips and challans.';
+
+  @override
+  String get businessChallanPrefixLabel => 'Challan number prefix';
+
+  @override
+  String get businessChallanPrefixHint => 'e.g. SG/ gives SG/0001';
+
+  @override
+  String get businessSlipFooterLabel => 'Footer note on slips';
+
+  @override
+  String get businessSlipFooterHint => 'e.g. Thank you for your business.';
+
+  @override
+  String profileCompletePercent(int percent) {
+    return 'Profile $percent% complete';
+  }
+
+  @override
+  String get businessProfileOwnerOnly =>
+      'Only the business owner can change these details.';
+
+  @override
+  String get businessGstinHint => 'e.g. 24ABCDE1234F1Z5';
+
+  @override
+  String get businessPanHint => 'e.g. ABCDE1234F';
+
+  @override
+  String get businessUdyamHint => 'e.g. UDYAM-GJ-01-1234567';
+
+  @override
+  String get businessIfscHint => 'e.g. SBIN0001234';
+
+  @override
+  String get businessUpiHint => 'e.g. name@bank';
 }

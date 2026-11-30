@@ -1,3 +1,4 @@
+import 'package:business_manager/core/utils/indian_states.dart';
 import 'package:business_manager/core/validation/validation_error.dart';
 import 'package:business_manager/features/security/domain/services/pin_hasher.dart';
 
@@ -737,6 +738,94 @@ abstract final class AppValidators {
       );
     }
     return const ValidationResult.valid();
+  }
+
+  static final RegExp _gstinPattern = RegExp(
+    r'^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$',
+  );
+  static final RegExp _panPattern = RegExp(r'^[A-Z]{5}\d{4}[A-Z]$');
+  static final RegExp _ifscPattern = RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$');
+  static final RegExp _pinCodePattern = RegExp(r'^[1-9]\d{5}$');
+  static final RegExp _upiPattern = RegExp(
+    r'^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$',
+  );
+  static final RegExp _udyamPattern = RegExp(r'^UDYAM-[A-Z]{2}-\d{2}-\d{7}$');
+  static final RegExp _bankAccountPattern = RegExp(r'^\d{9,18}$');
+
+  /// Optional GSTIN: 15-character format, a known state code and the
+  /// official check digit.
+  static ValidationResult gstinValidator(String? value) {
+    final v = value?.trim().toUpperCase() ?? '';
+    if (v.isEmpty) return const ValidationResult.valid();
+    if (!_gstinPattern.hasMatch(v) ||
+        !IndianStates.isValidCode(v.substring(0, 2)) ||
+        gstinCheckDigit(v.substring(0, 14)) != v[14]) {
+      return const ValidationResult.invalid(ValidationErrorCode.invalidGstin);
+    }
+    return const ValidationResult.valid();
+  }
+
+  /// GSTIN check digit (mod-36 weighted sum over the first 14 characters).
+  static String gstinCheckDigit(String first14) {
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    var sum = 0;
+    for (var i = 0; i < 14; i++) {
+      final value = chars.indexOf(first14[i]);
+      final product = value * (i.isEven ? 1 : 2);
+      sum += product ~/ 36 + product % 36;
+    }
+    return chars[(36 - sum % 36) % 36];
+  }
+
+  /// Optional PAN (`ABCDE1234F`).
+  static ValidationResult panValidator(String? value) =>
+      _optionalPattern(value, _panPattern, ValidationErrorCode.invalidPan);
+
+  /// Optional bank IFSC (`SBIN0001234`).
+  static ValidationResult ifscValidator(String? value) =>
+      _optionalPattern(value, _ifscPattern, ValidationErrorCode.invalidIfsc);
+
+  /// Optional 6-digit Indian PIN code.
+  static ValidationResult pinCodeValidator(String? value) => _optionalPattern(
+    value,
+    _pinCodePattern,
+    ValidationErrorCode.invalidPinCode,
+    upperCase: false,
+  );
+
+  /// Optional UPI ID (`name@bank`).
+  static ValidationResult upiIdValidator(String? value) => _optionalPattern(
+    value,
+    _upiPattern,
+    ValidationErrorCode.invalidUpiId,
+    upperCase: false,
+  );
+
+  /// Optional Udyam registration number (`UDYAM-GJ-01-1234567`).
+  static ValidationResult udyamValidator(String? value) =>
+      _optionalPattern(value, _udyamPattern, ValidationErrorCode.invalidUdyam);
+
+  /// Optional bank account number (9 to 18 digits).
+  static ValidationResult bankAccountValidator(String? value) =>
+      _optionalPattern(
+        value,
+        _bankAccountPattern,
+        ValidationErrorCode.invalidBankAccount,
+        upperCase: false,
+      );
+
+  static ValidationResult _optionalPattern(
+    String? value,
+    RegExp pattern,
+    ValidationErrorCode code, {
+    bool upperCase = true,
+  }) {
+    var v = value?.trim() ?? '';
+    if (v.isEmpty) return const ValidationResult.valid();
+    if (upperCase) v = v.toUpperCase();
+    return pattern.hasMatch(v)
+        ? const ValidationResult.valid()
+        : ValidationResult.invalid(code);
   }
 
   /// Validates 4- or 6-digit numeric App PIN format.

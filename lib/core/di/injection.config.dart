@@ -58,6 +58,8 @@ import 'package:business_manager/features/business_profile/domain/repositories/b
     as _i521;
 import 'package:business_manager/features/business_profile/presentation/bloc/business_profile_cubit.dart'
     as _i1018;
+import 'package:business_manager/features/business_profile/presentation/business_setup_status.dart'
+    as _i348;
 import 'package:business_manager/features/cashbook/data/repositories/cashbook_repository_impl.dart'
     as _i267;
 import 'package:business_manager/features/cashbook/domain/repositories/cashbook_repository.dart'
@@ -360,6 +362,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i516.AppConfig>(),
       ),
     );
+    gh.lazySingleton<_i521.BusinessProfileRepository>(
+      () => _i930.BusinessProfileRepositoryImpl(
+        gh<_i177.AppDatabase>(),
+        gh<_i665.DatabaseTransactionRunner>(),
+        gh<_i656.IdGenerator>(),
+        gh<_i586.MediaStorageService>(),
+      ),
+    );
     gh.lazySingleton<_i605.SyncEngine>(
       () => _i605.SyncEngine(
         gh<_i177.AppDatabase>(),
@@ -406,6 +416,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i656.IdGenerator>(),
       ),
     );
+    gh.lazySingleton<_i348.BusinessSetupStatus>(
+      () => _i348.BusinessSetupStatus(gh<_i521.BusinessProfileRepository>()),
+    );
+    gh.factory<_i1018.BusinessProfileCubit>(
+      () => _i1018.BusinessProfileCubit(gh<_i521.BusinessProfileRepository>()),
+    );
     gh.lazySingleton<_i1048.GuideCubit>(
       () => _i1048.GuideCubit(
         gh<_i339.GuidePreferencesRepository>(),
@@ -434,13 +450,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i926.ProcessRepository>(
       () => _i658.ProcessRepositoryImpl(
-        gh<_i177.AppDatabase>(),
-        gh<_i665.DatabaseTransactionRunner>(),
-        gh<_i656.IdGenerator>(),
-      ),
-    );
-    gh.lazySingleton<_i521.BusinessProfileRepository>(
-      () => _i930.BusinessProfileRepositoryImpl(
         gh<_i177.AppDatabase>(),
         gh<_i665.DatabaseTransactionRunner>(),
         gh<_i656.IdGenerator>(),
@@ -514,9 +523,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i198.DailySummaryCubit>(
       () => _i198.DailySummaryCubit(gh<_i617.ReportsRepository>()),
-    );
-    gh.factory<_i1018.BusinessProfileCubit>(
-      () => _i1018.BusinessProfileCubit(gh<_i521.BusinessProfileRepository>()),
     );
     gh.lazySingleton<_i1058.ProcessRoutingRepository>(
       () => _i877.ProcessRoutingRepositoryImpl(

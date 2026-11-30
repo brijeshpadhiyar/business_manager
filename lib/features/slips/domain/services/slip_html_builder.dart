@@ -42,6 +42,40 @@ final class SlipHtmlBuilder {
     }
 
     final isParty = slip.type.isPartySlip;
+
+    final logo = slip.businessLogo;
+    final logoHtml = logo == null || logo.isEmpty
+        ? ''
+        : '<img class="logo" alt="" src="data:${slip.businessLogoMime ?? 'image/png'};base64,${base64Encode(logo)}" />';
+    final metaLines = <String>[
+      if (slip.businessAddress?.trim().isNotEmpty ?? false)
+        _e(slip.businessAddress!.trim()),
+      [
+        if (slip.businessPhone?.trim().isNotEmpty ?? false)
+          _e(slip.businessPhone!.trim()),
+        if (slip.businessGstin?.trim().isNotEmpty ?? false)
+          'GSTIN ${_e(slip.businessGstin!.trim())}',
+      ].join(' • '),
+    ].where((l) => l.isNotEmpty);
+    final shopMetaHtml = metaLines
+        .map((l) => '<div class="shop-meta">$l</div>')
+        .join();
+    final payLines = <String>[
+      if (isParty && (slip.businessBankDetails?.isNotEmpty ?? false))
+        '${isGu ? 'બેંક' : 'Bank'}: ${_e(slip.businessBankDetails!)}',
+      if (isParty && (slip.businessUpiId?.isNotEmpty ?? false))
+        'UPI: ${_e(slip.businessUpiId!)}',
+    ];
+    final payHtml = payLines.isEmpty
+        ? ''
+        : '<div class="pay"><strong>${isGu ? 'ચુકવણી વિગત' : 'Pay to'}</strong>'
+              '${payLines.map((l) => '<div>$l</div>').join()}</div>';
+    final mapHtml = slip.businessMapUrl == null
+        ? ''
+        : '<div class="notes"><a href="${_e(slip.businessMapUrl!)}">${isGu ? 'રસ્તો જુઓ (Google Maps)' : 'Get directions (Google Maps)'}</a></div>';
+    final footerNoteHtml = slip.footerNote?.trim().isNotEmpty ?? false
+        ? '<div class="notes">${_e(slip.footerNote!.trim())}</div>'
+        : '';
     final balanceLabel = slip.outstandingPayablePaise > 0
         ? (isParty
               ? (isGu ? 'બાકી લેણાં' : 'Receivable Due')
@@ -101,6 +135,22 @@ final class SlipHtmlBuilder {
     align-items: center;
   }
   .shop { font-size: 16px; font-weight: 700; margin: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    background: #FFFFFF;
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .pay {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px dashed #4F46E5;
+    border-radius: 6px;
+    font-size: 10px;
+  }
   .shop-meta { font-size: 9.5px; opacity: 0.9; margin-top: 2px; }
   .badge {
     background: #059669;
@@ -176,9 +226,12 @@ final class SlipHtmlBuilder {
 <body>
   <div class="slip">
     <div class="banner">
-      <div>
-        <p class="shop">${_e(shop)}</p>
-        ${slip.businessPhone != null && slip.businessPhone!.isNotEmpty ? '<div class="shop-meta">${_e(slip.businessPhone!)}</div>' : ''}
+      <div class="brand">
+        $logoHtml
+        <div>
+          <p class="shop">${_e(shop)}</p>
+          $shopMetaHtml
+        </div>
       </div>
       <div class="badge">${_e(title)}</div>
     </div>
@@ -218,6 +271,9 @@ final class SlipHtmlBuilder {
         <strong>${_e(balanceValue)}</strong>
       </div>
       ${slip.notes != null && slip.notes!.trim().isNotEmpty ? '<div class="notes"><strong>${isGu ? 'નોંધ' : 'Notes'}:</strong> ${_e(slip.notes!.trim())}</div>' : ''}
+      $payHtml
+      $mapHtml
+      $footerNoteHtml
       <div class="footer">
         <span>StitchFlow • ${isGu ? 'ઓફલાઇન રસીદ' : 'Offline Slip'}</span>
         <span>${isGu ? 'સહી: ______________' : 'Signature: ______________'}</span>

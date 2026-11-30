@@ -148,6 +148,10 @@ abstract final class AppIcons {
   static const IconData brand = StitchIcons.process;
   static const IconData phone = Icons.phone_rounded;
   static const IconData location = Icons.location_on_rounded;
+  static const IconData myLocation = Icons.my_location_rounded;
+  static const IconData map = Icons.map_rounded;
+  static const IconData tax = Icons.receipt_long_rounded;
+  static const IconData upi = Icons.qr_code_2_rounded;
   static const IconData camera = Icons.photo_camera_rounded;
   static const IconData gallery = Icons.photo_library_rounded;
   static const IconData imageError = Icons.broken_image_rounded;
@@ -248,6 +252,10 @@ abstract final class AppIcons {
 
   /// Every registry entry by name, for the showcase grid.
   static const Map<String, IconData> catalogue = {
+    'myLocation': myLocation,
+    'map': map,
+    'tax': tax,
+    'upi': upi,
     'lot': lot,
     'lotAdd': lotAdd,
     'designs': designs,

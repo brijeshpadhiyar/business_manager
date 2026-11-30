@@ -63,6 +63,9 @@ import 'package:business_manager/features/workers/presentation/pages/worker_assi
 import 'package:business_manager/features/workers/presentation/pages/worker_detail_page.dart';
 import 'package:business_manager/features/workers/presentation/pages/worker_form_page.dart';
 import 'package:business_manager/features/workers/presentation/pages/worker_list_page.dart';
+import 'package:business_manager/features/business_profile/presentation/business_setup_status.dart';
+import 'package:business_manager/features/business_profile/presentation/pages/business_setup_page.dart';
+import 'package:business_manager/core/di/injection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,11 +76,36 @@ GoRouter createAppRouter(AppConfig config) {
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
   final tabRefreshBus = PrimaryTabRefreshBus();
+  final setupStatus = getIt<BusinessSetupStatus>();
+  if (setupStatus.isConfigured == null) setupStatus.refresh();
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: RoutePaths.home,
+    refreshListenable: setupStatus,
+    // First launch: keep the user on business setup until a name is saved.
+    // Sign-in stays open so an existing user can restore from the cloud.
+    redirect: (context, state) {
+      final configured = setupStatus.isConfigured;
+      if (configured == null) return null;
+      final path = state.uri.path;
+      if (!configured) {
+        return path == RoutePaths.businessSetup ||
+                path == RoutePaths.authLogin
+            ? null
+            : RoutePaths.businessSetup;
+      }
+      return path == RoutePaths.businessSetup ? RoutePaths.home : null;
+    },
     routes: [
+      GoRoute(
+        path: RoutePaths.businessSetup,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => AppMotion.buildPage(
+          state: state,
+          child: const BusinessSetupPage(),
+        ),
+      ),
       ShellRoute(
         navigatorKey: shellNavigatorKey,
         builder: (context, state, child) => StitchFlowShellScaffold(

@@ -63,6 +63,13 @@ enum ValidationErrorCode {
   invalidPin,
   recoveryKeyRequired,
   invalidRecoveryKey,
+  invalidGstin,
+  invalidPan,
+  invalidIfsc,
+  invalidPinCode,
+  invalidUpiId,
+  invalidUdyam,
+  invalidBankAccount,
 }
 
 /// Pure Dart validation outcome returned by `AppValidators`.

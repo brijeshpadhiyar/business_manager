@@ -57,6 +57,14 @@ abstract final class ValidationLocalizer {
         l10n.validationRecoveryKeyRequired,
       ValidationErrorCode.invalidRecoveryKey =>
         l10n.securityRecoveryKeyInvalidError,
+      ValidationErrorCode.invalidGstin => l10n.validationGstinInvalid,
+      ValidationErrorCode.invalidPan => l10n.validationPanInvalid,
+      ValidationErrorCode.invalidIfsc => l10n.validationIfscInvalid,
+      ValidationErrorCode.invalidPinCode => l10n.validationPinCodeInvalid,
+      ValidationErrorCode.invalidUpiId => l10n.validationUpiInvalid,
+      ValidationErrorCode.invalidUdyam => l10n.validationUdyamInvalid,
+      ValidationErrorCode.invalidBankAccount =>
+        l10n.validationBankAccountInvalid,
     };
   }
 
@@ -138,6 +146,14 @@ abstract final class ValidationLocalizer {
       'business_name_required' ||
       'process_name_required' => l10n.validationRequired,
       'mobile_invalid_indian' => l10n.validationMobileInvalidIndian,
+      'gstin_invalid' => l10n.validationGstinInvalid,
+      'pan_invalid' => l10n.validationPanInvalid,
+      'ifsc_invalid' => l10n.validationIfscInvalid,
+      'pin_code_invalid' => l10n.validationPinCodeInvalid,
+      'upi_invalid' => l10n.validationUpiInvalid,
+      'udyam_invalid' => l10n.validationUdyamInvalid,
+      'bank_account_invalid' => l10n.validationBankAccountInvalid,
+      'email_invalid' => l10n.validationEmailInvalid,
       'mobile_invalid_chars' => l10n.validationMobileInvalidChars,
       'mobile_invalid_international' =>
         l10n.validationMobileInvalidInternational,

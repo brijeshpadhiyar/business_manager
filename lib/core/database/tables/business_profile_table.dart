@@ -22,6 +22,31 @@ class BusinessProfiles extends Table {
   )();
   TextColumn get defaultBillingMode =>
       text().withDefault(const Constant('RECEIVED_QTY'))();
+
+  // v14: first-run setup flag and extended profile details.
+  /// 1 once the owner has completed first-launch setup.
+  IntColumn get isConfigured => integer().withDefault(const Constant(0))();
+  TextColumn get businessType => text().nullable()();
+  TextColumn get gstin => text().nullable()();
+  TextColumn get pan => text().nullable()();
+  TextColumn get udyamNo => text().nullable()();
+  TextColumn get email => text().nullable()();
+  TextColumn get whatsapp => text().nullable()();
+  TextColumn get city => text().nullable()();
+
+  /// Two-digit GST state code, e.g. '24' for Gujarat.
+  TextColumn get stateCode => text().nullable()();
+  TextColumn get pinCode => text().nullable()();
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
+  TextColumn get bankAccountName => text().nullable()();
+  TextColumn get bankAccountNo => text().nullable()();
+  TextColumn get bankIfsc => text().nullable()();
+  TextColumn get bankName => text().nullable()();
+  TextColumn get upiId => text().nullable()();
+  TextColumn get challanPrefix => text().nullable()();
+  TextColumn get slipFooter => text().nullable()();
+
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

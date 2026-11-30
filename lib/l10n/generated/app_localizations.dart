@@ -293,7 +293,7 @@ abstract class AppLocalizations {
   /// No description provided for @businessProfileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Configure your workshop details separately from the StitchFlow app name.'**
+  /// **'Details printed on your slips, challans and reports.'**
   String get businessProfileSubtitle;
 
   /// No description provided for @businessNameEnLabel.
@@ -2249,7 +2249,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBusinessSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Workshop names in English & Gujarati, owner, phone, address, and default billing.'**
+  /// **'Business name, GST, contact & address, bank & UPI, logo and default billing.'**
   String get settingsBusinessSubtitle;
 
   /// No description provided for @settingsStockLabourTitle.
@@ -9613,6 +9613,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assigned (default rate)'**
   String get confirmAssignedDefaultRate;
+
+  /// No description provided for @validationGstinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 15-character GSTIN.'**
+  String get validationGstinInvalid;
+
+  /// No description provided for @validationPanInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid PAN (e.g. ABCDE1234F).'**
+  String get validationPanInvalid;
+
+  /// No description provided for @validationIfscInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid IFSC (e.g. SBIN0001234).'**
+  String get validationIfscInvalid;
+
+  /// No description provided for @validationPinCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 6-digit PIN code.'**
+  String get validationPinCodeInvalid;
+
+  /// No description provided for @validationUpiInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid UPI ID (e.g. name@bank).'**
+  String get validationUpiInvalid;
+
+  /// No description provided for @validationUdyamInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Udyam number (e.g. UDYAM-GJ-01-1234567).'**
+  String get validationUdyamInvalid;
+
+  /// No description provided for @validationBankAccountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid account number (9 to 18 digits).'**
+  String get validationBankAccountInvalid;
+
+  /// No description provided for @businessNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get businessNameLabel;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business setup'**
+  String get setupTitle;
+
+  /// No description provided for @setupHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! Let\'s set up your business'**
+  String get setupHeading;
+
+  /// No description provided for @setupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business name appears on slips, challans and reports. You can change it any time in Settings.'**
+  String get setupSubtitle;
+
+  /// No description provided for @setupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Shree Ganesh Garments'**
+  String get setupNameHint;
+
+  /// No description provided for @setupStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and start'**
+  String get setupStartAction;
+
+  /// No description provided for @setupSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Business setup saved.'**
+  String get setupSavedSuccess;
+
+  /// No description provided for @setupMoreLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GST, bank, UPI, address and logo can be added later in Settings → Business Profile.'**
+  String get setupMoreLaterHint;
+
+  /// No description provided for @setupRestoreLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Already use the app? Sign in to restore your data'**
+  String get setupRestoreLink;
+
+  /// No description provided for @mapPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick address on map'**
+  String get mapPickerTitle;
+
+  /// No description provided for @mapMyLocationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get mapMyLocationAction;
+
+  /// No description provided for @mapFindingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding address…'**
+  String get mapFindingAddress;
+
+  /// No description provided for @mapAddressNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No address found here. Map needs internet; you can type the address instead.'**
+  String get mapAddressNotFound;
+
+  /// No description provided for @mapDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the map to place the pin on your workshop.'**
+  String get mapDragHint;
+
+  /// No description provided for @mapUseAddressAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this address'**
+  String get mapUseAddressAction;
+
+  /// No description provided for @mapLocationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location (GPS) and try again.'**
+  String get mapLocationServiceOff;
+
+  /// No description provided for @mapLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was not given. Drag the map instead.'**
+  String get mapLocationDenied;
+
+  /// No description provided for @mapLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your location. Drag the map instead.'**
+  String get mapLocationUnavailable;
+
+  /// No description provided for @profileSectionBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get profileSectionBusiness;
+
+  /// No description provided for @profileSectionTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax & registration'**
+  String get profileSectionTax;
+
+  /// No description provided for @profileSectionContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact & address'**
+  String get profileSectionContact;
+
+  /// No description provided for @profileSectionBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank & UPI'**
+  String get profileSectionBank;
+
+  /// No description provided for @profileSectionBranding.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents & branding'**
+  String get profileSectionBranding;
+
+  /// No description provided for @profileSectionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get profileSectionDone;
+
+  /// No description provided for @profileCompleteDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile complete'**
+  String get profileCompleteDone;
+
+  /// No description provided for @profileMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing — tap to fill:'**
+  String get profileMissingTitle;
+
+  /// No description provided for @businessTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business type'**
+  String get businessTypeLabel;
+
+  /// No description provided for @businessTypeManufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer (own goods)'**
+  String get businessTypeManufacturer;
+
+  /// No description provided for @businessTypeJobWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Job worker (work for others)'**
+  String get businessTypeJobWorker;
+
+  /// No description provided for @businessTypeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get businessTypeBoth;
+
+  /// No description provided for @businessGstinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GSTIN'**
+  String get businessGstinLabel;
+
+  /// No description provided for @businessPanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN'**
+  String get businessPanLabel;
+
+  /// No description provided for @businessUdyamLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Udyam / MSME number'**
+  String get businessUdyamLabel;
+
+  /// No description provided for @businessGstinAutofilled.
+  ///
+  /// In en, this message translates to:
+  /// **'State and PAN filled from GSTIN.'**
+  String get businessGstinAutofilled;
+
+  /// No description provided for @businessWhatsappLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp number'**
+  String get businessWhatsappLabel;
+
+  /// No description provided for @businessEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get businessEmailLabel;
+
+  /// No description provided for @businessCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City / town'**
+  String get businessCityLabel;
+
+  /// No description provided for @businessStateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get businessStateLabel;
+
+  /// No description provided for @businessPinCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code'**
+  String get businessPinCodeLabel;
+
+  /// No description provided for @businessPickOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick address on map'**
+  String get businessPickOnMap;
+
+  /// No description provided for @businessMapPinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Map pin'**
+  String get businessMapPinSaved;
+
+  /// No description provided for @businessMapPinRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pin'**
+  String get businessMapPinRemove;
+
+  /// No description provided for @confirmFieldLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Map location'**
+  String get confirmFieldLocation;
+
+  /// No description provided for @businessBankAccountNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account holder name'**
+  String get businessBankAccountNameLabel;
+
+  /// No description provided for @businessBankAccountNoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get businessBankAccountNoLabel;
+
+  /// No description provided for @businessBankIfscLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC code'**
+  String get businessBankIfscLabel;
+
+  /// No description provided for @businessBankNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank name & branch'**
+  String get businessBankNameLabel;
+
+  /// No description provided for @businessUpiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get businessUpiLabel;
+
+  /// No description provided for @businessLogoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get businessLogoLabel;
+
+  /// No description provided for @businessLogoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add logo'**
+  String get businessLogoAdd;
+
+  /// No description provided for @businessLogoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change logo'**
+  String get businessLogoChange;
+
+  /// No description provided for @businessLogoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get businessLogoRemove;
+
+  /// No description provided for @businessLogoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo is shown on slips and challans.'**
+  String get businessLogoHint;
+
+  /// No description provided for @businessChallanPrefixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Challan number prefix'**
+  String get businessChallanPrefixLabel;
+
+  /// No description provided for @businessChallanPrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. SG/ gives SG/0001'**
+  String get businessChallanPrefixHint;
+
+  /// No description provided for @businessSlipFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer note on slips'**
+  String get businessSlipFooterLabel;
+
+  /// No description provided for @businessSlipFooterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Thank you for your business.'**
+  String get businessSlipFooterHint;
+
+  /// No description provided for @profileCompletePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile {percent}% complete'**
+  String profileCompletePercent(int percent);
+
+  /// No description provided for @businessProfileOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the business owner can change these details.'**
+  String get businessProfileOwnerOnly;
+
+  /// No description provided for @businessGstinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 24ABCDE1234F1Z5'**
+  String get businessGstinHint;
+
+  /// No description provided for @businessPanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ABCDE1234F'**
+  String get businessPanHint;
+
+  /// No description provided for @businessUdyamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. UDYAM-GJ-01-1234567'**
+  String get businessUdyamHint;
+
+  /// No description provided for @businessIfscHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. SBIN0001234'**
+  String get businessIfscHint;
+
+  /// No description provided for @businessUpiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. name@bank'**
+  String get businessUpiHint;
 }
 
 class _AppLocalizationsDelegate

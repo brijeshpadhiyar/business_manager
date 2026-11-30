@@ -13,13 +13,13 @@ import 'package:sqlite3/sqlite3.dart' as sq;
 
 void main() {
   test(
-    'Fresh v13 database installs all 37 tables, v13 indexes, sync triggers, and WORKSHOP_EXPENSE attachments',
+    'Fresh v14 database installs all 37 tables, v13 indexes, sync triggers, and WORKSHOP_EXPENSE attachments',
     () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
       await db.customSelect('SELECT 1').getSingle();
-      expect(DatabaseMigrationManager.currentSchemaVersion, 13);
+      expect(DatabaseMigrationManager.currentSchemaVersion, 14);
 
       final tables = await db
           .customSelect(

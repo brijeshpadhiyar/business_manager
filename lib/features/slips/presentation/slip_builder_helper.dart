@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:business_manager/core/di/injection.dart';
+import 'package:business_manager/core/utils/indian_states.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/business_profile/domain/entities/business_profile_entity.dart';
@@ -9,14 +12,62 @@ import 'package:business_manager/features/slips/domain/entities/slip_entities.da
 /// Builds [WorkerSlipData] payloads cleanly from operational domain models
 /// while fetching the live [BusinessProfileEntity] from DI.
 abstract final class SlipBuilderHelper {
-  static Future<BusinessProfileEntity?> _loadProfile() async {
-    if (!getIt.isRegistered<BusinessProfileRepository>()) return null;
+  static Future<(BusinessProfileEntity?, Uint8List?)> _loadBusiness() async {
+    if (!getIt.isRegistered<BusinessProfileRepository>()) return (null, null);
+    final repo = getIt<BusinessProfileRepository>();
     try {
-      return await getIt<BusinessProfileRepository>().getProfile();
+      final profile = await repo.getProfile();
+      Uint8List? logo;
+      try {
+        logo = await repo.readLogoBytes();
+      } catch (_) {
+        logo = null;
+      }
+      return (profile, logo);
     } catch (_) {
-      return null;
+      return (null, null);
     }
   }
+
+  /// Address, city, state and PIN on one line.
+  static String? _fullAddress(BusinessProfileEntity? p) {
+    if (p == null) return null;
+    final parts = <String>[
+      for (final v in [
+        p.address,
+        p.city,
+        IndianStates.byCode(p.stateCode)?.name,
+        p.pinCode,
+      ])
+        if (v != null && v.trim().isNotEmpty) v.trim(),
+    ];
+    return parts.isEmpty ? null : parts.join(', ');
+  }
+
+  static String? _bankLine(BusinessProfileEntity? p) {
+    if (p == null) return null;
+    final parts = <String>[
+      for (final v in [
+        p.bankAccountName,
+        p.bankAccountNo == null ? null : 'A/c ${p.bankAccountNo}',
+        p.bankIfsc == null ? null : 'IFSC ${p.bankIfsc}',
+        p.bankName,
+      ])
+        if (v != null && v.trim().isNotEmpty) v.trim(),
+    ];
+    return parts.isEmpty ? null : parts.join(' • ');
+  }
+
+  static String? _mapUrl(BusinessProfileEntity? p) =>
+      (p == null || !p.hasLocation)
+      ? null
+      : 'https://maps.google.com/?q=${p.latitude},${p.longitude}';
+
+  /// PNG files start with 0x89 'P'; everything else is treated as JPEG.
+  static String _logoMime(Uint8List bytes) =>
+      bytes.length > 1 && bytes[0] == 0x89 && bytes[1] == 0x50
+      ? 'image/png'
+      : 'image/jpeg';
 
   static Future<WorkerSlipData> buildStockIssueChallan({
     required String movementId,
@@ -32,7 +83,7 @@ abstract final class SlipBuilderHelper {
     int advanceCreditPaise = 0,
     String? notes,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final refShort = movementId.length > 8
         ? movementId.substring(0, 8).toUpperCase()
         : movementId.toUpperCase();
@@ -42,7 +93,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: workerName,
       transactionAtUtcMillis: transactionAtUtcMillis,
       items: [
@@ -78,7 +136,7 @@ abstract final class SlipBuilderHelper {
     int advanceCreditPaise = 0,
     String? notes,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final items = <SlipLineItem>[
       if (goodQty > 0)
         SlipLineItem(
@@ -113,7 +171,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: workerName,
       transactionAtUtcMillis: transactionAtUtcMillis,
       items: items.isEmpty
@@ -144,7 +209,7 @@ abstract final class SlipBuilderHelper {
     String? referenceNo,
     String? notes,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final refShort = (referenceNo != null && referenceNo.trim().isNotEmpty)
         ? referenceNo.trim()
         : 'PAY-${paymentId.length > 8 ? paymentId.substring(0, 8).toUpperCase() : paymentId.toUpperCase()}';
@@ -154,7 +219,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: workerName,
       workerPhone: workerPhone,
       transactionAtUtcMillis: transactionAtUtcMillis,
@@ -177,7 +249,7 @@ abstract final class SlipBuilderHelper {
     required List<WorkerLedgerLine> visibleLines,
     required int generatedAtUtcMillis,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final summary = detail.summary;
     final items = visibleLines
         .take(25)
@@ -198,7 +270,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: summary.workerName,
       workerPhone: summary.workerPhone,
       transactionAtUtcMillis: generatedAtUtcMillis,
@@ -216,7 +295,7 @@ abstract final class SlipBuilderHelper {
     int outstandingReceivablePaise = 0,
     int advanceCreditPaise = 0,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final c = view.challan;
     final items = [
       for (final item in view.items)
@@ -245,7 +324,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: view.partyName,
       workerPhone: view.partyPhone,
       transactionAtUtcMillis: c.transactionAt,
@@ -263,7 +349,7 @@ abstract final class SlipBuilderHelper {
     required int outstandingReceivablePaise,
     required int advanceCreditPaise,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final refShort = payment.id.length > 8
         ? payment.id.substring(0, 8).toUpperCase()
         : payment.id.toUpperCase();
@@ -273,7 +359,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: party.name,
       workerPhone: party.phone,
       transactionAtUtcMillis: payment.transactionAt,
@@ -297,7 +390,7 @@ abstract final class SlipBuilderHelper {
     String? periodLabelEn,
     String? periodLabelGu,
   }) async {
-    final profile = await _loadProfile();
+    final (profile, logo) = await _loadBusiness();
     final s = detail.summary;
     final items = detail.entries
         .where((e) => !e.isReversed)
@@ -321,7 +414,14 @@ abstract final class SlipBuilderHelper {
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
       businessPhone: profile?.phone,
-      businessAddress: profile?.address,
+      businessAddress: _fullAddress(profile),
+      businessGstin: profile?.gstin,
+      businessUpiId: profile?.upiId,
+      businessBankDetails: _bankLine(profile),
+      businessMapUrl: _mapUrl(profile),
+      businessLogo: logo,
+      businessLogoMime: logo == null ? null : _logoMime(logo),
+      footerNote: profile?.slipFooter,
       workerName: detail.party.name,
       workerPhone: detail.party.phone,
       transactionAtUtcMillis: DateTime.now().millisecondsSinceEpoch,

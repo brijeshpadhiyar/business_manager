@@ -60,7 +60,7 @@ void main() {
       baseDirectoryOverride: tempDir,
     );
 
-    profileRepo = BusinessProfileRepositoryImpl(db, tx, ids);
+    profileRepo = BusinessProfileRepositoryImpl(db, tx, ids, media);
     lotRepo = LotRepositoryImpl(db, tx, ids, media);
     procRepo = ProcessRepositoryImpl(db, tx, ids);
     workerRepo = WorkerRepositoryImpl(db, tx, ids);
@@ -86,10 +86,11 @@ void main() {
       // finalized Rule 1 & Rule 3 MUST prevent them from generating extra earnings.
       final profile = await profileRepo.getProfile();
       await profileRepo.updateProfile(
-        nameEn: profile.nameEn,
-        nameGu: profile.nameGu,
-        ownerName: 'Mahesh Owner',
-        defaultBillingMode: BillingMode.givenQty,
+        BusinessProfileInput(
+          name: profile.nameEn,
+          ownerName: 'Mahesh Owner',
+          defaultBillingMode: BillingMode.givenQty,
+        ),
       );
 
       final cutting = await procRepo.createProcess(
