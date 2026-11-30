@@ -21,9 +21,14 @@ import 'package:business_manager/core/design_system/app_icons.dart';
 
 /// Worker Profile Summary & Complete Worker Production Account page (Phase 3).
 final class WorkerDetailPage extends StatelessWidget {
-  const WorkerDetailPage({super.key, required this.workerId});
+  const WorkerDetailPage({
+    super.key,
+    required this.workerId,
+    this.embedded = false,
+  });
 
   final String workerId;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -37,15 +42,16 @@ final class WorkerDetailPage extends StatelessWidget {
               getIt<WorkerProductionHistoryCubit>()..loadWorker(workerId),
         ),
       ],
-      child: _WorkerDetailView(workerId: workerId),
+      child: _WorkerDetailView(workerId: workerId, embedded: embedded),
     );
   }
 }
 
 final class _WorkerDetailView extends StatelessWidget {
-  const _WorkerDetailView({required this.workerId});
+  const _WorkerDetailView({required this.workerId, required this.embedded});
 
   final String workerId;
+  final bool embedded;
 
   Future<void> _confirmToggleActive(
     BuildContext context,
@@ -80,12 +86,14 @@ final class _WorkerDetailView extends StatelessWidget {
         if (state.status == WorkerDetailStatus.loading ||
             state.status == WorkerDetailStatus.initial) {
           return AppScaffold(
+            embedded: embedded,
             title: l10n.workerDetailsHeading,
             body: const AppLoader(),
           );
         }
         if (state.status == WorkerDetailStatus.error || state.detail == null) {
           return AppScaffold(
+            embedded: embedded,
             title: l10n.workerDetailsHeading,
             body: AppErrorView(
               title: l10n.errorUnexpected,
@@ -101,6 +109,7 @@ final class _WorkerDetailView extends StatelessWidget {
         final worker = detail.worker;
 
         return AppScaffold(
+          embedded: embedded,
           title: worker.name,
           actions: [
             AppIconButton(
@@ -178,10 +187,11 @@ final class _WorkerDetailView extends StatelessWidget {
                       '${l10n.createdAtLabel}: ${IstDateTimeHelper.formatIstDateTime(worker.createdAt, locale: localeCode)}',
                       variant: AppTextVariant.bodySmall,
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const AppGap.md(),
                     Wrap(
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         GuideTarget(
                           id: GuideTargetId.workerDetailAssignments,
@@ -223,32 +233,53 @@ final class _WorkerDetailView extends StatelessWidget {
                           child: AppButton(
                             label: l10n.accountingOpenLedgerAction,
                             icon: AppIcons.accounting,
-                            variant: AppButtonVariant.secondary,
+                            variant: AppButtonVariant.outlined,
                             onPressed: () => context.push(
                               RoutePaths.workerLedger(worker.id),
                             ),
                           ),
                         ),
-                        AppButton(
-                          label: l10n.accountingRecordPaymentAction,
-                          icon: AppIcons.payment,
-                          variant: AppButtonVariant.outlined,
-                          onPressed: () => context.push(
-                            RoutePaths.paymentCreate(workerId: worker.id),
-                          ),
-                        ),
-                        AppButton(
-                          label: worker.isActive
-                              ? l10n.workerDeactivateAction
-                              : l10n.workerActivateAction,
-                          icon: worker.isActive
-                              ? AppIcons.workerInactive
-                              : AppIcons.worker,
-                          variant: worker.isActive
-                              ? AppButtonVariant.destructive
-                              : AppButtonVariant.outlined,
-                          onPressed: () =>
-                              _confirmToggleActive(context, worker),
+                        AppActionOverflowMenu(
+                          items: [
+                            AppOverflowMenuItem(
+                              id: 'pay',
+                              label: l10n.accountingRecordPaymentAction,
+                              icon: AppIcons.payment,
+                            ),
+                            AppOverflowMenuItem(
+                              id: 'edit',
+                              label: l10n.workerEditAction,
+                              icon: AppIcons.edit,
+                            ),
+                            AppOverflowMenuItem(
+                              id: 'toggleActive',
+                              label: worker.isActive
+                                  ? l10n.workerDeactivateAction
+                                  : l10n.workerActivateAction,
+                              icon: worker.isActive
+                                  ? AppIcons.workerInactive
+                                  : AppIcons.worker,
+                              isDestructive: worker.isActive,
+                            ),
+                          ],
+                          onSelected: (id) async {
+                            if (id == 'pay') {
+                              await context.push(
+                                RoutePaths.paymentCreate(workerId: worker.id),
+                              );
+                            } else if (id == 'edit') {
+                              await context.push(
+                                RoutePaths.workerEdit(worker.id),
+                              );
+                              if (context.mounted) {
+                                await context
+                                    .read<WorkerDetailCubit>()
+                                    .loadWorker(worker.id);
+                              }
+                            } else if (id == 'toggleActive') {
+                              await _confirmToggleActive(context, worker);
+                            }
+                          },
                         ),
                       ],
                     ),

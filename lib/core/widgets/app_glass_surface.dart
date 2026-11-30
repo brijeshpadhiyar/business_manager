@@ -92,53 +92,105 @@ final class AppGlassSurface extends StatelessWidget {
 
     final resolvedColor =
         tintColor ?? (isFull ? tokens.glassFill : tokens.glassFillStrong);
+    final baseBorderColor =
+        borderColor ?? (isFull ? tokens.glassBorder : tokens.surfaceBorder);
 
-    final BoxDecoration boxDecoration = BoxDecoration(
-      color: gradient == null ? resolvedColor : null,
-      gradient: gradient,
-      borderRadius: resolvedRadius,
-      border: Border.all(color: borderColor ?? tokens.glassBorder),
-      boxShadow: elevated ? (isFull ? shadows.md : shadows.sm) : null,
-    );
+    Widget buildSurface({required bool hovered, required bool focused}) {
+      final colorScheme = Theme.of(context).colorScheme;
+      final activeBorder = focused
+          ? colorScheme.primary
+          : hovered
+          ? Color.lerp(baseBorderColor, colorScheme.primary, 0.45)!
+          : baseBorderColor;
+      final List<BoxShadow>? activeShadows = focused
+          ? [...?(elevated ? (isFull ? shadows.md : shadows.sm) : null), ...shadows.focus]
+          : (elevated ? (isFull ? shadows.md : shadows.sm) : null);
 
-    Widget body;
-    if (useRealBlur) {
-      body = DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: resolvedRadius,
-          boxShadow: elevated ? shadows.md : null,
+      final BoxDecoration boxDecoration = BoxDecoration(
+        color: gradient == null ? resolvedColor : null,
+        gradient: gradient,
+        borderRadius: resolvedRadius,
+        border: Border.all(
+          color: activeBorder,
+          width: focused ? 1.5 : 1,
         ),
-        child: ClipRRect(
-          borderRadius: resolvedRadius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: effectiveSigma,
-              sigmaY: effectiveSigma,
-            ),
-            backdropGroupKey: backdropKey,
-            child: DecoratedBox(
-              decoration: boxDecoration.copyWith(boxShadow: const []),
-              child: innerMaterial,
+        boxShadow: activeShadows,
+      );
+
+      Widget body;
+      if (useRealBlur) {
+        body = DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: resolvedRadius,
+            boxShadow: activeShadows,
+          ),
+          child: ClipRRect(
+            borderRadius: resolvedRadius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: effectiveSigma,
+                sigmaY: effectiveSigma,
+              ),
+              backdropGroupKey: backdropKey,
+              child: DecoratedBox(
+                decoration: boxDecoration.copyWith(boxShadow: const []),
+                child: innerMaterial,
+              ),
             ),
           ),
-        ),
-      );
-    } else {
-      body = DecoratedBox(
-        decoration: boxDecoration,
-        child: innerMaterial,
-      );
+        );
+      } else {
+        body = DecoratedBox(
+          decoration: boxDecoration,
+          child: innerMaterial,
+        );
+      }
+
+      if (useRepaintBoundary) {
+        body = RepaintBoundary(child: body);
+      }
+      if (onTap != null && enablePressScale) {
+        body = AppPressable(pressedScale: 0.982, child: body);
+      }
+      return body;
     }
 
-    Widget container = body;
-    if (useRepaintBoundary) {
-      container = RepaintBoundary(child: container);
+    if (onTap == null) {
+      return buildSurface(hovered: false, focused: false);
     }
 
-    if (onTap != null && enablePressScale) {
-      container = AppPressable(pressedScale: 0.982, child: container);
-    }
+    return _InteractiveGlassDecorator(
+      builder: (hovered, focused) =>
+          buildSurface(hovered: hovered, focused: focused),
+    );
+  }
+}
 
-    return container;
+final class _InteractiveGlassDecorator extends StatefulWidget {
+  const _InteractiveGlassDecorator({required this.builder});
+
+  final Widget Function(bool hovered, bool focused) builder;
+
+  @override
+  State<_InteractiveGlassDecorator> createState() =>
+      _InteractiveGlassDecoratorState();
+}
+
+final class _InteractiveGlassDecoratorState
+    extends State<_InteractiveGlassDecorator> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusableActionDetector(
+      onShowHoverHighlight: (v) {
+        if (_hovered != v) setState(() => _hovered = v);
+      },
+      onShowFocusHighlight: (v) {
+        if (_focused != v) setState(() => _focused = v);
+      },
+      child: widget.builder(_hovered, _focused),
+    );
   }
 }

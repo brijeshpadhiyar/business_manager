@@ -1,6 +1,5 @@
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
-import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
@@ -73,118 +72,139 @@ final class _ReportsViewState extends State<_ReportsView> {
       builder: (context, state) {
         final cubit = context.read<ReportsCubit>();
 
+        final d = context.density;
         return AppScaffold(
-          title: l10n.reportsHeading,
+          scrollMode: AppScrollMode.collapsible,
           contentWidth: AppContentWidth.wide,
-          actions: [
-            GuideTarget(
-              id: GuideTargetId.reportsExportAction,
-              child: AppIconButton(
-                icon: AppIcons.share,
-                tooltip: l10n.reportExportAction,
-                onPressed: state.bundle == null || state.isExporting
-                    ? null
-                    : () => ReportExportSheet.show(
-                        context,
-                        cubit: cubit,
-                        state: state,
-                      ),
-              ),
-            ),
-            AppIconButton(
-              icon: AppIcons.refresh,
-              tooltip: l10n.actionRetry,
-              onPressed: () => cubit.loadReports(),
-            ),
-          ],
-          padding: EdgeInsets.zero,
-          body: ListView(
-            padding: context.density.screenAll,
-            children: [
-              const ScreenFirstVisitHint(screenId: GuideScreenId.reports),
+          onRefresh: () => cubit.loadReports(),
+          header: AppCollapsibleHeader(
+            title: l10n.reportsHeading,
+            expandedHeight: 108,
+            actions: [
               GuideTarget(
-                id: GuideTargetId.reportsFilterBar,
-                child: AppMotionEntrance(
-                  index: 0,
-                  child: ReportFilterBar(
-                    state: state,
-                    searchController: _searchCtrl,
-                  ),
-                ),
-              ),
-              const AppGap.md(),
-              GuideTarget(
-                id: GuideTargetId.reportsCategories,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final (cat, label) in categories) ...[
-                        AppChip(
-                          label: label,
-                          selected: state.category == cat,
-                          onSelected: (_) => cubit.selectCategory(cat),
+                id: GuideTargetId.reportsExportAction,
+                child: AppIconButton(
+                  icon: AppIcons.share,
+                  tooltip: l10n.reportExportAction,
+                  onPressed: state.bundle == null || state.isExporting
+                      ? null
+                      : () => ReportExportSheet.show(
+                          context,
+                          cubit: cubit,
+                          state: state,
                         ),
-                        const AppGap.hXs(),
-                      ],
-                    ],
-                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              if (state.isExporting) ...[
-                const AppProgressBar(),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              KeyedSubtree(
-                key: ValueKey<(ReportsStatus, ReportCategory)>((
-                  state.status,
-                  state.category,
-                )),
-                child:
-                    state.status == ReportsStatus.initial ||
-                        state.status == ReportsStatus.loading
-                    ? const AppSkeletonList(itemCount: 4)
-                    : state.status == ReportsStatus.error ||
-                          state.bundle == null
-                    ? AppErrorView(
-                        title: l10n.errorUnexpected,
-                        message: state.errorMessage,
-                        retryLabel: l10n.actionRetry,
-                        onRetry: () => cubit.loadReports(),
-                      )
-                    : switch (state.category) {
-                        ReportCategory.dailyWorkshop =>
-                          ReportsDailyCategoryView(
-                            bundle: state.bundle!,
-                            localeCode: localeCode,
-                          ),
-                        ReportCategory.workerPerformance =>
-                          ReportsWorkersCategoryView(bundle: state.bundle!),
-                        ReportCategory.processPerformance =>
-                          ReportsProcessesCategoryView(bundle: state.bundle!),
-                        ReportCategory.inventory =>
-                          ReportsInventoryCategoryView(
-                            state: state,
-                            section: state.bundle!.inventory,
-                            localeCode: localeCode,
-                          ),
-                        ReportCategory.labourFinancial =>
-                          ReportsFinancialCategoryView(
-                            state: state,
-                            section: state.bundle!.financial,
-                            localeCode: localeCode,
-                          ),
-                        ReportCategory.businessInsights =>
-                          ReportsInsightsCategoryView(bundle: state.bundle!),
-                        ReportCategory.partiesAndPnl =>
-                          ReportsPartiesPnlView(bundle: state.bundle!),
-                        ReportCategory.cashbookAndNetProfit =>
-                          ReportsCashbookPnlView(bundle: state.bundle!),
-                      },
+              AppIconButton(
+                icon: AppIcons.refresh,
+                tooltip: l10n.actionRetry,
+                onPressed: () => cubit.loadReports(),
               ),
             ],
           ),
+          pinnedHeaderHeight: 62,
+          pinnedHeader: Align(
+            alignment: Alignment.centerLeft,
+            child: GuideTarget(
+              id: GuideTargetId.reportsCategories,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (cat, label) in categories) ...[
+                      AppChip(
+                        label: label,
+                        selected: state.category == cat,
+                        onSelected: (_) => cubit.selectCategory(cat),
+                      ),
+                      const AppGap.hXs(),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          slivers: [
+            SliverPadding(
+              padding: d.screenAll,
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const ScreenFirstVisitHint(screenId: GuideScreenId.reports),
+                    GuideTarget(
+                      id: GuideTargetId.reportsFilterBar,
+                      child: AppMotionEntrance(
+                        index: 0,
+                        child: ReportFilterBar(
+                          state: state,
+                          searchController: _searchCtrl,
+                        ),
+                      ),
+                    ),
+                    const AppGap.md(),
+                    if (state.isExporting) ...[
+                      const AppProgressBar(),
+                      const AppGap.sm(),
+                    ],
+                    KeyedSubtree(
+                      key: ValueKey<(ReportsStatus, ReportCategory)>((
+                        state.status,
+                        state.category,
+                      )),
+                      child:
+                          state.status == ReportsStatus.initial ||
+                              state.status == ReportsStatus.loading
+                          ? const AppSkeletonList(itemCount: 4)
+                          : state.status == ReportsStatus.error ||
+                                state.bundle == null
+                          ? AppErrorView(
+                              title: l10n.errorUnexpected,
+                              message: state.errorMessage,
+                              retryLabel: l10n.actionRetry,
+                              onRetry: () => cubit.loadReports(),
+                            )
+                          : switch (state.category) {
+                              ReportCategory.dailyWorkshop =>
+                                ReportsDailyCategoryView(
+                                  bundle: state.bundle!,
+                                  localeCode: localeCode,
+                                ),
+                              ReportCategory.workerPerformance =>
+                                ReportsWorkersCategoryView(
+                                  bundle: state.bundle!,
+                                ),
+                              ReportCategory.processPerformance =>
+                                ReportsProcessesCategoryView(
+                                  bundle: state.bundle!,
+                                ),
+                              ReportCategory.inventory =>
+                                ReportsInventoryCategoryView(
+                                  state: state,
+                                  section: state.bundle!.inventory,
+                                  localeCode: localeCode,
+                                ),
+                              ReportCategory.labourFinancial =>
+                                ReportsFinancialCategoryView(
+                                  state: state,
+                                  section: state.bundle!.financial,
+                                  localeCode: localeCode,
+                                ),
+                              ReportCategory.businessInsights =>
+                                ReportsInsightsCategoryView(
+                                  bundle: state.bundle!,
+                                ),
+                              ReportCategory.partiesAndPnl =>
+                                ReportsPartiesPnlView(bundle: state.bundle!),
+                              ReportCategory.cashbookAndNetProfit =>
+                                ReportsCashbookPnlView(bundle: state.bundle!),
+                            },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

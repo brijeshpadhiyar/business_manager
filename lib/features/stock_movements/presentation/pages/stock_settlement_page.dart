@@ -2,7 +2,6 @@ import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
-import 'package:business_manager/core/design_system/app_typography.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/error/exceptions.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -21,7 +20,6 @@ import 'package:business_manager/features/security/presentation/widgets/security
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
 import 'package:business_manager/features/stock_movements/presentation/widgets/stock_settlement_sections.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -506,49 +504,67 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                                     : semantic.pendingContainer),
                           borderRadius: AppRadius.mdBorder,
                         ),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              isOverReturn
-                                  ? AppIcons.error
-                                  : (remainingAfter == 0
-                                        ? AppIcons.successOutline
-                                        : AppIcons.pending),
-                              size: 20,
-                              color: isOverReturn
-                                  ? semantic.damaged
-                                  : (remainingAfter == 0
-                                        ? semantic.goodStock
-                                        : semantic.pending),
+                            Row(
+                              children: [
+                                Icon(
+                                  isOverReturn
+                                      ? AppIcons.error
+                                      : (remainingAfter == 0
+                                            ? AppIcons.successOutline
+                                            : AppIcons.pending),
+                                  size: 20,
+                                  color: isOverReturn
+                                      ? semantic.damaged
+                                      : (remainingAfter == 0
+                                            ? semantic.goodStock
+                                            : semantic.pending),
+                                ),
+                                const AppGap.hSm(),
+                                Expanded(
+                                  child: AppText(
+                                    isOverReturn
+                                        ? l10n.stockOverReturnErrorLive
+                                        : l10n.stockLiveRemainingAfterReturn,
+                                    variant: AppTextVariant.bodySmall,
+                                    fontWeight: FontWeight.w600,
+                                    color: isOverReturn
+                                        ? semantic.damaged
+                                        : (remainingAfter == 0
+                                              ? semantic.goodStock
+                                              : semantic.pending),
+                                  ),
+                                ),
+                                const AppGap.hSm(),
+                                AppText(
+                                  isOverReturn
+                                      ? '$totalEntered / ${detail.remainingPending}'
+                                      : '$remainingAfter ${l10n.piecesUnit}',
+                                  variant: AppTextVariant.numeric,
+                                  fontWeight: FontWeight.w700,
+                                  color: isOverReturn
+                                      ? semantic.damaged
+                                      : (remainingAfter == 0
+                                            ? semantic.goodStock
+                                            : semantic.pending),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: AppText(
-                                isOverReturn
-                                    ? l10n.stockOverReturnErrorLive
-                                    : l10n.stockLiveRemainingAfterReturn,
-                                variant: AppTextVariant.bodySmall,
-                                fontWeight: FontWeight.w600,
-                                color: isOverReturn
-                                    ? semantic.damaged
+                            if (detail.remainingPending > 0) ...[
+                              const AppGap.xs(),
+                              AppProgressBar(
+                                value: (totalEntered / detail.remainingPending)
+                                    .clamp(0.0, 1.0),
+                                tone: isOverReturn
+                                    ? AppStatusTone.damaged
                                     : (remainingAfter == 0
-                                          ? semantic.goodStock
-                                          : semantic.pending),
+                                          ? AppStatusTone.good
+                                          : AppStatusTone.pending),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            AppText(
-                              isOverReturn
-                                  ? '$totalEntered / ${detail.remainingPending}'
-                                  : '$remainingAfter ${l10n.piecesUnit}',
-                              variant: AppTextVariant.numeric,
-                              fontWeight: FontWeight.w700,
-                              color: isOverReturn
-                                  ? semantic.damaged
-                                  : (remainingAfter == 0
-                                        ? semantic.goodStock
-                                        : semantic.pending),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -638,22 +654,12 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      AppTextField(
+                      AppQuantityField(
                         fieldKey: _goodFieldKey,
                         controller: _goodCtrl,
                         label: l10n.stockGoodReturnQtyLabel,
-                        prefixIcon: AppIcons.successOutline,
-                        suffixText: l10n.piecesUnit,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        style: AppTypography.tabular(
-                          Theme.of(context).textTheme.titleMedium!.copyWith(
-                            color: semantic.goodStock,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        minValue: 0,
+                        textInputAction: TextInputAction.next,
                         validator: ValidationLocalizer.wrap(
                           l10n,
                           (v) => AppValidators.nonNegativeQuantityValidator(v),
@@ -661,22 +667,12 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                         onChanged: (_) => setState(() => _submitError = null),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      AppTextField(
+                      AppQuantityField(
                         fieldKey: _damagedFieldKey,
                         controller: _damagedCtrl,
                         label: l10n.stockDamagedReturnQtyLabel,
-                        prefixIcon: AppIcons.damaged,
-                        suffixText: l10n.piecesUnit,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        style: AppTypography.tabular(
-                          Theme.of(context).textTheme.titleMedium!.copyWith(
-                            color: damaged > 0 ? semantic.damaged : null,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        minValue: 0,
+                        textInputAction: TextInputAction.next,
                         validator: ValidationLocalizer.wrap(
                           l10n,
                           (v) => AppValidators.nonNegativeQuantityValidator(v),
@@ -684,20 +680,13 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                         onChanged: (_) => setState(() => _submitError = null),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      AppTextField(
+                      AppQuantityField(
                         fieldKey: _lostFieldKey,
                         controller: _lostCtrl,
                         label: l10n.stockLostQtyLabel,
                         helperText: l10n.stockLostHelper,
-                        prefixIcon: AppIcons.help,
-                        suffixText: l10n.piecesUnit,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        style: AppTypography.tabular(
-                          Theme.of(context).textTheme.titleMedium!,
-                        ),
+                        minValue: 0,
+                        textInputAction: TextInputAction.next,
                         validator: ValidationLocalizer.wrap(
                           l10n,
                           (v) => AppValidators.nonNegativeQuantityValidator(v),
@@ -705,20 +694,13 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                         onChanged: (_) => setState(() => _submitError = null),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      AppTextField(
+                      AppQuantityField(
                         fieldKey: _shortageFieldKey,
                         controller: _shortageCtrl,
                         label: l10n.stockShortageQtyLabel,
                         helperText: l10n.stockShortageHelper,
-                        prefixIcon: AppIcons.remove,
-                        suffixText: l10n.piecesUnit,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        style: AppTypography.tabular(
-                          Theme.of(context).textTheme.titleMedium!,
-                        ),
+                        minValue: 0,
+                        textInputAction: TextInputAction.next,
                         validator: ValidationLocalizer.wrap(
                           l10n,
                           (v) => AppValidators.nonNegativeQuantityValidator(v),

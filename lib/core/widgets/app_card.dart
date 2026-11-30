@@ -97,11 +97,15 @@ final class AppCard extends StatelessWidget {
     }
 
     final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget surface = Container(
       decoration: BoxDecoration(
         color: gradient == null
-            ? (color ?? colorScheme.surfaceContainerLow)
+            ? (color ??
+                  (isDark
+                      ? colorScheme.surfaceContainerLow
+                      : colorScheme.surfaceContainerLowest))
             : null,
         gradient: gradient,
         borderRadius: resolvedRadius,

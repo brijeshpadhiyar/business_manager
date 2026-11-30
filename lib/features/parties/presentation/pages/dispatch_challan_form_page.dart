@@ -300,34 +300,32 @@ final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage>
         contentWidth: AppContentWidth.standard,
         bottomAction: (_isLoading || _loadError != null || _availableSkus.isEmpty)
             ? null
-            : AppStickyActionBar(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppActionRow(
-                      content: AppText(
-                        l10n.dispatchNetTotalLabel,
-                        fontWeight: FontWeight.w600,
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppActionRow(
+                    content: AppText(
+                      l10n.dispatchNetTotalLabel,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    actions: [
+                      AppText(
+                        MoneyFormatter.formatPaise(_netPaise),
+                        variant: AppTextVariant.numeric,
+                        fontWeight: FontWeight.w700,
                       ),
-                      actions: [
-                        AppText(
-                          MoneyFormatter.formatPaise(_netPaise),
-                          variant: AppTextVariant.bodyLarge,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    AppButton(
-                      label: l10n.dispatchSaveAction,
-                      icon: AppIcons.dispatch,
-                      isLoading: _isSaving,
-                      isExpanded: true,
-                      onPressed: _save,
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const AppGap.xs(),
+                  AppButton(
+                    label: l10n.dispatchSaveAction,
+                    icon: AppIcons.dispatch,
+                    isLoading: _isSaving,
+                    isExpanded: true,
+                    onPressed: _save,
+                  ),
+                ],
               ),
         body: _isLoading
             ? const AppSkeletonList(itemCount: 4)
@@ -540,11 +538,12 @@ final class _DispatchChallanFormPageState extends State<DispatchChallanFormPage>
           const SizedBox(height: AppSpacing.sm),
           AppFormRow(
             children: [
-              AppTextField(
+              AppQuantityField(
                 controller: row.qtyCtrl,
                 label: l10n.lotQtyPcsLabel,
-                prefixIcon: AppIcons.number,
-                keyboardType: TextInputType.number,
+                minValue: 1,
+                maxValue: row.sku != null && maxAvail > 0 ? maxAvail : null,
+                textInputAction: TextInputAction.next,
                 validator: (v) {
                   final parsed = int.tryParse((v ?? '').trim());
                   if (parsed == null || parsed <= 0) {

@@ -45,37 +45,73 @@ final class _ProductionHistoryDashboardView extends StatelessWidget {
     >(
       builder: (context, state) {
         final cubit = context.read<ProductionHistoryDashboardCubit>();
-        return AppScaffold(
-          title: l10n.prodHistoryDashboardTitle,
-          contentWidth: AppContentWidth.wide,
-          actions: [
-            AppIconButton(
-              icon: AppIcons.qcInspect,
-              tooltip: l10n.navInspectionQueue,
-              onPressed: () async {
-                await context.push(RoutePaths.inspectionQueue);
-                if (context.mounted) await cubit.load();
-              },
-            ),
-            AppIconButton(
-              icon: AppIcons.refresh,
-              tooltip: l10n.actionRetry,
-              onPressed: () => cubit.load(),
-            ),
-          ],
-          body: switch (state.status) {
-            ProductionHistoryLoadStatus.initial ||
-            ProductionHistoryLoadStatus.loading when state.data == null =>
-              const AppSkeletonList(itemCount: 4),
-            ProductionHistoryLoadStatus.error when state.data == null =>
-              AppErrorView(
-                title: l10n.errorUnexpected,
-                message: state.errorMessage,
-                retryLabel: l10n.actionRetry,
-                onRetry: () => cubit.load(),
-              ),
-            _ => _buildContent(context, state, localeCode),
+        final d = context.density;
+        final isInitialLoading =
+            (state.status == ProductionHistoryLoadStatus.initial ||
+                state.status == ProductionHistoryLoadStatus.loading) &&
+            state.data == null;
+
+        return NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.metrics.axis == Axis.vertical &&
+                n.metrics.extentAfter < 600) {
+              cubit.loadMore();
+            }
+            return false;
           },
+          child: AppScaffold(
+            scrollMode: AppScrollMode.collapsible,
+            contentWidth: AppContentWidth.wide,
+            onRefresh: () => cubit.load(),
+            header: AppCollapsibleHeader(
+              title: l10n.prodHistoryDashboardTitle,
+              expandedHeight: 108,
+              actions: [
+                AppIconButton(
+                  icon: AppIcons.qcInspect,
+                  tooltip: l10n.navInspectionQueue,
+                  onPressed: () async {
+                    await context.push(RoutePaths.inspectionQueue);
+                    if (context.mounted) await cubit.load();
+                  },
+                ),
+                AppIconButton(
+                  icon: AppIcons.refresh,
+                  tooltip: l10n.actionRetry,
+                  onPressed: () => cubit.load(),
+                ),
+              ],
+            ),
+            slivers: [
+              if (isInitialLoading)
+                SliverPadding(
+                  padding: d.screenAll,
+                  sliver: const SliverToBoxAdapter(
+                    child: AppSkeletonList(itemCount: 4),
+                  ),
+                )
+              else if (state.status == ProductionHistoryLoadStatus.error &&
+                  state.data == null)
+                SliverPadding(
+                  padding: d.screenAll,
+                  sliver: SliverToBoxAdapter(
+                    child: AppErrorView(
+                      title: l10n.errorUnexpected,
+                      message: state.errorMessage,
+                      retryLabel: l10n.actionRetry,
+                      onRetry: () => cubit.load(),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: d.screenAll,
+                  sliver: SliverToBoxAdapter(
+                    child: _buildContent(context, state, localeCode),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -92,55 +128,54 @@ final class _ProductionHistoryDashboardView extends StatelessWidget {
     final filter = state.filter;
     final options = state.options;
 
-    return RefreshIndicator(
-      onRefresh: () => cubit.load(),
-      // Infinite scroll: fetch the next page shortly before the end.
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (n) {
-          if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 600) {
-            cubit.loadMore();
-          }
-          return false;
-        },
-        child: ListView(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 1 Primary + 1 Secondary + Overflow hierarchy
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Quick Navigation Strip to Worker History, Process History, Inspection Queue
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                AppButton(
-                  label:
-                      '${l10n.navInspectionQueue} (${data.pendingReturnsCount + data.openRejectionsCount})',
-                  icon: AppIcons.qcInspect,
-                  onPressed: () async {
-                    await context.push(RoutePaths.inspectionQueue);
-                    if (context.mounted) await cubit.load();
-                  },
-                ),
-                AppButton(
-                  label: l10n.navWorkerHistory,
-                  icon: AppIcons.worker,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () =>
-                      context.push(RoutePaths.workerProductionHistory),
-                ),
-                AppButton(
+            AppButton(
+              label:
+                  '${l10n.navInspectionQueue} (${data.pendingReturnsCount + data.openRejectionsCount})',
+              icon: AppIcons.qcInspect,
+              onPressed: () async {
+                await context.push(RoutePaths.inspectionQueue);
+                if (context.mounted) await cubit.load();
+              },
+            ),
+            AppButton(
+              label: l10n.navWorkerHistory,
+              icon: AppIcons.worker,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => context.push(RoutePaths.workerProductionHistory),
+            ),
+            AppActionOverflowMenu(
+              items: [
+                AppOverflowMenuItem(
+                  id: 'processHistory',
                   label: l10n.navProcessHistory,
                   icon: AppIcons.process,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () =>
-                      context.push(RoutePaths.processProductionHistory),
                 ),
-                AppButton(
+                AppOverflowMenuItem(
+                  id: 'reports',
                   label: l10n.navReports,
                   icon: AppIcons.reports,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: () => context.push(RoutePaths.reports),
                 ),
               ],
+              onSelected: (id) {
+                if (id == 'processHistory') {
+                  context.push(RoutePaths.processProductionHistory);
+                } else if (id == 'reports') {
+                  context.push(RoutePaths.reports);
+                }
+              },
             ),
-            const AppGap.md(),
+          ],
+        ),
+        const AppGap.md(),
 
             // Reconciled KPI Grid
             AppResponsiveGrid(
@@ -447,11 +482,9 @@ final class _ProductionHistoryDashboardView extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: AppSpacing.xl),
+            const AppGap.xl(),
           ],
-        ),
-      ),
-    );
+        );
   }
 }
 

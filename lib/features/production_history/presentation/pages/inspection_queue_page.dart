@@ -544,151 +544,222 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
     return BlocBuilder<InspectionQueueCubit, InspectionQueueState>(
       builder: (context, state) {
         final cubit = context.read<InspectionQueueCubit>();
+        final d = context.density;
+        final isInitialLoading =
+            (state.status == ProductionHistoryLoadStatus.initial ||
+                state.status == ProductionHistoryLoadStatus.loading) &&
+            state.pendingReturns.isEmpty &&
+            state.rejections.isEmpty;
+
         return AppScaffold(
-          title: l10n.prodHistoryInspectionQueueTitle,
+          scrollMode: AppScrollMode.collapsible,
           contentWidth: AppContentWidth.wide,
-          actions: [
-            AppIconButton(
-              icon: AppIcons.receiveReturn,
-              tooltip: l10n.stockReturnAction,
-              onPressed: () async {
-                await context.push(RoutePaths.stockReturnPicker);
-                if (context.mounted) await cubit.load();
-              },
-            ),
-            AppIconButton(
-              icon: AppIcons.refresh,
-              tooltip: l10n.actionRetry,
-              onPressed: () => cubit.load(),
-            ),
-          ],
-          body: switch (state.status) {
-            ProductionHistoryLoadStatus.initial ||
-            ProductionHistoryLoadStatus.loading
-                when state.pendingReturns.isEmpty && state.rejections.isEmpty =>
-              const AppSkeletonList(itemCount: 4),
-            ProductionHistoryLoadStatus.error => AppErrorView(
-              title: l10n.errorUnexpected,
-              message: state.errorMessage,
-              retryLabel: l10n.actionRetry,
-              onRetry: () => cubit.load(),
-            ),
-            _ => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    AppChip(
-                      label:
-                          '${l10n.prodHistoryTabPendingInspection} (${state.pendingReturns.length})',
-                      selected: _tabIndex == 0,
-                      onSelected: (_) => setState(() => _tabIndex = 0),
-                    ),
-                    AppChip(
-                      label:
-                          '${l10n.prodHistoryTabRejections} (${state.rejections.length})',
-                      selected: _tabIndex == 1,
-                      onSelected: (_) => setState(() => _tabIndex = 1),
-                    ),
-                  ],
+          onRefresh: () => cubit.load(),
+          header: AppCollapsibleHeader(
+            title: l10n.prodHistoryInspectionQueueTitle,
+            expandedHeight: 164,
+            actions: [
+              AppIconButton(
+                icon: AppIcons.receiveReturn,
+                tooltip: l10n.stockReturnAction,
+                onPressed: () async {
+                  await context.push(RoutePaths.stockReturnPicker);
+                  if (context.mounted) await cubit.load();
+                },
+              ),
+              AppIconButton(
+                icon: AppIcons.refresh,
+                tooltip: l10n.actionRetry,
+                onPressed: () => cubit.load(),
+              ),
+            ],
+            summary: AppSummaryStrip(
+              metrics: [
+                AppSummaryMetric(
+                  label: l10n.prodHistoryTabPendingInspection,
+                  value: '${state.pendingReturns.length}',
+                  tone: state.pendingReturns.isNotEmpty
+                      ? AppStatusTone.pending
+                      : AppStatusTone.good,
+                  icon: AppIcons.qcInspect,
                 ),
-                const SizedBox(height: AppSpacing.md),
-                Expanded(
-                  child: _tabIndex == 0
-                      ? _buildPendingReturnsTab(context, state, localeCode)
-                      : _buildRejectionsTab(context, state, localeCode),
+                AppSummaryMetric(
+                  label: l10n.prodHistoryTabRejections,
+                  value: '${state.rejections.length}',
+                  tone: state.rejections.isNotEmpty
+                      ? AppStatusTone.damaged
+                      : AppStatusTone.neutral,
+                  icon: AppIcons.damaged,
                 ),
               ],
             ),
-          },
+          ),
+          pinnedHeaderHeight: 60,
+          pinnedHeader: Align(
+            alignment: Alignment.centerLeft,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  AppChip(
+                    label:
+                        '${l10n.prodHistoryTabPendingInspection} (${state.pendingReturns.length})',
+                    selected: _tabIndex == 0,
+                    onSelected: (_) => setState(() => _tabIndex = 0),
+                  ),
+                  const AppGap.hSm(),
+                  AppChip(
+                    label:
+                        '${l10n.prodHistoryTabRejections} (${state.rejections.length})',
+                    selected: _tabIndex == 1,
+                    onSelected: (_) => setState(() => _tabIndex = 1),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          slivers: [
+            if (isInitialLoading)
+              SliverPadding(
+                padding: d.screenAll,
+                sliver: const SliverToBoxAdapter(
+                  child: AppSkeletonList(itemCount: 4),
+                ),
+              )
+            else if (state.status == ProductionHistoryLoadStatus.error)
+              SliverPadding(
+                padding: d.screenAll,
+                sliver: SliverToBoxAdapter(
+                  child: AppErrorView(
+                    title: l10n.errorUnexpected,
+                    message: state.errorMessage,
+                    retryLabel: l10n.actionRetry,
+                    onRetry: () => cubit.load(),
+                  ),
+                ),
+              )
+            else if (_tabIndex == 0)
+              ..._buildPendingReturnsSlivers(context, state, localeCode)
+            else
+              SliverPadding(
+                padding: d.screenAll,
+                sliver: SliverToBoxAdapter(
+                  child: _buildRejectionsContent(context, state, localeCode),
+                ),
+              ),
+          ],
         );
       },
     );
   }
 
-  Widget _buildPendingReturnsTab(
+  List<Widget> _buildPendingReturnsSlivers(
     BuildContext context,
     InspectionQueueState state,
     String localeCode,
   ) {
     final l10n = context.l10n;
+    final d = context.density;
     if (state.pendingReturns.isEmpty) {
-      return AppEmptyState(
-        icon: AppIcons.qcPassed,
-        title: l10n.inspectionQueueEmptyTitle,
-        subtitle: l10n.inspectionQueueEmptySubtitle,
-        actionLabel: l10n.stockReturnAction,
-        onAction: () => context.push(RoutePaths.stockReturnPicker),
-      );
+      return [
+        SliverPadding(
+          padding: d.screenAll,
+          sliver: SliverToBoxAdapter(
+            child: AppEmptyState(
+              icon: AppIcons.qcPassed,
+              title: l10n.inspectionQueueEmptyTitle,
+              subtitle: l10n.inspectionQueueEmptySubtitle,
+              actionLabel: l10n.stockReturnAction,
+              onAction: () => context.push(RoutePaths.stockReturnPicker),
+            ),
+          ),
+        ),
+      ];
     }
 
-    return ListView.separated(
-      itemCount: state.pendingReturns.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (ctx, i) {
-        final item = state.pendingReturns[i];
-        return AppCard.listItem(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppActionRow(
-                content: AppText(
-                  '${item.workerName} • ${item.processName}',
-                  fontWeight: FontWeight.w700,
-                ),
-                actions: [
-                  AppStatusBadge(
-                    label:
-                        '${item.remainingPendingInspectionQty} pcs Pending QC',
-                    tone: AppStatusTone.pending,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              AppText(
-                '${item.lotNumber} • ${item.designName} • ${item.colourName}',
-                variant: AppTextVariant.bodySmall,
-              ),
-              AppText(
-                'Returned: ${item.productionReturn.returnedQuantity} • Locked Rate: ${MoneyFormatter.formatPaise(item.lockedRatePaise)}/pc • ${AppDateTimeFormatter.formatDateTime(item.productionReturn.transactionAt, locale: localeCode)}',
-                variant: AppTextVariant.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
+    return [
+      SliverPadding(
+        padding: d.screenAll,
+        sliver: SliverList.separated(
+          itemCount: state.pendingReturns.length,
+          separatorBuilder: (_, _) => const AppGap.sm(),
+          itemBuilder: (ctx, i) {
+            final item = state.pendingReturns[i];
+            return AppCard.listItem(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppButton(
-                    label: l10n.prodHistoryApproveAction,
-                    icon: AppIcons.qcInspect,
-                    onPressed: () => _showInspectReturnSheet(context, item),
-                  ),
-                  AppButton(
-                    label: l10n.prodHistoryOpenLot,
-                    variant: AppButtonVariant.text,
-                    onPressed: () => context.push(
-                      RoutePaths.lotHistory(item.productionReturn.lotId),
+                  AppActionRow(
+                    content: AppText(
+                      '${item.workerName} • ${item.processName}',
+                      fontWeight: FontWeight.w700,
                     ),
+                    actions: [
+                      AppStatusBadge(
+                        label:
+                            '${item.remainingPendingInspectionQty} ${l10n.piecesUnit}',
+                        tone: AppStatusTone.pending,
+                      ),
+                    ],
                   ),
-                  AppButton(
-                    label: l10n.prodHistoryOpenWorker,
-                    variant: AppButtonVariant.text,
-                    onPressed: () => context.push(
-                      RoutePaths.workerDetail(item.productionReturn.memberId),
+                  const AppGap.xxs(),
+                  AppText(
+                    '${item.lotNumber} • ${item.designName} • ${item.colourName}',
+                    variant: AppTextVariant.bodySmall,
+                  ),
+                  AppText(
+                    '${l10n.stockGoodReturnedLabel}: ${item.productionReturn.returnedQuantity} • ${MoneyFormatter.formatPaise(item.lockedRatePaise)}/pc • ${AppDateTimeFormatter.formatDateTime(item.productionReturn.transactionAt, locale: localeCode)}',
+                    variant: AppTextVariant.bodySmall,
+                  ),
+                  const AppGap.sm(),
+                  AppActionRow(
+                    content: AppButton(
+                      label: l10n.prodHistoryApproveAction,
+                      icon: AppIcons.qcInspect,
+                      onPressed: () => _showInspectReturnSheet(context, item),
                     ),
+                    actions: [
+                      AppActionOverflowMenu(
+                        items: [
+                          AppOverflowMenuItem(
+                            id: 'lot',
+                            label: l10n.prodHistoryOpenLot,
+                            icon: AppIcons.lot,
+                          ),
+                          AppOverflowMenuItem(
+                            id: 'worker',
+                            label: l10n.prodHistoryOpenWorker,
+                            icon: AppIcons.worker,
+                          ),
+                        ],
+                        onSelected: (id) {
+                          if (id == 'lot') {
+                            context.push(
+                              RoutePaths.lotHistory(
+                                item.productionReturn.lotId,
+                              ),
+                            );
+                          } else if (id == 'worker') {
+                            context.push(
+                              RoutePaths.workerDetail(
+                                item.productionReturn.memberId,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-        );
-      },
-    );
+            );
+          },
+        ),
+      ),
+    ];
   }
 
-  Widget _buildRejectionsTab(
+  Widget _buildRejectionsContent(
     BuildContext context,
     InspectionQueueState state,
     String localeCode,
@@ -696,7 +767,8 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
     final l10n = context.l10n;
     final cubit = context.read<InspectionQueueCubit>();
 
-    return ListView(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
           alignment: Alignment.centerLeft,

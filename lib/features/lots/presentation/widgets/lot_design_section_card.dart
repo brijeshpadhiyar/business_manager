@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -372,7 +373,32 @@ final class _PremiumLotColourCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xsm),
+                if (totalQty > 0) ...[
+                  const AppGap.xs(),
+                  AppProportionBar(
+                    height: 6,
+                    showLegend: false,
+                    segments: [
+                      AppProportionSegment(
+                        label: context.l10n.lotDoneLabel,
+                        value: completedQty,
+                        color: context.semanticColors.goodStock,
+                      ),
+                      AppProportionSegment(
+                        label: context.l10n.statusPending,
+                        value: pendingQty,
+                        color: context.semanticColors.pending,
+                      ),
+                      if (balance != null && balance!.physicalAvailableInHouse > 0)
+                        AppProportionSegment(
+                          label: context.l10n.stockAvailableGoodLabel,
+                          value: balance!.physicalAvailableInHouse,
+                          color: colorScheme.primary.withValues(alpha: 0.45),
+                        ),
+                    ],
+                  ),
+                ],
+                const AppGap.xsm(),
                 Row(
                   children: [
                     Icon(

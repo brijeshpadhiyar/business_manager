@@ -283,11 +283,26 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
       orElse: () => _workers.first,
     );
 
+    final enteredPaise = _parsePaise(_amountCtrl.text);
+    final balanceAfterPaise =
+        _paymentType == PaymentType.regular &&
+            selectedWorker.outstandingPayablePaise > 0 &&
+            enteredPaise != null
+        ? (selectedWorker.outstandingPayablePaise - enteredPaise)
+        : null;
+
     return AppUnsavedChangesGuard.tracked(
       tracker: _dirty,
       child: AppScaffold(
         title: l10n.accountingRecordPaymentAction,
         contentWidth: AppContentWidth.narrow,
+        bottomAction: AppButton(
+          label: l10n.actionSave,
+          icon: AppIcons.confirm,
+          isExpanded: true,
+          isLoading: _saving,
+          onPressed: _submit,
+        ),
         body: Form(
           key: _formKey,
           autovalidateMode: _submittedOnce
@@ -399,18 +414,33 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
                       ),
                       textInputAction: TextInputAction.next,
                       onChanged: (_) {
-                        if (_submitError != null) {
-                          setState(() => _submitError = null);
-                        }
+                        setState(() {
+                          if (_submitError != null) {
+                            _submitError = null;
+                          }
+                        });
                       },
                       validator: ValidationLocalizer.wrap(
                         l10n,
                         (v) => AppValidators.amountValidator(v),
                       ),
                     ),
+                    if (balanceAfterPaise != null) ...[
+                      const AppGap.xs(),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppStatusBadge(
+                          label:
+                              '${l10n.paymentBalanceAfterLabel}: ${MoneyFormatter.formatPaise(balanceAfterPaise)}',
+                          tone: balanceAfterPaise <= 0
+                              ? AppStatusTone.good
+                              : AppStatusTone.pending,
+                        ),
+                      ),
+                    ],
                     if (_paymentType == PaymentType.regular &&
                         selectedWorker.outstandingPayablePaise > 0) ...[
-                      const SizedBox(height: AppSpacing.xs),
+                      const AppGap.xs(),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: AppChip.action(
@@ -430,11 +460,16 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
-                    AppDropdown<PaymentMode>(
-                      label: l10n.accountingPaymentModeLabel,
-                      value: _paymentMode,
+                    const AppGap.md(),
+                    AppText(
+                      l10n.accountingPaymentModeLabel,
+                      variant: AppTextVariant.label,
+                    ),
+                    const AppGap.xs(),
+                    AppChipGroup<PaymentMode>(
+                      scrollable: true,
                       items: PaymentMode.values,
+                      value: _paymentMode,
                       itemLabelBuilder: (m) => switch (m) {
                         PaymentMode.cash => l10n.accountingModeCash,
                         PaymentMode.upi => l10n.accountingModeUpi,
@@ -444,7 +479,7 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
                       },
                       onChanged: (v) {
                         _dirty.markDirty();
-                        if (v != null) setState(() => _paymentMode = v);
+                        setState(() => _paymentMode = v);
                       },
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -489,23 +524,16 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
                       ),
                     ),
                     if (_submitError != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const AppGap.sm(),
                       AppText(
                         _submitError!,
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.lg),
-                    AppButton(
-                      label: l10n.actionSave,
-                      icon: AppIcons.confirm,
-                      isExpanded: true,
-                      isLoading: _saving,
-                      onPressed: _submit,
-                    ),
                   ],
                 ),
               ),
+              const AppGap.xl(),
             ],
           ),
         ),

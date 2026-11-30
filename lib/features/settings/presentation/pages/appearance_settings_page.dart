@@ -235,6 +235,10 @@ final class AppearanceSettingsPage extends StatelessWidget {
                             },
                             options: [
                               AppRadioOption(
+                                value: UiDensityMode.auto,
+                                label: l10n.densityAuto,
+                              ),
+                              AppRadioOption(
                                 value: UiDensityMode.comfortable,
                                 label: l10n.densityComfortable,
                               ),

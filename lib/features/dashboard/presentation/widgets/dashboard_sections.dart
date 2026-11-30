@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
@@ -16,6 +17,98 @@ import 'package:business_manager/features/reports/presentation/widgets/report_tr
 import 'package:material_ui/material_ui.dart';
 
 typedef DashboardPushAndRefresh = Future<void> Function(String path);
+
+/// Above-the-fold v2.0 Business Cash & Receivables summary strip on [DashboardPage].
+final class DashboardCashReceivablesSection extends StatelessWidget {
+  const DashboardCashReceivablesSection({
+    super.key,
+    required this.snapshot,
+    required this.onPushAndRefresh,
+  });
+
+  final DashboardSnapshot snapshot;
+  final DashboardPushAndRefresh onPushAndRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final canViewCashbook = PermissionGate.hasPermission(
+      context,
+      AppPermission.viewCashbookAndExpenses,
+    );
+    final totalCashBank = snapshot.cashBalancePaise + snapshot.bankBalancePaise;
+
+    return AppMotionEntrance(
+      index: 2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppHeading(
+            l10n.dashboardCashReceivablesHeading,
+            level: AppHeadingLevel.h3,
+          ),
+          const AppGap.xs(),
+          AppResponsiveGrid(
+            compactColumns: 2,
+            mediumColumns: 3,
+            expandedColumns: 3,
+            compactModeExtraCompact: 0,
+            compactModeExtraMedium: 0,
+            compactModeExtraExpanded: 0,
+            children: [
+              if (canViewCashbook)
+                AppMetricTile(
+                  dense: true,
+                  backdropKey: null,
+                  label: l10n.dashboardCashAndBankLabel,
+                  value: totalCashBank,
+                  isCurrencyPaise: true,
+                  subtitle:
+                      '${l10n.cashbookFilterCash}: ${MoneyFormatter.formatPaise(snapshot.cashBalancePaise)} • ${l10n.cashbookFilterBank}: ${MoneyFormatter.formatPaise(snapshot.bankBalancePaise)}',
+                  icon: AppIcons.cashbook,
+                  tone: totalCashBank >= 0
+                      ? AppStatusTone.good
+                      : AppStatusTone.damaged,
+                  onTap: () => onPushAndRefresh(RoutePaths.cashbook),
+                ),
+              AppMetricTile(
+                dense: true,
+                backdropKey: null,
+                label: l10n.partyTotalReceivableLabel,
+                value: snapshot.totalPartyReceivablePaise,
+                isCurrencyPaise: true,
+                subtitle: snapshot.totalPartyAdvanceCreditPaise > 0
+                    ? '${l10n.partyAdvanceCreditLabel}: ${MoneyFormatter.formatPaise(snapshot.totalPartyAdvanceCreditPaise)}'
+                    : null,
+                icon: AppIcons.party,
+                tone: snapshot.totalPartyReceivablePaise > 0
+                    ? AppStatusTone.pending
+                    : AppStatusTone.good,
+                onTap: () => onPushAndRefresh(RoutePaths.parties),
+              ),
+              if (canViewCashbook)
+                AppMetricTile(
+                  dense: true,
+                  backdropKey: null,
+                  label: l10n.cashbookTodayExpensesLabel,
+                  value: snapshot.todayExpensesPaise,
+                  isCurrencyPaise: true,
+                  subtitle: snapshot.unpaidBillsPaise > 0
+                      ? '${l10n.cashbookPendingBillsLabel}: ${MoneyFormatter.formatPaise(snapshot.unpaidBillsPaise)}'
+                      : null,
+                  icon: AppIcons.expense,
+                  tone: snapshot.unpaidBillsPaise > 0
+                      ? AppStatusTone.pending
+                      : AppStatusTone.neutral,
+                  onTap: () => onPushAndRefresh(RoutePaths.cashbook),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Weekly issued vs good-returned trend chart section on [DashboardPage].
 final class DashboardWeekTrendSection extends StatelessWidget {
@@ -205,15 +298,66 @@ final class DashboardStockHealthSection extends StatelessWidget {
                 ? const AppSkeletonList(itemCount: 2)
                 : snap == null
                 ? const SizedBox.shrink()
-                : AppResponsiveGrid(
-                    compactColumns: 2,
-                    mediumColumns: 3,
-                    expandedColumns: 4,
-                    largeExpandedColumns: 6,
-                    compactModeExtraCompact: 1,
-                    compactModeExtraMedium: 1,
-                    compactModeExtraExpanded: 2,
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (snap.availableGoodStock +
+                              snap.pendingWorkerStock +
+                              snap.pendingInspectionStock +
+                              snap.damagedStock +
+                              snap.dispatchedStock >
+                          0) ...[
+                        AppCard.listItem(
+                          child: AppProportionBar(
+                            height: 10,
+                            segments: [
+                              AppProportionSegment(
+                                label: l10n.stockAvailableGoodLabel,
+                                value: snap.availableGoodStock,
+                                color: context.semanticColors.goodStock,
+                                displayValue: '${snap.availableGoodStock}',
+                              ),
+                              AppProportionSegment(
+                                label: l10n.stockPendingWorkerLabel,
+                                value: snap.pendingWorkerStock,
+                                color: context.semanticColors.pending,
+                                displayValue: '${snap.pendingWorkerStock}',
+                              ),
+                              if (snap.pendingInspectionStock > 0)
+                                AppProportionSegment(
+                                  label: l10n.stockPendingQcLabel,
+                                  value: snap.pendingInspectionStock,
+                                  color: context.semanticColors.reversed,
+                                  displayValue: '${snap.pendingInspectionStock}',
+                                ),
+                              if (snap.damagedStock > 0)
+                                AppProportionSegment(
+                                  label: l10n.stockDamagedBucketLabel,
+                                  value: snap.damagedStock,
+                                  color: context.semanticColors.damaged,
+                                  displayValue: '${snap.damagedStock}',
+                                ),
+                              if (snap.dispatchedStock > 0)
+                                AppProportionSegment(
+                                  label: l10n.dispatchDispatchedStockLabel,
+                                  value: snap.dispatchedStock,
+                                  color: context.semanticColors.advanceCredit,
+                                  displayValue: '${snap.dispatchedStock}',
+                                ),
+                            ],
+                          ),
+                        ),
+                        const AppGap.sm(),
+                      ],
+                      AppResponsiveGrid(
+                        compactColumns: 2,
+                        mediumColumns: 3,
+                        expandedColumns: 4,
+                        largeExpandedColumns: 6,
+                        compactModeExtraCompact: 1,
+                        compactModeExtraMedium: 1,
+                        compactModeExtraExpanded: 2,
+                        children: [
                       AppMetricTile(
                         backdropKey: null,
                         label: l10n.dashboardTotalLotsLabel,
@@ -279,6 +423,8 @@ final class DashboardStockHealthSection extends StatelessWidget {
                       ),
                     ],
                   ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -286,7 +432,7 @@ final class DashboardStockHealthSection extends StatelessWidget {
   }
 }
 
-/// Live financial & worker accounting summary KPI grid on [DashboardPage].
+/// Live worker accounting summary KPI grid on [DashboardPage].
 final class DashboardFinanceHealthSection extends StatelessWidget {
   const DashboardFinanceHealthSection({
     super.key,
@@ -305,18 +451,27 @@ final class DashboardFinanceHealthSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppHeading(l10n.dashboardFinanceHealth, level: AppHeadingLevel.h3),
+          AppHeading(
+            l10n.dashboardFinanceHealth,
+            level: AppHeadingLevel.h3,
+            trailing: AppButton(
+              label: l10n.navAccounting,
+              variant: AppButtonVariant.text,
+              onPressed: () => onPushAndRefresh(RoutePaths.accounting),
+            ),
+          ),
           const AppGap.sm(),
           AppResponsiveGrid(
             compactColumns: 2,
-            mediumColumns: 3,
+            mediumColumns: 4,
             expandedColumns: 4,
-            largeExpandedColumns: 5,
+            largeExpandedColumns: 4,
             compactModeExtraCompact: 1,
-            compactModeExtraMedium: 2,
-            compactModeExtraExpanded: 1,
+            compactModeExtraMedium: 0,
+            compactModeExtraExpanded: 0,
             children: [
               AppMetricTile(
+                dense: true,
                 backdropKey: null,
                 label: l10n.accountingEarnedLabourLabel,
                 value: snapshot.totalEarnedLabourPaise,
@@ -326,6 +481,7 @@ final class DashboardFinanceHealthSection extends StatelessWidget {
                 onTap: () => onPushAndRefresh(RoutePaths.accounting),
               ),
               AppMetricTile(
+                dense: true,
                 backdropKey: null,
                 label: l10n.accountingOutstandingPayableLabel,
                 value: snapshot.totalOutstandingPayablePaise,
@@ -337,6 +493,7 @@ final class DashboardFinanceHealthSection extends StatelessWidget {
                 onTap: () => onPushAndRefresh(RoutePaths.accounting),
               ),
               AppMetricTile(
+                dense: true,
                 backdropKey: null,
                 label: l10n.accountingAdvanceCreditLabel,
                 value: snapshot.totalAdvanceCreditPaise,
@@ -348,6 +505,7 @@ final class DashboardFinanceHealthSection extends StatelessWidget {
                 onTap: () => onPushAndRefresh(RoutePaths.accounting),
               ),
               AppMetricTile(
+                dense: true,
                 backdropKey: null,
                 label: l10n.accountingRegularPaidLabel,
                 value: snapshot.totalRegularPaymentsPaise,
@@ -356,58 +514,6 @@ final class DashboardFinanceHealthSection extends StatelessWidget {
                 tone: AppStatusTone.neutral,
                 onTap: () => onPushAndRefresh(RoutePaths.accounting),
               ),
-              AppMetricTile(
-                backdropKey: null,
-                label: l10n.partyTotalReceivableLabel,
-                value: snapshot.totalPartyReceivablePaise,
-                isCurrencyPaise: true,
-                icon: AppIcons.party,
-                tone: snapshot.totalPartyReceivablePaise > 0
-                    ? AppStatusTone.pending
-                    : AppStatusTone.good,
-                onTap: () => onPushAndRefresh(RoutePaths.parties),
-              ),
-              if (PermissionGate.hasPermission(
-                context,
-                AppPermission.viewCashbookAndExpenses,
-              )) ...[
-                AppMetricTile(
-                  backdropKey: null,
-                  label: l10n.cashbookCashInHandLabel,
-                  value: snapshot.cashBalancePaise,
-                  isCurrencyPaise: true,
-                  icon: AppIcons.cashbook,
-                  tone: snapshot.cashBalancePaise >= 0
-                      ? AppStatusTone.good
-                      : AppStatusTone.damaged,
-                  onTap: () => onPushAndRefresh(RoutePaths.cashbook),
-                ),
-                AppMetricTile(
-                  backdropKey: null,
-                  label: l10n.cashbookBankBalanceLabel,
-                  value: snapshot.bankBalancePaise,
-                  isCurrencyPaise: true,
-                  icon: AppIcons.bank,
-                  tone: snapshot.bankBalancePaise >= 0
-                      ? AppStatusTone.info
-                      : AppStatusTone.damaged,
-                  onTap: () => onPushAndRefresh(RoutePaths.cashbook),
-                ),
-                AppMetricTile(
-                  backdropKey: null,
-                  label: l10n.cashbookTodayExpensesLabel,
-                  value: snapshot.todayExpensesPaise,
-                  isCurrencyPaise: true,
-                  subtitle: snapshot.unpaidBillsPaise > 0
-                      ? '${l10n.cashbookPendingBillsLabel}: ${MoneyFormatter.formatPaise(snapshot.unpaidBillsPaise)}'
-                      : null,
-                  icon: AppIcons.expense,
-                  tone: snapshot.unpaidBillsPaise > 0
-                      ? AppStatusTone.pending
-                      : AppStatusTone.neutral,
-                  onTap: () => onPushAndRefresh(RoutePaths.cashbook),
-                ),
-              ],
             ],
           ),
         ],
@@ -478,6 +584,26 @@ final class DashboardProcessPendingSection extends StatelessWidget {
                                   context,
                                 ).colorScheme.onSurfaceVariant,
                               ),
+                              if (snapshot.processPendingList[i].issued > 0) ...[
+                                const AppGap.xs(),
+                                AppProgressBar(
+                                  value:
+                                      (snapshot
+                                                  .processPendingList[i]
+                                                  .pending /
+                                              snapshot
+                                                  .processPendingList[i]
+                                                  .issued)
+                                          .clamp(0.0, 1.0),
+                                  tone:
+                                      snapshot
+                                              .processPendingList[i]
+                                              .pending >
+                                          0
+                                      ? AppStatusTone.pending
+                                      : AppStatusTone.good,
+                                ),
+                              ],
                             ],
                           ),
                           actions: [

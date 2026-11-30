@@ -338,6 +338,7 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
                             compactModeExtraExpanded: 0,
                             children: [
                               AppMetricTile(
+                                dense: true,
                                 label: l10n.stockAvailableGoodLabel,
                                 value: totalGood,
                                 suffix: l10n.piecesUnit,
@@ -346,6 +347,7 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
                                 onTap: () => setState(() => _tab = 1),
                               ),
                               AppMetricTile(
+                                dense: true,
                                 label: l10n.stockPendingWorkerLabel,
                                 value: totalPending,
                                 suffix: l10n.piecesUnit,
@@ -356,6 +358,7 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
                                 onTap: () => setState(() => _tab = 0),
                               ),
                               AppMetricTile(
+                                dense: true,
                                 label: l10n.stockDamagedBucketLabel,
                                 value: totalDamaged,
                                 suffix: l10n.piecesUnit,
@@ -366,6 +369,7 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
                                 onTap: totalDamaged > 0 ? _openRepair : null,
                               ),
                               AppMetricTile(
+                                dense: true,
                                 label: l10n.stockTabPendingReturns,
                                 value: state.openIssues.length,
                                 icon: AppIcons.receiveReturn,
@@ -620,7 +624,14 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          if (m.quantity > 0) ...[
+            const AppGap.xs(),
+            AppProgressBar(
+              value: (returnedTotal / m.quantity).clamp(0.0, 1.0),
+              tone: AppStatusTone.pending,
+            ),
+          ],
+          const AppGap.sm(),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,

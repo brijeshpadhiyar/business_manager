@@ -2,7 +2,6 @@ import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
-import 'package:business_manager/core/design_system/app_typography.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
@@ -18,7 +17,6 @@ import 'package:business_manager/features/slips/presentation/slip_builder_helper
 import 'package:business_manager/features/slips/presentation/widgets/slip_share_sheet.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/presentation/widgets/stock_issue_step_widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -711,21 +709,14 @@ final class StockIssueStep3Card extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          AppTextField(
+          AppQuantityField(
             controller: qtyController,
             focusNode: qtyFocusNode,
             label: l10n.stockIssueQuantityLabel,
-            prefixIcon: AppIcons.number,
-            suffixText: l10n.piecesUnit,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: AppTypography.tabular(
-              Theme.of(
-                context,
-              ).textTheme.headlineLarge!.copyWith(fontWeight: FontWeight.w700),
-            ),
             errorText: qtyExceeds ? l10n.stockInsufficientGoodError : null,
+            minValue: 0,
+            maxValue: available,
+            textInputAction: TextInputAction.done,
             onChanged: (_) => onChanged(),
             validator: (v) {
               final parsed = AppValidators.parseQuantityExact(v);

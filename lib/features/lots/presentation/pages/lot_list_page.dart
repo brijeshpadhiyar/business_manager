@@ -9,7 +9,9 @@ import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
 import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
+import 'package:business_manager/features/lots/presentation/bloc/lot_detail_cubit.dart';
 import 'package:business_manager/features/lots/presentation/bloc/lot_list_cubit.dart';
+import 'package:business_manager/features/lots/presentation/pages/lot_detail_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -46,6 +48,7 @@ final class _LotListViewState extends State<_LotListView> {
   final _searchController = TextEditingController();
   int _sortColumnIndex = 2;
   bool _sortAscending = false;
+  String? _selectedLotId;
 
   @override
   void initState() {
@@ -82,9 +85,17 @@ final class _LotListViewState extends State<_LotListView> {
     }
   }
 
-  Future<void> _openLotDetail(BuildContext context, LotEntity lot) async {
+  Future<void> _openLotDetail(
+    BuildContext context,
+    LotEntity lot, {
+    bool inSplitPane = false,
+  }) async {
     if (lot.status == LotStatus.archived) {
       await _confirmAndRestoreLot(context, lot);
+      return;
+    }
+    if (inSplitPane) {
+      setState(() => _selectedLotId = lot.id);
       return;
     }
     await context.push(RoutePaths.lotDetail(lot.id));
@@ -170,229 +181,290 @@ final class _LotListViewState extends State<_LotListView> {
           _sortAscending,
         ], () => _sortedLots(state.lots));
 
-        final List<Widget> slivers;
-        if (state.status == LotListStatus.loading ||
-            state.status == LotListStatus.initial) {
-          slivers = const [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: AppSkeletonList(itemCount: 4),
-              ),
-            ),
-          ];
-        } else if (state.status == LotListStatus.error) {
-          slivers = [
-            SliverToBoxAdapter(
-              child: AppErrorView(
-                title: l10n.errorUnexpected,
-                message: state.errorMessage,
-                retryLabel: l10n.actionRetry,
-                onRetry: () => context.read<LotListCubit>().loadLots(),
-              ),
-            ),
-          ];
-        } else if (sortedLots.isEmpty) {
-          slivers = [
-            SliverToBoxAdapter(
-              child: AppEmptyState(
-                icon: AppIcons.lot,
-                title: l10n.lotsEmptyTitle,
-                subtitle: l10n.lotsEmptySubtitle,
-                actionLabel: l10n.lotCreateAction,
-                onAction: () => _openCreateLotPage(context),
-              ),
-            ),
-          ];
-        } else {
-          final d = context.density;
-          slivers = [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, d.xl),
-              sliver: AppDataTable.buildSliver<LotEntity>(
-                context,
-                enablePagination: true,
-                sortColumnIndex: _sortColumnIndex,
-                sortAscending: _sortAscending,
-                onSort: (col, asc) => setState(() {
-                  _sortColumnIndex = col;
-                  _sortAscending = asc;
-                }),
-                columns: [
-                  AppDataColumn(label: l10n.lotNumberLabel, sortable: true),
-                  AppDataColumn(
-                    label: l10n.lotTitleLabel,
-                    sortable: true,
-                    minWidthClass: AppWindowSizeClass.medium,
+        final openableLots = sortedLots
+            .where((l) => l.status != LotStatus.archived)
+            .toList(growable: false);
+        final effectiveSelectedLot =
+            openableLots.where((l) => l.id == _selectedLotId).firstOrNull ??
+            openableLots.firstOrNull;
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isSplitMode =
+                AppBreakpoints.supportsMasterDetail(constraints.maxWidth) &&
+                getIt.isRegistered<LotDetailCubit>();
+
+            final List<Widget> slivers;
+            if (state.status == LotListStatus.loading ||
+                state.status == LotListStatus.initial) {
+              slivers = const [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpacing.lg),
+                    child: AppSkeletonList(itemCount: 4),
                   ),
-                  AppDataColumn(label: l10n.lotDateLabel, sortable: true),
-                  AppDataColumn(label: l10n.lotStatusLabel, sortable: true),
-                ],
-                items: sortedLots,
-                itemKeyBuilder: (lot) => ValueKey<String>(lot.id),
-                onRowTap: (lot) => _openLotDetail(context, lot),
-                cellsBuilder: (lot) => [
-                  AppText(lot.lotNumber, fontWeight: FontWeight.w700),
-                  AppText(lot.title ?? '—'),
-                  AppText(
-                    AppDateTimeFormatter.formatDate(
-                      lot.transactionAt,
-                      locale: localeCode,
+                ),
+              ];
+            } else if (state.status == LotListStatus.error) {
+              slivers = [
+                SliverToBoxAdapter(
+                  child: AppErrorView(
+                    title: l10n.errorUnexpected,
+                    message: state.errorMessage,
+                    retryLabel: l10n.actionRetry,
+                    onRetry: () => context.read<LotListCubit>().loadLots(),
+                  ),
+                ),
+              ];
+            } else if (sortedLots.isEmpty) {
+              slivers = [
+                SliverToBoxAdapter(
+                  child: AppEmptyState(
+                    icon: AppIcons.lot,
+                    title: l10n.lotsEmptyTitle,
+                    subtitle: l10n.lotsEmptySubtitle,
+                    actionLabel: l10n.lotCreateAction,
+                    onAction: () => _openCreateLotPage(context),
+                  ),
+                ),
+              ];
+            } else {
+              final d = context.density;
+              slivers = [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, d.xl),
+                  sliver: AppDataTable.buildSliver<LotEntity>(
+                    context,
+                    enablePagination: true,
+                    sortColumnIndex: _sortColumnIndex,
+                    sortAscending: _sortAscending,
+                    onSort: (col, asc) => setState(() {
+                      _sortColumnIndex = col;
+                      _sortAscending = asc;
+                    }),
+                    columns: [
+                      AppDataColumn(label: l10n.lotNumberLabel, sortable: true),
+                      AppDataColumn(
+                        label: l10n.lotTitleLabel,
+                        sortable: true,
+                        minWidthClass: AppWindowSizeClass.medium,
+                      ),
+                      AppDataColumn(label: l10n.lotDateLabel, sortable: true),
+                      AppDataColumn(label: l10n.lotStatusLabel, sortable: true),
+                    ],
+                    items: sortedLots,
+                    itemKeyBuilder: (lot) => ValueKey<String>(lot.id),
+                    onRowTap: (lot) => _openLotDetail(
+                      context,
+                      lot,
+                      inSplitPane: isSplitMode,
                     ),
-                  ),
-                  _statusBadge(context, lot.status),
-                ],
-                mobileCardBuilder: (ctx, lot) => Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    cellsBuilder: (lot) => [
+                      AppText(lot.lotNumber, fontWeight: FontWeight.w700),
+                      AppText(lot.title ?? '—'),
+                      AppText(
+                        AppDateTimeFormatter.formatDate(
+                          lot.transactionAt,
+                          locale: localeCode,
+                        ),
+                      ),
+                      _statusBadge(context, lot.status),
+                    ],
+                    mobileCardBuilder: (ctx, lot) {
+                      final isSelected =
+                          isSplitMode && effectiveSelectedLot?.id == lot.id;
+                      return Row(
                         children: [
-                          AppText(
-                            lot.lotNumber,
-                            variant: d.isCompact
-                                ? AppTextVariant.bodyMedium
-                                : AppTextVariant.bodyLarge,
-                            fontWeight: FontWeight.w700,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AppText(
+                                  lot.lotNumber,
+                                  variant: d.isCompact
+                                      ? AppTextVariant.bodyMedium
+                                      : AppTextVariant.bodyLarge,
+                                  fontWeight: FontWeight.w700,
+                                  color: isSelected
+                                      ? Theme.of(ctx).colorScheme.primary
+                                      : null,
+                                ),
+                                if (lot.title != null) ...[
+                                  const AppGap.xs(),
+                                  AppText(
+                                    lot.title!,
+                                    maxLines: d.isCompact ? 1 : null,
+                                  ),
+                                ],
+                                const AppGap.xs(),
+                                AppText(
+                                  AppDateTimeFormatter.formatDate(
+                                    lot.transactionAt,
+                                    locale: localeCode,
+                                  ),
+                                  variant: AppTextVariant.bodySmall,
+                                ),
+                              ],
+                            ),
                           ),
-                          if (lot.title != null) ...[
-                            const AppGap.xs(),
-                            AppText(
-                              lot.title!,
-                              maxLines: d.isCompact ? 1 : null,
-                            ),
-                          ],
-                          const AppGap.xs(),
-                          AppText(
-                            AppDateTimeFormatter.formatDate(
-                              lot.transactionAt,
-                              locale: localeCode,
-                            ),
-                            variant: AppTextVariant.bodySmall,
+                          _statusBadge(ctx, lot.status),
+                          const AppGap.hXs(),
+                          Icon(
+                            isSelected
+                                ? AppIcons.currentStep
+                                : AppIcons.chevronRight,
+                            size: d.iconMd,
+                            color: isSelected
+                                ? Theme.of(ctx).colorScheme.primary
+                                : null,
                           ),
                         ],
-                      ),
-                    ),
-                    _statusBadge(ctx, lot.status),
-                    const AppGap.hXs(),
-                    Icon(AppIcons.chevronRight, size: d.iconMd),
-                  ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ),
-          ];
-        }
+              ];
+            }
 
-        return AppScaffold(
-          // Main action: floating button on phones, toolbar button on wider screens.
-          primaryAction: AppPrimaryAction(
-            icon: AppIcons.add,
-            label: l10n.lotCreateAction,
-            onPressed: () => _openCreateLotPage(context),
-            guideTargetId: GuideTargetId.lotNewAction,
-          ),
-          scrollMode: AppScrollMode.collapsible,
-          contentWidth: AppContentWidth.wide,
-          embedded: true,
-          onRefresh: () => context.read<LotListCubit>().loadLots(),
-          header: AppCollapsibleHeader(
-            title: l10n.lotsHeading,
-            automaticallyImplyLeading: false,
-            expandedHeight: 164,
-            actions: [
-              AppIconButton(
-                icon: AppIcons.designs,
-                tooltip: l10n.navDesignsColours,
-                onPressed: () => context.push(RoutePaths.designsColours),
+            final masterScaffold = AppScaffold(
+              // Main action: floating button on phones, toolbar button on wider screens.
+              primaryAction: AppPrimaryAction(
+                icon: AppIcons.add,
+                label: l10n.lotCreateAction,
+                onPressed: () => _openCreateLotPage(context),
+                guideTargetId: GuideTargetId.lotNewAction,
               ),
-            ],
-            summary: AppSummaryStrip(
-              metrics: [
-                AppSummaryMetric(
-                  label: l10n.lotsFilterAll,
-                  value: '${state.lots.length}',
-                  tone: AppStatusTone.info,
-                ),
-                AppSummaryMetric(
-                  label: l10n.lotsStatusActive,
-                  value: '$activeCount',
-                  tone: AppStatusTone.good,
-                ),
-                AppSummaryMetric(
-                  label: l10n.lotsStatusCompleted,
-                  value: '$completedCount',
-                  tone: AppStatusTone.neutral,
-                ),
-              ],
-            ),
-          ),
-          pinnedHeaderHeight: 122,
-          pinnedHeader: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppSearchField(
-                controller: _searchController,
-                label: l10n.lotsSearchHint,
-                debounceDuration: const Duration(milliseconds: 220),
-                onChanged: (q) =>
-                    context.read<LotListCubit>().loadLots(searchQuery: q),
-              ),
-              const AppGap.xs(),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    AppChip.filter(
+              scrollMode: AppScrollMode.collapsible,
+              contentWidth: AppContentWidth.wide,
+              embedded: true,
+              onRefresh: () => context.read<LotListCubit>().loadLots(),
+              header: AppCollapsibleHeader(
+                title: l10n.lotsHeading,
+                automaticallyImplyLeading: false,
+                expandedHeight: 164,
+                actions: [
+                  AppIconButton(
+                    icon: AppIcons.designs,
+                    tooltip: l10n.navDesignsColours,
+                    onPressed: () => context.push(RoutePaths.designsColours),
+                  ),
+                ],
+                summary: AppSummaryStrip(
+                  metrics: [
+                    AppSummaryMetric(
                       label: l10n.lotsFilterAll,
-                      selected: state.statusFilter == null,
-                      onSelected: (_) => context.read<LotListCubit>().loadLots(
-                        clearStatusFilter: true,
-                      ),
+                      value: '${state.lots.length}',
+                      tone: AppStatusTone.info,
                     ),
-                    const AppGap.hSm(),
-                    AppChip.filter(
+                    AppSummaryMetric(
                       label: l10n.lotsStatusActive,
-                      selected: state.statusFilter == LotStatus.active,
-                      onSelected: (_) => context.read<LotListCubit>().loadLots(
-                        statusFilter: LotStatus.active,
-                      ),
+                      value: '$activeCount',
+                      tone: AppStatusTone.good,
                     ),
-                    const AppGap.hSm(),
-                    AppChip.filter(
+                    AppSummaryMetric(
                       label: l10n.lotsStatusCompleted,
-                      selected: state.statusFilter == LotStatus.completed,
-                      onSelected: (_) => context.read<LotListCubit>().loadLots(
-                        statusFilter: LotStatus.completed,
-                      ),
-                    ),
-                    const AppGap.hSm(),
-                    AppChip.filter(
-                      label: l10n.lotsStatusArchived,
-                      selected: state.statusFilter == LotStatus.archived,
-                      onSelected: (_) => context.read<LotListCubit>().loadLots(
-                        statusFilter: LotStatus.archived,
-                      ),
+                      value: '$completedCount',
+                      tone: AppStatusTone.neutral,
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          slivers: [
-            const SliverToBoxAdapter(
-              child: ScreenFirstVisitHint(
-                screenId: GuideScreenId.lots,
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
-                  0,
-                ),
+              pinnedHeaderHeight: 122,
+              pinnedHeader: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppSearchField(
+                    controller: _searchController,
+                    label: l10n.lotsSearchHint,
+                    debounceDuration: const Duration(milliseconds: 220),
+                    onChanged: (q) =>
+                        context.read<LotListCubit>().loadLots(searchQuery: q),
+                  ),
+                  const AppGap.xs(),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        AppChip.filter(
+                          label: l10n.lotsFilterAll,
+                          selected: state.statusFilter == null,
+                          onSelected: (_) => context
+                              .read<LotListCubit>()
+                              .loadLots(clearStatusFilter: true),
+                        ),
+                        const AppGap.hSm(),
+                        AppChip.filter(
+                          label: l10n.lotsStatusActive,
+                          selected: state.statusFilter == LotStatus.active,
+                          onSelected: (_) => context
+                              .read<LotListCubit>()
+                              .loadLots(statusFilter: LotStatus.active),
+                        ),
+                        const AppGap.hSm(),
+                        AppChip.filter(
+                          label: l10n.lotsStatusCompleted,
+                          selected: state.statusFilter == LotStatus.completed,
+                          onSelected: (_) => context
+                              .read<LotListCubit>()
+                              .loadLots(statusFilter: LotStatus.completed),
+                        ),
+                        const AppGap.hSm(),
+                        AppChip.filter(
+                          label: l10n.lotsStatusArchived,
+                          selected: state.statusFilter == LotStatus.archived,
+                          onSelected: (_) => context
+                              .read<LotListCubit>()
+                              .loadLots(statusFilter: LotStatus.archived),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            ...slivers,
-          ],
+              slivers: [
+                const SliverToBoxAdapter(
+                  child: ScreenFirstVisitHint(
+                    screenId: GuideScreenId.lots,
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                  ),
+                ),
+                ...slivers,
+              ],
+            );
+
+            if (!isSplitMode) {
+              return masterScaffold;
+            }
+
+            return AppMasterDetailSplit(
+              master: masterScaffold,
+              detailTitle: effectiveSelectedLot?.lotNumber,
+              emptyIcon: AppIcons.lot,
+              onOpenFullScreen: effectiveSelectedLot == null
+                  ? null
+                  : () async {
+                      await context.push(
+                        RoutePaths.lotDetail(effectiveSelectedLot.id),
+                      );
+                      if (context.mounted) {
+                        await context.read<LotListCubit>().loadLots();
+                      }
+                    },
+              detail: effectiveSelectedLot == null
+                  ? null
+                  : LotDetailPage(
+                      key: ValueKey<String>(effectiveSelectedLot.id),
+                      lotId: effectiveSelectedLot.id,
+                      embedded: true,
+                    ),
+            );
+          },
         );
       },
     );

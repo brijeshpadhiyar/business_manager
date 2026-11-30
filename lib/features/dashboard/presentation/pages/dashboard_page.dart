@@ -147,7 +147,10 @@ final class _DashboardViewState extends State<_DashboardView> {
                       ),
                       borderColor: AppColors.onHero.withValues(alpha: 0.16),
                       borderRadius: d.radiusXlBorder,
-                      padding: EdgeInsets.all(d.isCompact ? d.md : d.lg),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: d.isCompact ? d.md : d.lg,
+                        vertical: d.isCompact ? d.sm : d.md,
+                      ),
                       child: Row(
                         children: [
                           Container(
@@ -161,8 +164,8 @@ final class _DashboardViewState extends State<_DashboardView> {
                             ),
                             child: Image.asset(
                               AppIdentity.symbolPngAsset,
-                              width: d.isCompact ? 26 : 40,
-                              height: d.isCompact ? 26 : 40,
+                              width: d.isCompact ? 24 : 34,
+                              height: d.isCompact ? 24 : 34,
                               cacheWidth: 120,
                               cacheHeight: 120,
                               errorBuilder: (_, _, _) => Icon(
@@ -237,22 +240,16 @@ final class _DashboardViewState extends State<_DashboardView> {
                       ),
                     ),
                   ),
-                  const AppGap.lg(),
+                  const AppGap.md(),
 
                   if (snap != null) FirstTimeWelcomeCard(snapshot: snap),
 
-                  // 2. Daily Workshop Quick Operations Dock
+                  // 2. Daily Workshop Quick Operations Dock (compact horizontal strip on mobile)
                   AppMotionEntrance(
                     index: 1,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AppHeading(
-                          l10n.dashboardQuickActions,
-                          level: AppHeadingLevel.h3,
-                        ),
-                        const AppGap.sm(),
-                        // Everyday tasks as large one-tap tiles.
                         QuickActionsPanel(
                           showTitle: false,
                           onReturn: () {
@@ -261,7 +258,7 @@ final class _DashboardViewState extends State<_DashboardView> {
                             }
                           },
                         ),
-                        const AppGap.md(),
+                        const AppGap.sm(),
                         // Other screens as lighter secondary links.
                         AppCollapsibleFilters(
                           label: l10n.uxMoreScreens,
@@ -391,6 +388,7 @@ final class _DashboardViewState extends State<_DashboardView> {
                               compactModeExtraExpanded: 0,
                               children: [
                                 AppMetricTile(
+                                  dense: true,
                                   label: l10n.dashboardTodayIssuedLabel,
                                   value: snap.todayIssuedQty,
                                   suffix: l10n.piecesUnit,
@@ -402,6 +400,7 @@ final class _DashboardViewState extends State<_DashboardView> {
                                   ),
                                 ),
                                 AppMetricTile(
+                                  dense: true,
                                   backdropKey: null,
                                   label: l10n.dashboardTodayReturnedLabel,
                                   value: snap.todayReceivedGoodQty,
@@ -414,6 +413,7 @@ final class _DashboardViewState extends State<_DashboardView> {
                                   ),
                                 ),
                                 AppMetricTile(
+                                  dense: true,
                                   backdropKey: null,
                                   label: l10n.dashboardTodayLabourLabel,
                                   value: snap.todayLabourEarnedPaise,
@@ -426,6 +426,7 @@ final class _DashboardViewState extends State<_DashboardView> {
                                   ),
                                 ),
                                 AppMetricTile(
+                                  dense: true,
                                   backdropKey: null,
                                   label: l10n.dashboardTodayPaymentsLabel,
                                   value: snap.todayPaymentsPaise,
@@ -453,6 +454,14 @@ final class _DashboardViewState extends State<_DashboardView> {
                           ],
                         ),
                       ),
+                    ),
+                    const AppGap.md(),
+
+                    // 2B-v2.0. Cashbook & Party Receivables Strip (above the fold)
+                    DashboardCashReceivablesSection(
+                      snapshot: snap,
+                      onPushAndRefresh: (path) =>
+                          _pushAndRefresh(context, path),
                     ),
                     const AppGap.lg(),
 

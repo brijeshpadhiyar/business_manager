@@ -1,4 +1,7 @@
+import 'package:business_manager/core/design_system/app_breakpoints.dart';
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/widgets/app_gap.dart';
@@ -6,7 +9,6 @@ import 'package:business_manager/features/guidance/domain/entities/guide_entitie
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:business_manager/core/design_system/app_icons.dart';
 
 /// One everyday task the user can start in a single tap.
 final class AppQuickAction {
@@ -23,7 +25,7 @@ final class AppQuickAction {
   final String route;
 }
 
-/// The daily tasks of a job-work business, in the order people do them most.
+/// The daily tasks of a job-work business, ordered by daily shop-floor frequency.
 List<AppQuickAction> buildQuickActions(BuildContext context) {
   final l10n = context.l10n;
   return [
@@ -44,6 +46,18 @@ List<AppQuickAction> buildQuickActions(BuildContext context) {
       icon: AppIcons.payment,
       label: l10n.uxActionRecordPayment,
       route: RoutePaths.paymentCreatePath,
+    ),
+    AppQuickAction(
+      id: 'dispatch',
+      icon: AppIcons.dispatch,
+      label: l10n.dispatchNewAction,
+      route: RoutePaths.dispatchCreatePath,
+    ),
+    AppQuickAction(
+      id: 'expense',
+      icon: AppIcons.expense,
+      label: l10n.cashbookRecordExpenseAction,
+      route: RoutePaths.expenseCreate,
     ),
     AppQuickAction(
       id: 'lot',
@@ -69,23 +83,14 @@ List<AppQuickAction> buildQuickActions(BuildContext context) {
       label: l10n.processQuickCreateAction,
       route: RoutePaths.processCreate,
     ),
-    AppQuickAction(
-      id: 'dispatch',
-      icon: AppIcons.dispatch,
-      label: l10n.dispatchNewAction,
-      route: RoutePaths.dispatchCreatePath,
-    ),
-    AppQuickAction(
-      id: 'expense',
-      icon: AppIcons.expense,
-      label: l10n.cashbookRecordExpenseAction,
-      route: RoutePaths.expenseCreate,
-    ),
   ];
 }
 
-/// Large, thumb-friendly buttons for the everyday tasks, shown at the top of
-/// the dashboard. Two columns on phones, three on tablets, one row on desktop.
+/// Thumb-friendly action pills for everyday tasks.
+///
+/// Renders a single horizontal scrollable strip on compact screens (`< 600dp`)
+/// so Today's KPIs remain above the fold, and a clean wrapping dock on
+/// tablet/desktop (`>= 600dp`).
 final class QuickActionsPanel extends StatelessWidget {
   const QuickActionsPanel({super.key, this.onReturn, this.showTitle = true});
 
@@ -108,11 +113,17 @@ final class QuickActionsPanel extends StatelessWidget {
     };
   }
 
+  Widget _wrapTarget(AppQuickAction action, Widget child) {
+    final targetId = _guideTargetFor(action.id);
+    return targetId == null ? child : GuideTarget(id: targetId, child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
     final actions = buildQuickActions(context);
     final theme = Theme.of(context);
     final d = context.density;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -127,31 +138,36 @@ final class QuickActionsPanel extends StatelessWidget {
         ],
         LayoutBuilder(
           builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final columns = width >= 1024
-                ? actions.length
-                : width >= 600
-                ? (d.isCompact ? 4 : 3)
-                : (d.isCompact ? 3 : 2);
-            final gap = d.sm;
-            final tileWidth = (width - gap * (columns - 1)) / columns;
+            final isCompactWidth =
+                AppBreakpoints.fromWidth(constraints.maxWidth).isCompact;
+            if (isCompactWidth) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0) const AppGap.hSm(),
+                      _wrapTarget(
+                        actions[i],
+                        _QuickActionPill(
+                          action: actions[i],
+                          onReturn: onReturn,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }
+
             return Wrap(
-              spacing: gap,
-              runSpacing: gap,
+              spacing: d.sm,
+              runSpacing: d.sm,
               children: [
                 for (final a in actions)
-                  SizedBox(
-                    width: tileWidth,
-                    child: () {
-                      final tile = _QuickActionTile(
-                        action: a,
-                        onReturn: onReturn,
-                      );
-                      final targetId = _guideTargetFor(a.id);
-                      return targetId == null
-                          ? tile
-                          : GuideTarget(id: targetId, child: tile);
-                    }(),
+                  _wrapTarget(
+                    a,
+                    _QuickActionPill(action: a, onReturn: onReturn),
                   ),
               ],
             );
@@ -162,23 +178,44 @@ final class QuickActionsPanel extends StatelessWidget {
   }
 }
 
-final class _QuickActionTile extends StatelessWidget {
-  const _QuickActionTile({required this.action, this.onReturn});
+final class _QuickActionPill extends StatelessWidget {
+  const _QuickActionPill({required this.action, this.onReturn});
 
   final AppQuickAction action;
   final VoidCallback? onReturn;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final d = context.density;
+    final isPrimary = action.id == 'issue' || action.id == 'receive';
+
+    final bgColor = isPrimary
+        ? scheme.primaryContainer.withValues(alpha: isDark ? 0.45 : 0.72)
+        : (isDark
+              ? AppColors.darkSurfaceContainer
+              : scheme.surfaceContainerLowest);
+    final borderColor = isPrimary
+        ? scheme.primary.withValues(alpha: 0.35)
+        : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
+    final iconBg = isPrimary
+        ? scheme.primary.withValues(alpha: 0.14)
+        : scheme.secondaryContainer.withValues(alpha: 0.65);
+    final iconColor = isPrimary ? scheme.primary : scheme.onSecondaryContainer;
+    final labelColor = isPrimary ? scheme.onPrimaryContainer : scheme.onSurface;
+
     return Semantics(
       button: true,
       label: action.label,
       excludeSemantics: true,
       child: Material(
-        color: scheme.secondaryContainer.withValues(alpha: 0.55),
-        shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: d.radiusLgBorder,
+          side: BorderSide(color: borderColor, width: 1),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () async {
@@ -186,34 +223,40 @@ final class _QuickActionTile extends StatelessWidget {
             onReturn?.call();
           },
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: d.quickActionMinHeight),
+            constraints: BoxConstraints(minHeight: d.touchTargetMin),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: d.isCompact ? d.sm : d.md,
-                vertical: d.isCompact ? d.xs : d.md,
+                vertical: d.isCompact ? d.xs : d.sm,
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    action.icon,
-                    size: d.iconMd,
-                    color: scheme.onSecondaryContainer,
-                  ),
-                  SizedBox(width: d.isCompact ? d.xs : d.sm),
-                  Expanded(
-                    child: Text(
-                      action.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (d.isCompact
-                                  ? Theme.of(context).textTheme.labelMedium
-                                  : Theme.of(context).textTheme.labelLarge)
-                              ?.copyWith(
-                                color: scheme.onSecondaryContainer,
-                                fontWeight: FontWeight.w600,
-                              ),
+                  Container(
+                    padding: EdgeInsets.all(d.xs + d.xxs),
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      borderRadius: d.radiusSmBorder,
                     ),
+                    child: Icon(
+                      action.icon,
+                      size: d.iconSm + 2,
+                      color: iconColor,
+                    ),
+                  ),
+                  const AppGap.hSm(),
+                  Text(
+                    action.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        (d.isCompact
+                                ? theme.textTheme.labelMedium
+                                : theme.textTheme.labelLarge)
+                            ?.copyWith(
+                              color: labelColor,
+                              fontWeight: FontWeight.w600,
+                            ),
                   ),
                 ],
               ),

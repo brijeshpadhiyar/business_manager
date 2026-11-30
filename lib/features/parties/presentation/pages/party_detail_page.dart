@@ -19,15 +19,20 @@ import 'package:material_ui/material_ui.dart';
 
 /// `/parties/:id` — Party Khata, Dispatch Challans, Returns & Receipts hub.
 final class PartyDetailPage extends StatelessWidget {
-  const PartyDetailPage({super.key, required this.partyId});
+  const PartyDetailPage({
+    super.key,
+    required this.partyId,
+    this.embedded = false,
+  });
 
   final String partyId;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<PartyDetailCubit>(
       create: (_) => getIt<PartyDetailCubit>()..loadParty(partyId),
-      child: _PartyDetailView(partyId: partyId),
+      child: _PartyDetailView(partyId: partyId, embedded: embedded),
     );
   }
 }
@@ -35,9 +40,10 @@ final class PartyDetailPage extends StatelessWidget {
 enum _PartyDetailSection { ledger, challans, returns, payments }
 
 final class _PartyDetailView extends StatefulWidget {
-  const _PartyDetailView({required this.partyId});
+  const _PartyDetailView({required this.partyId, required this.embedded});
 
   final String partyId;
+  final bool embedded;
 
   @override
   State<_PartyDetailView> createState() => _PartyDetailViewState();
@@ -89,6 +95,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
         final cubit = context.read<PartyDetailCubit>();
 
         return AppScaffold(
+          embedded: widget.embedded,
           title: detail?.party.name ?? l10n.partyKhataHeading,
           contentWidth: AppContentWidth.standard,
           onRefresh: () => cubit.loadParty(widget.partyId),
@@ -173,31 +180,17 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const AppGap.md(),
                     Wrap(
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (canDispatch)
-                          AppButton(
-                            label: l10n.dispatchNewAction,
-                            icon: AppIcons.dispatch,
-                            onPressed: () async {
-                              await context.push(
-                                RoutePaths.dispatchCreate(
-                                  partyId: widget.partyId,
-                                ),
-                              );
-                              if (context.mounted) {
-                                cubit.loadParty(widget.partyId);
-                              }
-                            },
-                          ),
-                        if (canCollect)
+                        if (detail.summary.outstandingReceivablePaise > 0 &&
+                            canCollect) ...[
                           AppButton(
                             label: l10n.partyPaymentNewAction,
                             icon: AppIcons.payment,
-                            variant: AppButtonVariant.secondary,
                             onPressed: () async {
                               await context.push(
                                 RoutePaths.partyPayment(widget.partyId),
@@ -207,20 +200,98 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                               }
                             },
                           ),
-                        if (canDispatch && detail.challans.isNotEmpty)
-                          AppButton(
-                            label: l10n.buyerReturnNewAction,
-                            icon: AppIcons.buyerReturn,
-                            variant: AppButtonVariant.outlined,
-                            onPressed: () async {
+                          if (canDispatch)
+                            AppButton(
+                              label: l10n.dispatchNewAction,
+                              icon: AppIcons.dispatch,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: () async {
+                                await context.push(
+                                  RoutePaths.dispatchCreate(
+                                    partyId: widget.partyId,
+                                  ),
+                                );
+                                if (context.mounted) {
+                                  cubit.loadParty(widget.partyId);
+                                }
+                              },
+                            ),
+                        ] else ...[
+                          if (canDispatch)
+                            AppButton(
+                              label: l10n.dispatchNewAction,
+                              icon: AppIcons.dispatch,
+                              onPressed: () async {
+                                await context.push(
+                                  RoutePaths.dispatchCreate(
+                                    partyId: widget.partyId,
+                                  ),
+                                );
+                                if (context.mounted) {
+                                  cubit.loadParty(widget.partyId);
+                                }
+                              },
+                            ),
+                          if (canCollect)
+                            AppButton(
+                              label: l10n.partyPaymentNewAction,
+                              icon: AppIcons.payment,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: () async {
+                                await context.push(
+                                  RoutePaths.partyPayment(widget.partyId),
+                                );
+                                if (context.mounted) {
+                                  cubit.loadParty(widget.partyId);
+                                }
+                              },
+                            ),
+                        ],
+                        AppActionOverflowMenu(
+                          items: [
+                            if (canDispatch && detail.challans.isNotEmpty)
+                              AppOverflowMenuItem(
+                                id: 'return',
+                                label: l10n.buyerReturnNewAction,
+                                icon: AppIcons.buyerReturn,
+                              ),
+                            AppOverflowMenuItem(
+                              id: 'share',
+                              label: l10n.partyShareKhataSlip,
+                              icon: AppIcons.share,
+                            ),
+                            if (canDispatch)
+                              AppOverflowMenuItem(
+                                id: 'edit',
+                                label: l10n.partyEditAction,
+                                icon: AppIcons.edit,
+                              ),
+                          ],
+                          onSelected: (id) async {
+                            if (id == 'return') {
                               await context.push(
                                 RoutePaths.partyReturn(widget.partyId),
                               );
                               if (context.mounted) {
                                 cubit.loadParty(widget.partyId);
                               }
-                            },
-                          ),
+                            } else if (id == 'share') {
+                              final slip =
+                                  await SlipBuilderHelper.buildPartyKhataStatement(
+                                    detail: detail,
+                                  );
+                              if (!context.mounted) return;
+                              await SlipShareSheet.show(context, slip);
+                            } else if (id == 'edit') {
+                              await context.push(
+                                RoutePaths.partyEdit(widget.partyId),
+                              );
+                              if (context.mounted) {
+                                cubit.loadParty(widget.partyId);
+                              }
+                            }
+                          },
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -275,59 +346,77 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
             ),
           ];
         }
+        final groups = AppDateGrouping.groupByIstDay(
+          detail.entries,
+          (e) => e.transactionAt,
+        );
         return [
-          for (final e in detail.entries) ...[
-            AppCard.listItem(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppActionRow(
-                    content: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(
-                          e.description,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        AppText(
-                          IstDateTimeHelper.formatIstDateTime(
-                            e.transactionAt,
-                            locale: localeCode,
-                          ),
-                          variant: AppTextVariant.bodySmall,
-                        ),
-                      ],
-                    ),
-                    actions: [
-                      if (e.isReversed)
-                        AppStatusBadge(
-                          label: l10n.dispatchReversedBadge,
-                          tone: AppStatusTone.neutral,
-                        )
-                      else
-                        AppStatusBadge(
-                          label: e.debitPaise > 0
-                              ? '+${MoneyFormatter.formatPaise(e.debitPaise)}'
-                              : '-${MoneyFormatter.formatPaise(e.creditPaise)}',
-                          tone: e.debitPaise > 0
-                              ? AppStatusTone.pending
-                              : AppStatusTone.good,
-                        ),
-                    ],
-                  ),
-                  if (e.notes != null && e.notes!.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    AppText(e.notes!, variant: AppTextVariant.bodySmall),
-                  ],
-                  const SizedBox(height: AppSpacing.xs),
-                  AppText(
-                    '${l10n.partyTotalReceivableLabel}: ${MoneyFormatter.formatPaise(e.runningBalancePaise)}',
-                    variant: AppTextVariant.label,
-                  ),
-                ],
+          for (final g in groups) ...[
+            AppDateGroupHeader(
+              label: AppDateGrouping.formatDayHeading(
+                context,
+                istDate: g.istDate,
+                sampleTimestampUtcMillis: g.sampleTimestampUtcMillis,
+              ),
+              trailing: AppText(
+                '${g.items.length}',
+                variant: AppTextVariant.label,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            for (final e in g.items) ...[
+              AppCard.listItem(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppActionRow(
+                      content: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            e.description,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          AppText(
+                            IstDateTimeHelper.formatIstDateTime(
+                              e.transactionAt,
+                              locale: localeCode,
+                            ),
+                            variant: AppTextVariant.bodySmall,
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        if (e.isReversed)
+                          AppStatusBadge(
+                            label: l10n.dispatchReversedBadge,
+                            tone: AppStatusTone.neutral,
+                          )
+                        else
+                          AppStatusBadge(
+                            label: e.debitPaise > 0
+                                ? '+${MoneyFormatter.formatPaise(e.debitPaise)}'
+                                : '-${MoneyFormatter.formatPaise(e.creditPaise)}',
+                            tone: e.debitPaise > 0
+                                ? AppStatusTone.pending
+                                : AppStatusTone.good,
+                          ),
+                      ],
+                    ),
+                    if (e.notes != null && e.notes!.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      AppText(e.notes!, variant: AppTextVariant.bodySmall),
+                    ],
+                    const SizedBox(height: AppSpacing.xs),
+                    AppText(
+                      '${l10n.partyTotalReceivableLabel}: ${MoneyFormatter.formatPaise(e.runningBalancePaise)}',
+                      variant: AppTextVariant.label,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
           ],
         ];
 

@@ -173,11 +173,21 @@ final class AppScaffold extends StatelessWidget {
     return fab;
   }
 
-  /// [bottomAction] as a pinned bar, else the plain bottom bar.
-  Widget? bottomBarFor(BuildContext context) {
+  /// [bottomAction] wrapped in a single [AppStickyActionBar] (avoids
+  /// double-wrapping if a caller already passed an [AppStickyActionBar]).
+  Widget? stickyBottomBarFor(BuildContext context) {
     final action = bottomAction;
-    if (action == null) return bottomNavigationBar;
-    return AppStickyActionBar(child: action);
+    if (action == null) return null;
+    return action is AppStickyActionBar
+        ? action
+        : AppStickyActionBar(child: action);
+  }
+
+  /// Plain bottom bar when [bottomAction] is not used (pinned [bottomAction]
+  /// sits inside the scaffold body column so it rides above the soft keyboard).
+  Widget? bottomBarFor(BuildContext context) {
+    if (bottomAction != null) return null;
+    return bottomNavigationBar;
   }
 
   /// [leading], or a Home button when a compact page was opened directly
@@ -309,6 +319,7 @@ final class _StandardScaffoldLayout extends StatelessWidget {
       return content;
     }
 
+    final stickyBar = config.stickyBottomBarFor(context);
     final showAppBar =
         config.title != null ||
         config.titleWidget != null ||
@@ -329,7 +340,15 @@ final class _StandardScaffoldLayout extends StatelessWidget {
                 actions: config.actionsFor(context, config.actions),
               )
             : null,
-        body: SafeArea(bottom: config.bottomAction == null, child: content),
+        body: stickyBar == null
+            ? SafeArea(bottom: true, child: content)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: SafeArea(bottom: false, child: content)),
+                  stickyBar,
+                ],
+              ),
         floatingActionButton: config.fabFor(context),
         bottomNavigationBar: config.bottomBarFor(context),
       ),
@@ -365,6 +384,7 @@ final class _CompactScaffoldLayout extends StatelessWidget {
       return content;
     }
 
+    final stickyBar = config.stickyBottomBarFor(context);
     final showAppBar =
         config.title != null ||
         config.titleWidget != null ||
@@ -385,7 +405,15 @@ final class _CompactScaffoldLayout extends StatelessWidget {
                 actions: config.actionsFor(context, config.actions),
               )
             : null,
-        body: SafeArea(bottom: config.bottomAction == null, child: content),
+        body: stickyBar == null
+            ? SafeArea(bottom: true, child: content)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: SafeArea(bottom: false, child: content)),
+                  stickyBar,
+                ],
+              ),
         floatingActionButton: config.fabFor(context),
         bottomNavigationBar: config.bottomBarFor(context),
       ),
@@ -577,16 +605,27 @@ final class _CollapsibleScaffoldLayoutState
       return scrollBody;
     }
 
+    final stickyBar = config.stickyBottomBarFor(context);
     return _wrapWithBackdropIfNeeded(
       context,
       Scaffold(
         backgroundColor: Colors.transparent,
         // Keep content clear of the home indicator and landscape notches.
-        body: SafeArea(
-          top: false,
-          bottom: config.bottomAction == null,
-          child: scrollBody,
-        ),
+        body: stickyBar == null
+            ? SafeArea(top: false, bottom: true, child: scrollBody)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: scrollBody,
+                    ),
+                  ),
+                  stickyBar,
+                ],
+              ),
         floatingActionButton: config.fabFor(context),
         bottomNavigationBar: config.bottomBarFor(context),
       ),

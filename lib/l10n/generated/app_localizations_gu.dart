@@ -5130,4 +5130,73 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get cashbookCreatedByLabel => 'નોંધનાર';
+
+  @override
+  String get navPinnedShortcuts => 'ઝડપી ઍક્સેસ';
+
+  @override
+  String get dashboardCashReceivablesHeading => 'રોકડ અને લેણું';
+
+  @override
+  String get dashboardCashAndBankLabel => 'રોકડ + બેંક';
+
+  @override
+  String get dashboardMoreActions => 'વધુ ક્રિયાઓ';
+
+  @override
+  String get lotPnlCostBreakdownLabel => 'આવક વિરુદ્ધ ખર્ચ';
+
+  @override
+  String get paymentQuickFullAmount => 'પૂરી બાકી';
+
+  @override
+  String get paymentBalanceAfterLabel => 'ચુકવણી પછી બાકી';
+
+  @override
+  String get stockIssueSummarySelectedLabel => 'પસંદ કરેલ વિગત';
+
+  @override
+  String get uxOpenFullScreen => 'પૂરી સ્ક્રીનમાં ખોલો';
+
+  @override
+  String get uxMoreActions => 'વધુ ક્રિયાઓ';
+
+  @override
+  String get uxDecreaseQty => 'ઘટાડો';
+
+  @override
+  String get uxIncreaseQty => 'વધારો';
+
+  @override
+  String get partyCollectQuickAction => 'વસૂલો';
+
+  @override
+  String get uxSelectItemToView => 'વિગત જોવા માટે આઇટમ પસંદ કરો';
+
+  @override
+  String get densityAuto => 'ઑટો (ડિવાઇસ મુજબ)';
+
+  @override
+  String get uxSearchCommandHint => 'લોટ, કારીગર, પાર્ટી શોધો…';
+
+  @override
+  String get uxKeyboardShortcutsTitle => 'કીબોર્ડ શોર્ટકટ્સ';
+
+  @override
+  String get uxKeyboardShortcutsTooltip => 'શોર્ટકટ્સ (?)';
+
+  @override
+  String get uxShortcutSearchLabel => 'ઝડપી શોધ અને જમ્પ';
+
+  @override
+  String get uxShortcutTabsLabel => 'મુખ્ય વિભાગો બદલો';
+
+  @override
+  String get uxShortcutNewLabel => 'નવી એન્ટ્રી બનાવો';
+
+  @override
+  String get uxShortcutBackLabel => 'પાછા જાઓ / ડાયલોગ બંધ કરો';
+
+  @override
+  String get uxShortcutHelpLabel => 'શોર્ટકટ્સ જુઓ';
 }

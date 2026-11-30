@@ -38,10 +38,22 @@ void main() {
     expect(service.readDraft('payment_form'), isNull);
   });
 
-  test('DensityCubit persists comfortable/compact preference', () async {
+  test('DensityCubit defaults to auto and persists comfortable/compact preference', () async {
     final prefs = await SharedPreferences.getInstance();
     final cubit = DensityCubit(prefs);
-    expect(cubit.state.mode, UiDensityMode.comfortable);
+    expect(cubit.state.mode, UiDensityMode.auto);
+    expect(
+      UiDensityMode.auto.resolve(platform: TargetPlatform.android, isWeb: false),
+      VisualDensity.standard,
+    );
+    expect(
+      UiDensityMode.auto.resolve(platform: TargetPlatform.windows, isWeb: false),
+      VisualDensity.compact,
+    );
+    expect(
+      UiDensityMode.auto.resolve(platform: TargetPlatform.android, isWeb: true),
+      VisualDensity.compact,
+    );
 
     await cubit.setMode(UiDensityMode.compact);
     expect(cubit.state.mode, UiDensityMode.compact);

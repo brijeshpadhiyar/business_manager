@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:business_manager/core/config/app_config.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
+import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/services/app_message_service.dart';
@@ -310,9 +313,76 @@ List<ResponsiveNavSection> _buildGroupedSections(
   ];
 }
 
+void _triggerContextCreate(BuildContext context, String? location) {
+  final loc = location ?? '';
+  if (loc.startsWith(RoutePaths.lots) &&
+      PermissionGate.hasPermission(context, AppPermission.editLotsAndMasterData)) {
+    context.push(RoutePaths.lotCreate);
+    return;
+  }
+  if (loc.startsWith(RoutePaths.stockMovements) &&
+      PermissionGate.hasPermission(context, AppPermission.issueAndRouteStock)) {
+    context.push(RoutePaths.stockIssuePath);
+    return;
+  }
+  if (loc.startsWith(RoutePaths.workers) &&
+      PermissionGate.hasPermission(context, AppPermission.editLotsAndMasterData)) {
+    context.push(RoutePaths.workerCreate);
+    return;
+  }
+  if (loc.startsWith(RoutePaths.cashbook) &&
+      PermissionGate.hasPermission(context, AppPermission.recordCashExpense)) {
+    context.push(RoutePaths.expenseCreate);
+    return;
+  }
+  if (loc.startsWith(RoutePaths.parties) &&
+      PermissionGate.hasPermission(context, AppPermission.editLotsAndMasterData)) {
+    context.push(RoutePaths.partyCreate);
+    return;
+  }
+  if (PermissionGate.hasPermission(context, AppPermission.issueAndRouteStock)) {
+    context.push(RoutePaths.stockIssuePath);
+  }
+}
+
+/// Opens the desktop/web keyboard shortcuts reference dialog.
+Future<void> showKeyboardShortcutsDialog(BuildContext context) {
+  final l10n = context.l10n;
+  final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+  final mod = isMac ? '⌘' : 'Ctrl+';
+
+  return AppDialog.showCustom<void>(
+    context,
+    builder: (dialogCtx) => AppDialog(
+      title: l10n.uxKeyboardShortcutsTitle,
+      icon: AppIcons.keyboard,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ShortcutRow(label: l10n.uxShortcutSearchLabel, keys: '${mod}K'),
+          _ShortcutRow(label: l10n.uxShortcutTabsLabel, keys: 'Alt+1..6'),
+          _ShortcutRow(label: l10n.uxShortcutNewLabel, keys: '${mod}N'),
+          _ShortcutRow(label: l10n.navSidebarShow, keys: '${mod}B'),
+          _ShortcutRow(label: l10n.uxShortcutBackLabel, keys: 'Esc'),
+          _ShortcutRow(label: l10n.uxShortcutHelpLabel, keys: 'F1 / $mod/'),
+        ],
+      ),
+      actions: [
+        AppButton(
+          label: MaterialLocalizations.of(dialogCtx).closeButtonLabel,
+          variant: AppButtonVariant.primary,
+          onPressed: () => Navigator.of(dialogCtx).pop(),
+        ),
+      ],
+    ),
+  );
+}
+
 Map<ShortcutActivator, VoidCallback> _buildGlobalShortcuts(
   BuildContext context, {
   required ValueChanged<int> onSelectTab,
+  String? location,
 }) {
   const digitKeys = [
     LogicalKeyboardKey.digit1,
@@ -329,6 +399,16 @@ Map<ShortcutActivator, VoidCallback> _buildGlobalShortcuts(
         showGlobalSearch(context),
     const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
         showGlobalSearch(context),
+    const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+        _triggerContextCreate(context, location),
+    const SingleActivator(LogicalKeyboardKey.keyN, meta: true): () =>
+        _triggerContextCreate(context, location),
+    const SingleActivator(LogicalKeyboardKey.f1): () =>
+        showKeyboardShortcutsDialog(context),
+    const SingleActivator(LogicalKeyboardKey.slash, control: true): () =>
+        showKeyboardShortcutsDialog(context),
+    const SingleActivator(LogicalKeyboardKey.slash, meta: true): () =>
+        showKeyboardShortcutsDialog(context),
     const SingleActivator(LogicalKeyboardKey.escape): () =>
         GoRouter.of(context).routerDelegate.popRoute(),
   };
@@ -395,6 +475,37 @@ final class PrimaryTabsViewport extends StatelessWidget {
       syncAttentionBadge: syncAttentionBadge,
     );
 
+    final pinnedShortcuts = <ResponsiveNavSectionItem>[
+      ResponsiveNavSectionItem(
+        id: 'pinned_parties',
+        label: l10n.navPartiesDispatch,
+        icon: AppIcons.party,
+        onTap: () => router.push(RoutePaths.parties),
+      ),
+      if (PermissionGate.hasPermission(
+        context,
+        AppPermission.viewCashbookAndExpenses,
+      ))
+        ResponsiveNavSectionItem(
+          id: 'pinned_cashbook',
+          label: l10n.navCashbookExpenses,
+          icon: AppIcons.cashbook,
+          onTap: () => router.push(RoutePaths.cashbook),
+        ),
+      ResponsiveNavSectionItem(
+        id: 'pinned_accounting',
+        label: l10n.navAccounting,
+        icon: AppIcons.accounting,
+        onTap: () => router.push(RoutePaths.accounting),
+      ),
+      ResponsiveNavSectionItem(
+        id: 'pinned_reports',
+        label: l10n.navReports,
+        icon: AppIcons.reports,
+        onTap: () => router.push(RoutePaths.reports),
+      ),
+    ];
+
     final footerActions = <ResponsiveNavActionItem>[
       if (lockState != null && lockState.isPinEnabled)
         ResponsiveNavActionItem(
@@ -413,6 +524,8 @@ final class PrimaryTabsViewport extends StatelessWidget {
       onDestinationSelected: _onSelectTab,
       destinations: _buildMobileCoreDestinations(context),
       mobileMoreSections: moreSections,
+      mobilePinnedShortcuts: pinnedShortcuts,
+      mobilePinnedTitle: l10n.navPinnedShortcuts,
       mobileSheetFooterActions: footerActions,
       isMoreActive: navigationShell.currentIndex >= 4,
       moreLabel: l10n.navMore,
@@ -735,31 +848,41 @@ final class StitchFlowShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final sizeClass = AppBreakpoints.fromWidth(width);
+    final l10n = context.l10n;
+    final appTitle = config.isDev ? l10n.appTitleDev : l10n.appTitle;
+    final crumbs = _buildBreadcrumbs(context);
+    final dynamicTitle = crumbs.length > 1
+        ? '${crumbs.last.label} — $appTitle'
+        : appTitle;
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
     // On mobile (< 600dp), keep the outer shell tree 100% invariant across
     // every route so pushing/popping detail pages or opening menus never
     // reparents the Navigator or snaps the Bottom Bar / AppBar away.
     if (sizeClass.isCompact) {
-      return _RootBackGuard(
-        location: location,
-        tabRefreshBus: tabRefreshBus,
-        child: CallbackShortcuts(
-          bindings: _buildGlobalShortcuts(
-            context,
-            onSelectTab: (idx) =>
-                navigatePrimaryTab(context, idx, tabRefreshBus),
-          ),
-          child: ResponsiveShellScope(
-            sizeClass: sizeClass,
-            hasPersistentChrome: false,
-            child: child,
+      return Title(
+        title: dynamicTitle,
+        color: primaryColor,
+        child: _RootBackGuard(
+          location: location,
+          tabRefreshBus: tabRefreshBus,
+          child: CallbackShortcuts(
+            bindings: _buildGlobalShortcuts(
+              context,
+              location: location,
+              onSelectTab: (idx) =>
+                  navigatePrimaryTab(context, idx, tabRefreshBus),
+            ),
+            child: ResponsiveShellScope(
+              sizeClass: sizeClass,
+              hasPersistentChrome: false,
+              child: child,
+            ),
           ),
         ),
       );
     }
 
-    final l10n = context.l10n;
-    final appTitle = config.isDev ? l10n.appTitleDev : l10n.appTitle;
     final syncAttentionBadge = _readSyncAttentionBadge(context);
     final selectedPrimary = _selectedPrimaryIndex;
     final activeExtra = _activeExtraId;
@@ -775,67 +898,212 @@ final class StitchFlowShellScaffold extends StatelessWidget {
       syncAttentionBadge: syncAttentionBadge,
     );
 
-    return _RootBackGuard(
-      location: location,
-      tabRefreshBus: tabRefreshBus,
-      child: ResponsiveNavigation(
-        title: appTitle,
-        subtitle: l10n.appTagline,
-        selectedIndex: selectedPrimary,
-        activeExtraActionId: activeExtra,
-        showMobileChrome: _isPrimaryRootRoute,
-        breadcrumbs: _buildBreadcrumbs(context),
-        sections: groupedSections,
-        destinations: _buildMobileCoreDestinations(context),
-        onDestinationSelected: (idx) =>
-            navigatePrimaryTab(context, idx, tabRefreshBus),
-        onSearchPressed: () => showGlobalSearch(context),
-        searchTooltip: l10n.uxSearchTooltip,
-        extraShortcuts: {
-          const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
-              showGlobalSearch(context),
-          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
-              showGlobalSearch(context),
-          const SingleActivator(LogicalKeyboardKey.escape): () =>
-              GoRouter.of(context).routerDelegate.popRoute(),
-          const SingleActivator(LogicalKeyboardKey.digit6, alt: true): () =>
-              navigatePrimaryTab(context, 5, tabRefreshBus),
-          const SingleActivator(LogicalKeyboardKey.digit5, alt: true): () =>
-              navigatePrimaryTab(context, 4, tabRefreshBus),
-        },
-        actions: [
-          const Padding(
-            padding: EdgeInsets.only(right: 8),
-            child: Center(child: SyncStatusBadge()),
+    return Title(
+      title: dynamicTitle,
+      color: primaryColor,
+      child: _RootBackGuard(
+        location: location,
+        tabRefreshBus: tabRefreshBus,
+        child: ResponsiveNavigation(
+          title: appTitle,
+          subtitle: l10n.appTagline,
+          selectedIndex: selectedPrimary,
+          activeExtraActionId: activeExtra,
+          showMobileChrome: _isPrimaryRootRoute,
+          breadcrumbs: crumbs,
+          sections: groupedSections,
+          destinations: _buildMobileCoreDestinations(context),
+          onDestinationSelected: (idx) =>
+              navigatePrimaryTab(context, idx, tabRefreshBus),
+          onSearchPressed: () => showGlobalSearch(context),
+          searchTooltip: l10n.uxSearchTooltip,
+          extraShortcuts: _buildGlobalShortcuts(
+            context,
+            location: location,
+            onSelectTab: (idx) =>
+                navigatePrimaryTab(context, idx, tabRefreshBus),
           ),
-          GuideTarget(
-            id: GuideTargetId.appBarSearch,
-            child: AppIconButton(
-              icon: AppIcons.search,
-              tooltip: l10n.uxSearchTooltip,
-              onPressed: () => showGlobalSearch(context),
+          actions: [
+            const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: Center(child: SyncStatusBadge()),
+            ),
+            GuideTarget(
+              id: GuideTargetId.appBarSearch,
+              child: sizeClass.isExpanded
+                  ? _DesktopCommandSearchPill(
+                      hint: l10n.uxSearchCommandHint,
+                      tooltip: l10n.uxSearchTooltip,
+                      onPressed: () => showGlobalSearch(context),
+                    )
+                  : AppIconButton(
+                      icon: AppIcons.search,
+                      tooltip: l10n.uxSearchTooltip,
+                      onPressed: () => showGlobalSearch(context),
+                    ),
+            ),
+            if (sizeClass.isExpanded)
+              AppIconButton(
+                icon: AppIcons.keyboard,
+                tooltip: l10n.uxKeyboardShortcutsTooltip,
+                onPressed: () => showKeyboardShortcutsDialog(context),
+              ),
+            BlocBuilder<AppLockCubit, AppLockState>(
+              builder: (context, lockState) {
+                if (!lockState.isPinEnabled) return const SizedBox.shrink();
+                return AppIconButton(
+                  icon: AppIcons.lock,
+                  tooltip: l10n.securityLockNowAction,
+                  onPressed: () => context.read<AppLockCubit>().lockNow(),
+                );
+              },
+            ),
+            GuideTarget(
+              id: GuideTargetId.appBarGuide,
+              child: AppIconButton(
+                icon: AppIcons.help,
+                tooltip: l10n.guideTooltip,
+                onPressed: () => GuideQuickMenuSheet.show(context),
+              ),
+            ),
+          ],
+          body: child,
+        ),
+      ),
+    );
+  }
+}
+
+final class _DesktopCommandSearchPill extends StatelessWidget {
+  const _DesktopCommandSearchPill({
+    required this.hint,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String hint;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = context.density;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final keycap = defaultTargetPlatform == TargetPlatform.macOS
+        ? '⌘K'
+        : 'Ctrl+K';
+
+    return Center(
+      child: Tooltip(
+        message: tooltip,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 250),
+          child: Material(
+            color: colorScheme.surfaceContainer.withValues(alpha: 0.72),
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.fullBorder,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: d.sm + 2,
+                  vertical: d.isCompact ? 4 : 6,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIcons.search,
+                      size: d.iconSm,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    SizedBox(width: d.xs + 2),
+                    Flexible(
+                      child: Text(
+                        hint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: d.sm),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: d.xs + 2,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surface,
+                        borderRadius: d.radiusSmBorder,
+                        border: Border.all(color: colorScheme.outlineVariant),
+                      ),
+                      child: Text(
+                        keycap,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          BlocBuilder<AppLockCubit, AppLockState>(
-            builder: (context, lockState) {
-              if (!lockState.isPinEnabled) return const SizedBox.shrink();
-              return AppIconButton(
-                icon: AppIcons.lock,
-                tooltip: l10n.securityLockNowAction,
-                onPressed: () => context.read<AppLockCubit>().lockNow(),
-              );
-            },
+        ),
+      ),
+    );
+  }
+}
+
+final class _ShortcutRow extends StatelessWidget {
+  const _ShortcutRow({required this.label, required this.keys});
+
+  final String label;
+  final String keys;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = context.density;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: d.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface,
+              ),
+            ),
           ),
-          GuideTarget(
-            id: GuideTargetId.appBarGuide,
-            child: AppIconButton(
-              icon: AppIcons.help,
-              tooltip: l10n.guideTooltip,
-              onPressed: () => GuideQuickMenuSheet.show(context),
+          SizedBox(width: d.sm),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: d.sm, vertical: d.xxs + 1),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHigh,
+              borderRadius: d.radiusSmBorder,
+              border: Border.all(color: colorScheme.outlineVariant),
+            ),
+            child: Text(
+              keys,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.primary,
+              ),
             ),
           ),
         ],
-        body: child,
       ),
     );
   }
@@ -858,8 +1126,13 @@ final class _RootBackGuard extends StatelessWidget {
   final Widget child;
   final PrimaryTabRefreshBus? tabRefreshBus;
 
-  static DateTime? _lastBackOnHome;
+  static Timer? _exitTimer;
   static const Duration _exitWindow = Duration(seconds: 2);
+
+  static void _disarmExit() {
+    _exitTimer?.cancel();
+    _exitTimer = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -868,19 +1141,18 @@ final class _RootBackGuard extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (location != RoutePaths.home) {
-          _lastBackOnHome = null;
+          _disarmExit();
           navigatePrimaryTab(context, 0, tabRefreshBus);
           return;
         }
         if (defaultTargetPlatform != TargetPlatform.android) return;
-        final now = DateTime.now();
-        final last = _lastBackOnHome;
-        if (last != null && now.difference(last) < _exitWindow) {
-          _lastBackOnHome = null;
+        if (_exitTimer?.isActive ?? false) {
+          _disarmExit();
           SystemNavigator.pop();
           return;
         }
-        _lastBackOnHome = now;
+        _disarmExit();
+        _exitTimer = Timer(_exitWindow, () => _exitTimer = null);
         AppMessageService.info(
           context,
           context.l10n.navPressBackAgainToExit,

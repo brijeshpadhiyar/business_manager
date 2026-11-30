@@ -9223,6 +9223,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recorded By'**
   String get cashbookCreatedByLabel;
+
+  /// No description provided for @navPinnedShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Access'**
+  String get navPinnedShortcuts;
+
+  /// No description provided for @dashboardCashReceivablesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash & Receivables'**
+  String get dashboardCashReceivablesHeading;
+
+  /// No description provided for @dashboardCashAndBankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash + Bank'**
+  String get dashboardCashAndBankLabel;
+
+  /// No description provided for @dashboardMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More Actions'**
+  String get dashboardMoreActions;
+
+  /// No description provided for @lotPnlCostBreakdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue vs Cost Breakdown'**
+  String get lotPnlCostBreakdownLabel;
+
+  /// No description provided for @paymentQuickFullAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Due'**
+  String get paymentQuickFullAmount;
+
+  /// No description provided for @paymentBalanceAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance after payment'**
+  String get paymentBalanceAfterLabel;
+
+  /// No description provided for @stockIssueSummarySelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Summary'**
+  String get stockIssueSummarySelectedLabel;
+
+  /// No description provided for @uxOpenFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen'**
+  String get uxOpenFullScreen;
+
+  /// No description provided for @uxMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get uxMoreActions;
+
+  /// No description provided for @uxDecreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get uxDecreaseQty;
+
+  /// No description provided for @uxIncreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get uxIncreaseQty;
+
+  /// No description provided for @partyCollectQuickAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get partyCollectQuickAction;
+
+  /// No description provided for @uxSelectItemToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item to view details'**
+  String get uxSelectItemToView;
+
+  /// No description provided for @densityAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (Device Smart)'**
+  String get densityAuto;
+
+  /// No description provided for @uxSearchCommandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lots, workers, parties…'**
+  String get uxSearchCommandHint;
+
+  /// No description provided for @uxKeyboardShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard Shortcuts'**
+  String get uxKeyboardShortcutsTitle;
+
+  /// No description provided for @uxKeyboardShortcutsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts (?)'**
+  String get uxKeyboardShortcutsTooltip;
+
+  /// No description provided for @uxShortcutSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Search & Jump'**
+  String get uxShortcutSearchLabel;
+
+  /// No description provided for @uxShortcutTabsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Main Sections'**
+  String get uxShortcutTabsLabel;
+
+  /// No description provided for @uxShortcutNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Entry'**
+  String get uxShortcutNewLabel;
+
+  /// No description provided for @uxShortcutBackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back / Close Dialog'**
+  String get uxShortcutBackLabel;
+
+  /// No description provided for @uxShortcutHelpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Shortcuts'**
+  String get uxShortcutHelpLabel;
 }
 
 class _AppLocalizationsDelegate

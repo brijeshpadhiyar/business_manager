@@ -5141,4 +5141,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cashbookCreatedByLabel => 'Recorded By';
+
+  @override
+  String get navPinnedShortcuts => 'Quick Access';
+
+  @override
+  String get dashboardCashReceivablesHeading => 'Cash & Receivables';
+
+  @override
+  String get dashboardCashAndBankLabel => 'Cash + Bank';
+
+  @override
+  String get dashboardMoreActions => 'More Actions';
+
+  @override
+  String get lotPnlCostBreakdownLabel => 'Revenue vs Cost Breakdown';
+
+  @override
+  String get paymentQuickFullAmount => 'Full Due';
+
+  @override
+  String get paymentBalanceAfterLabel => 'Balance after payment';
+
+  @override
+  String get stockIssueSummarySelectedLabel => 'Selected Summary';
+
+  @override
+  String get uxOpenFullScreen => 'Open full screen';
+
+  @override
+  String get uxMoreActions => 'More actions';
+
+  @override
+  String get uxDecreaseQty => 'Decrease';
+
+  @override
+  String get uxIncreaseQty => 'Increase';
+
+  @override
+  String get partyCollectQuickAction => 'Collect';
+
+  @override
+  String get uxSelectItemToView => 'Select an item to view details';
+
+  @override
+  String get densityAuto => 'Auto (Device Smart)';
+
+  @override
+  String get uxSearchCommandHint => 'Search lots, workers, parties…';
+
+  @override
+  String get uxKeyboardShortcutsTitle => 'Keyboard Shortcuts';
+
+  @override
+  String get uxKeyboardShortcutsTooltip => 'Shortcuts (?)';
+
+  @override
+  String get uxShortcutSearchLabel => 'Quick Search & Jump';
+
+  @override
+  String get uxShortcutTabsLabel => 'Switch Main Sections';
+
+  @override
+  String get uxShortcutNewLabel => 'Create New Entry';
+
+  @override
+  String get uxShortcutBackLabel => 'Go Back / Close Dialog';
+
+  @override
+  String get uxShortcutHelpLabel => 'Show Shortcuts';
 }

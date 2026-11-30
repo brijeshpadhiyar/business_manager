@@ -91,27 +91,31 @@ abstract final class AppColors {
   static const Color secondarySeed = brandSecondary;
   static const Color accentSeed = brandAccent;
 
-  // Light semantic colors
-  static const Color lightGoodStock = emerald700;
-  static const Color lightGoodStockContainer = emerald100;
+  // Light semantic colors (100% invariant across all theme presets)
+  static const Color lightGoodStock = Color(0xFF166534);
+  static const Color lightGoodStockContainer = Color(0xFFDCFCE7);
   static const Color lightPending = saffron700;
   static const Color lightPendingContainer = saffron100;
   static const Color lightDamaged = Color(0xFFB91C1C);
   static const Color lightDamagedContainer = Color(0xFFFEE2E2);
   static const Color lightAdvanceCredit = Color(0xFF0369A1);
   static const Color lightAdvanceCreditContainer = Color(0xFFE0F2FE);
+  static const Color lightReversed = Color(0xFF6D28D9);
+  static const Color lightReversedContainer = Color(0xFFEDE9FE);
   static const Color lightInfo = indigo700;
   static const Color lightInfoContainer = indigo50;
 
-  // Dark semantic colors
-  static const Color darkGoodStock = emerald300;
-  static const Color darkGoodStockContainer = emerald900;
+  // Dark semantic colors (100% invariant across all theme presets)
+  static const Color darkGoodStock = Color(0xFF4ADE80);
+  static const Color darkGoodStockContainer = Color(0xFF14532D);
   static const Color darkPending = saffron300;
   static const Color darkPendingContainer = saffron900;
   static const Color darkDamaged = Color(0xFFFCA5A5);
   static const Color darkDamagedContainer = Color(0xFF7F1D1D);
   static const Color darkAdvanceCredit = Color(0xFF7DD3FC);
   static const Color darkAdvanceCreditContainer = Color(0xFF0C4A6E);
+  static const Color darkReversed = Color(0xFFC4B5FD);
+  static const Color darkReversedContainer = Color(0xFF4C1D95);
   static const Color darkInfo = indigo300;
   static const Color darkInfoContainer = indigo950;
 
@@ -170,6 +174,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.damagedContainer,
     required this.advanceCredit,
     required this.advanceCreditContainer,
+    this.reversed = AppColors.lightReversed,
+    this.reversedContainer = AppColors.lightReversedContainer,
   });
 
   static const AppSemanticColors light = AppSemanticColors(
@@ -181,6 +187,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     damagedContainer: AppColors.lightDamagedContainer,
     advanceCredit: AppColors.lightAdvanceCredit,
     advanceCreditContainer: AppColors.lightAdvanceCreditContainer,
+    reversed: AppColors.lightReversed,
+    reversedContainer: AppColors.lightReversedContainer,
   );
 
   static const AppSemanticColors dark = AppSemanticColors(
@@ -192,6 +200,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     damagedContainer: AppColors.darkDamagedContainer,
     advanceCredit: AppColors.darkAdvanceCredit,
     advanceCreditContainer: AppColors.darkAdvanceCreditContainer,
+    reversed: AppColors.darkReversed,
+    reversedContainer: AppColors.darkReversedContainer,
   );
 
   final Color goodStock;
@@ -202,6 +212,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color damagedContainer;
   final Color advanceCredit;
   final Color advanceCreditContainer;
+  final Color reversed;
+  final Color reversedContainer;
 
   @override
   AppSemanticColors copyWith({
@@ -213,6 +225,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     Color? damagedContainer,
     Color? advanceCredit,
     Color? advanceCreditContainer,
+    Color? reversed,
+    Color? reversedContainer,
   }) {
     return AppSemanticColors(
       goodStock: goodStock ?? this.goodStock,
@@ -224,6 +238,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       advanceCredit: advanceCredit ?? this.advanceCredit,
       advanceCreditContainer:
           advanceCreditContainer ?? this.advanceCreditContainer,
+      reversed: reversed ?? this.reversed,
+      reversedContainer: reversedContainer ?? this.reversedContainer,
     );
   }
 
@@ -255,8 +271,42 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
         other.advanceCreditContainer,
         t,
       )!,
+      reversed: Color.lerp(reversed, other.reversed, t)!,
+      reversedContainer: Color.lerp(
+        reversedContainer,
+        other.reversedContainer,
+        t,
+      )!,
     );
   }
+}
+
+/// Colorblind-safe categorical palette for multi-series charts, expense
+/// categories, and stock-distribution segments so non-error business buckets
+/// never reuse alert/danger colors.
+abstract final class AppChartPalette {
+  static const List<Color> light = <Color>[
+    Color(0xFF4F46E5), // Indigo
+    Color(0xFF0D9488), // Teal
+    Color(0xFFC25E08), // Rich Ochre (>= 3.5:1 vs all light canvases)
+    Color(0xFF7C3AED), // Plum-Violet
+    Color(0xFF0284C7), // Ocean Sky
+    Color(0xFFBE185D), // Berry Rose
+    Color(0xFF4D7C0F), // Moss Olive
+  ];
+
+  static const List<Color> dark = <Color>[
+    Color(0xFF818CF8), // Soft Indigo
+    Color(0xFF2DD4BF), // Aqua Teal
+    Color(0xFFFBBF24), // Saffron Gold
+    Color(0xFFA78BFA), // Lavender Plum
+    Color(0xFF38BDF8), // Sky Blue
+    Color(0xFFF472B6), // Blossom Rose
+    Color(0xFFA3E635), // Lime Olive
+  ];
+
+  static List<Color> categorical(Brightness brightness) =>
+      brightness == Brightness.dark ? dark : light;
 }
 
 /// Surface tokens for StitchFlow's Next-Gen adaptive glass & soft-elevation
@@ -302,24 +352,24 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
         return AppSurfaceTokens(
           surfaceStyle: style,
           preset: preset,
-          glassFill: AppColors.darkSurfaceLow,
-          glassFillStrong: AppColors.darkSurfaceLow,
-          glassBorder: AppColors.darkBorder,
-          glassHighlightTop: AppColors.darkSurfaceLow,
-          glassHighlightBottom: AppColors.darkSurfaceLow,
+          glassFill: palette.surfaceLowDark,
+          glassFillStrong: palette.surfaceLowDark,
+          glassBorder: palette.borderDark,
+          glassHighlightTop: palette.surfaceLowDark,
+          glassHighlightBottom: palette.surfaceLowDark,
           cardShadow: Colors.black.withValues(alpha: 0.40),
           ambientGlow: primaryAccent.withValues(alpha: 0.10),
           subtleTint: primaryAccent.withValues(alpha: 0.08),
-          navGlassFill: AppColors.darkSurfaceLow,
-          navGlassBorder: AppColors.darkBorder,
-          inputGlassFill: const Color(0xFF0E1429),
-          dialogGlassFill: AppColors.darkSurfaceHigh,
+          navGlassFill: palette.surfaceLowDark,
+          navGlassBorder: palette.borderDark,
+          inputGlassFill: palette.surfaceLowestDark,
+          dialogGlassFill: palette.surfaceHighDark,
           backdropTop: Color.alphaBlend(
             orb1.withValues(alpha: 0.06),
-            AppColors.darkBackground,
+            palette.canvasDark,
           ),
-          backdropMid: AppColors.darkBackground,
-          backdropBottom: AppColors.darkBackground,
+          backdropMid: palette.canvasDark,
+          backdropBottom: palette.canvasDark,
           orbPrimary: orb1.withValues(alpha: 0.06),
           orbSecondary: const Color(0x00000000),
           orbAccent: const Color(0x00000000),
@@ -328,24 +378,24 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
       return AppSurfaceTokens(
         surfaceStyle: style,
         preset: preset,
-        glassFill: AppColors.lightCardSurface,
-        glassFillStrong: AppColors.lightCardSurface,
-        glassBorder: AppColors.lightBorder,
-        glassHighlightTop: AppColors.lightCardSurface,
-        glassHighlightBottom: AppColors.lightCardSurface,
+        glassFill: palette.cardSurfaceLight,
+        glassFillStrong: palette.cardSurfaceLight,
+        glassBorder: palette.borderLight,
+        glassHighlightTop: palette.cardSurfaceLight,
+        glassHighlightBottom: palette.cardSurfaceLight,
         cardShadow: AppColors.shadowInk.withValues(alpha: 0.08),
         ambientGlow: primaryAccent.withValues(alpha: 0.06),
         subtleTint: primaryAccent.withValues(alpha: 0.05),
-        navGlassFill: AppColors.lightCardSurface,
-        navGlassBorder: AppColors.lightBorder,
-        inputGlassFill: AppColors.lightCardSurface,
-        dialogGlassFill: AppColors.lightCardSurface,
+        navGlassFill: palette.cardSurfaceLight,
+        navGlassBorder: palette.borderLight,
+        inputGlassFill: palette.cardSurfaceLight,
+        dialogGlassFill: palette.cardSurfaceLight,
         backdropTop: Color.alphaBlend(
           orb1.withValues(alpha: 0.04),
-          AppColors.lightBackground,
+          palette.canvasLight,
         ),
-        backdropMid: AppColors.lightBackground,
-        backdropBottom: AppColors.lightBackground,
+        backdropMid: palette.canvasLight,
+        backdropBottom: palette.canvasLight,
         orbPrimary: orb1.withValues(alpha: 0.04),
         orbSecondary: const Color(0x00000000),
         orbAccent: const Color(0x00000000),
@@ -354,39 +404,42 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
 
     final isAurora = style == AppSurfaceStyle.liquidAurora;
     if (isDark) {
-      final darkFill = AppColors.darkSurfaceLow.withValues(
-        alpha: isAurora ? 0.72 : 0.78,
+      final darkFill = palette.surfaceLowDark.withValues(
+        alpha: isAurora ? 0.76 : 0.84,
       );
-      final darkFillStrong = AppColors.darkSurfaceContainer.withValues(
-        alpha: isAurora ? 0.80 : 0.86,
+      final darkFillStrong = palette.surfaceContainerDark.withValues(
+        alpha: isAurora ? 0.92 : 0.96,
       );
       return AppSurfaceTokens(
         surfaceStyle: style,
         preset: preset,
         glassFill: darkFill,
         glassFillStrong: darkFillStrong,
-        glassBorder: Colors.white.withValues(alpha: isAurora ? 0.12 : 0.10),
+        glassBorder: Color.alphaBlend(
+          Colors.white.withValues(alpha: isAurora ? 0.12 : 0.09),
+          palette.borderDark,
+        ),
         glassHighlightTop: darkFill,
         glassHighlightBottom: darkFill,
         cardShadow: Colors.black.withValues(alpha: 0.45),
         ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.12 : 0.08),
         subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.10 : 0.08),
-        navGlassFill: AppColors.darkSurfaceLow.withValues(
-          alpha: isAurora ? 0.78 : 0.84,
+        navGlassFill: palette.surfaceLowDark.withValues(
+          alpha: isAurora ? 0.80 : 0.88,
         ),
-        navGlassBorder: Colors.white.withValues(alpha: 0.10),
-        inputGlassFill: const Color(0xFF0E1429).withValues(alpha: 0.84),
-        dialogGlassFill: AppColors.darkSurfaceHigh.withValues(
-          alpha: isAurora ? 0.84 : 0.90,
+        navGlassBorder: palette.borderDark,
+        inputGlassFill: palette.surfaceLowestDark.withValues(alpha: 0.88),
+        dialogGlassFill: palette.surfaceHighDark.withValues(
+          alpha: isAurora ? 0.86 : 0.92,
         ),
         backdropTop: isAurora
             ? Color.alphaBlend(
-                primaryAccent.withValues(alpha: 0.06),
-                AppColors.darkBackground,
+                primaryAccent.withValues(alpha: 0.07),
+                palette.canvasDark,
               )
-            : AppColors.darkBackground,
-        backdropMid: AppColors.darkBackground,
-        backdropBottom: AppColors.darkBackground,
+            : palette.canvasDark,
+        backdropMid: palette.canvasDark,
+        backdropBottom: palette.canvasDark,
         orbPrimary: isAurora
             ? primaryAccent.withValues(alpha: 0.07)
             : const Color(0x00000000),
@@ -395,33 +448,39 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
       );
     }
 
-    final lightFill = Colors.white.withValues(alpha: isAurora ? 0.80 : 0.86);
-    final lightFillStrong = Colors.white.withValues(
-      alpha: isAurora ? 0.88 : 0.92,
+    final lightFill = palette.cardSurfaceLight.withValues(
+      alpha: isAurora ? 0.84 : 0.92,
+    );
+    final lightFillStrong = palette.cardSurfaceLight.withValues(
+      alpha: isAurora ? 0.95 : 0.98,
     );
     return AppSurfaceTokens(
       surfaceStyle: style,
       preset: preset,
       glassFill: lightFill,
       glassFillStrong: lightFillStrong,
-      glassBorder: AppColors.slate300.withValues(alpha: 0.60),
+      glassBorder: palette.borderStrongLight.withValues(alpha: 0.72),
       glassHighlightTop: lightFill,
       glassHighlightBottom: lightFill,
       cardShadow: AppColors.shadowInk.withValues(alpha: 0.07),
       ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.08 : 0.05),
       subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.07 : 0.05),
-      navGlassFill: Colors.white.withValues(alpha: isAurora ? 0.82 : 0.88),
-      navGlassBorder: AppColors.slate300.withValues(alpha: 0.65),
-      inputGlassFill: Colors.white.withValues(alpha: 0.90),
-      dialogGlassFill: Colors.white.withValues(alpha: isAurora ? 0.90 : 0.94),
+      navGlassFill: palette.cardSurfaceLight.withValues(
+        alpha: isAurora ? 0.84 : 0.90,
+      ),
+      navGlassBorder: palette.borderStrongLight.withValues(alpha: 0.65),
+      inputGlassFill: palette.cardSurfaceLight.withValues(alpha: 0.94),
+      dialogGlassFill: palette.cardSurfaceLight.withValues(
+        alpha: isAurora ? 0.92 : 0.96,
+      ),
       backdropTop: isAurora
           ? Color.alphaBlend(
-              primaryAccent.withValues(alpha: 0.04),
-              AppColors.lightBackground,
+              primaryAccent.withValues(alpha: 0.05),
+              palette.canvasLight,
             )
-          : AppColors.lightBackground,
-      backdropMid: AppColors.lightBackground,
-      backdropBottom: AppColors.lightBackground,
+          : palette.canvasLight,
+      backdropMid: palette.canvasLight,
+      backdropBottom: palette.canvasLight,
       orbPrimary: isAurora
           ? primaryAccent.withValues(alpha: 0.05)
           : const Color(0x00000000),

@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// (Gujarati/English) readability.
 abstract final class AppTheme {
   static final Map<
-    (Brightness, VisualDensity, AppSurfaceStyle, AppThemePreset),
+    (Brightness, VisualDensity, AppSurfaceStyle, AppThemePreset, String?),
     ThemeData
   >
   _cache = {};
@@ -23,15 +23,18 @@ abstract final class AppTheme {
     VisualDensity? visualDensity,
     AppSurfaceStyle surfaceStyle = AppSurfaceStyle.modernGlass,
     AppThemePreset preset = AppThemePreset.indigoThread,
+    Locale? locale,
   }) {
     final vd = visualDensity ?? VisualDensity.standard;
+    final lang = locale?.languageCode;
     return _cache.putIfAbsent(
-      (Brightness.light, vd, surfaceStyle, preset),
+      (Brightness.light, vd, surfaceStyle, preset, lang),
       () => _build(
         Brightness.light,
         visualDensity: vd,
         surfaceStyle: surfaceStyle,
         preset: preset,
+        languageCode: lang,
       ),
     );
   }
@@ -40,15 +43,18 @@ abstract final class AppTheme {
     VisualDensity? visualDensity,
     AppSurfaceStyle surfaceStyle = AppSurfaceStyle.modernGlass,
     AppThemePreset preset = AppThemePreset.indigoThread,
+    Locale? locale,
   }) {
     final vd = visualDensity ?? VisualDensity.standard;
+    final lang = locale?.languageCode;
     return _cache.putIfAbsent(
-      (Brightness.dark, vd, surfaceStyle, preset),
+      (Brightness.dark, vd, surfaceStyle, preset, lang),
       () => _build(
         Brightness.dark,
         visualDensity: vd,
         surfaceStyle: surfaceStyle,
         preset: preset,
+        languageCode: lang,
       ),
     );
   }
@@ -58,13 +64,14 @@ abstract final class AppTheme {
     VisualDensity visualDensity = VisualDensity.standard,
     AppSurfaceStyle surfaceStyle = AppSurfaceStyle.modernGlass,
     AppThemePreset preset = AppThemePreset.indigoThread,
+    String? languageCode,
   }) {
     final isDark = brightness == Brightness.dark;
     final palette = AppPresetPalette.of(preset);
     final baseScheme = ColorScheme.fromSeed(
       seedColor: palette.primaryFor(brightness),
       secondary: palette.secondaryFor(brightness),
-      tertiary: AppColors.brandAccent,
+      tertiary: isDark ? palette.tertiaryDark : palette.tertiaryLight,
       brightness: brightness,
     );
     final colorScheme = isDark
@@ -77,22 +84,24 @@ abstract final class AppTheme {
             onSecondary: palette.onSecondaryDark,
             secondaryContainer: palette.secondaryContainerDark,
             onSecondaryContainer: palette.onSecondaryContainerDark,
-            tertiary: AppColors.saffron400,
-            onTertiary: AppColors.saffron900,
+            tertiary: palette.tertiaryDark,
+            onTertiary: palette.onTertiaryDark,
+            tertiaryContainer: palette.tertiaryContainerDark,
+            onTertiaryContainer: palette.onTertiaryContainerDark,
             error: AppColors.darkDamaged,
             onError: AppColors.darkOnError,
             errorContainer: AppColors.darkDamagedContainer,
             onErrorContainer: AppColors.lightDamagedContainer,
-            surface: AppColors.darkSurface,
+            surface: palette.canvasDark,
             onSurface: AppColors.slate100,
             onSurfaceVariant: AppColors.slate400,
-            surfaceContainerLowest: AppColors.darkSurfaceLowest,
-            surfaceContainerLow: AppColors.darkSurfaceLow,
-            surfaceContainer: AppColors.darkSurfaceContainer,
-            surfaceContainerHigh: AppColors.darkSurfaceHigh,
-            surfaceContainerHighest: AppColors.darkSurfaceHighest,
-            outline: AppColors.darkBorderStrong,
-            outlineVariant: AppColors.darkBorder,
+            surfaceContainerLowest: palette.surfaceLowestDark,
+            surfaceContainerLow: palette.surfaceLowDark,
+            surfaceContainer: palette.surfaceContainerDark,
+            surfaceContainerHigh: palette.surfaceHighDark,
+            surfaceContainerHighest: palette.surfaceHighestDark,
+            outline: palette.borderStrongDark,
+            outlineVariant: palette.borderDark,
             inverseSurface: AppColors.slate100,
             onInverseSurface: AppColors.slate900,
             inversePrimary: palette.primaryLight,
@@ -106,24 +115,24 @@ abstract final class AppTheme {
             onSecondary: palette.onSecondaryLight,
             secondaryContainer: palette.secondaryContainerLight,
             onSecondaryContainer: palette.onSecondaryContainerLight,
-            tertiary: AppColors.saffron500,
-            onTertiary: AppColors.slate900,
-            tertiaryContainer: AppColors.saffron100,
-            onTertiaryContainer: AppColors.saffron800,
+            tertiary: palette.tertiaryLight,
+            onTertiary: palette.onTertiaryLight,
+            tertiaryContainer: palette.tertiaryContainerLight,
+            onTertiaryContainer: palette.onTertiaryContainerLight,
             error: AppColors.lightDamaged,
             onError: Colors.white,
             errorContainer: AppColors.lightDamagedContainer,
             onErrorContainer: AppColors.darkDamagedContainer,
-            surface: AppColors.lightBackground,
+            surface: palette.canvasLight,
             onSurface: AppColors.slate900,
             onSurfaceVariant: AppColors.slate600,
-            surfaceContainerLowest: AppColors.lightCardSurface,
-            surfaceContainerLow: AppColors.lightCardSurface,
-            surfaceContainer: AppColors.slate100,
-            surfaceContainerHigh: AppColors.slate100,
-            surfaceContainerHighest: AppColors.slate200,
-            outline: AppColors.lightBorderStrong,
-            outlineVariant: AppColors.lightBorder,
+            surfaceContainerLowest: palette.cardSurfaceLight,
+            surfaceContainerLow: palette.cardSurfaceLight,
+            surfaceContainer: palette.surfaceContainerLight,
+            surfaceContainerHigh: palette.surfaceContainerLight,
+            surfaceContainerHighest: palette.surfaceContainerHighestLight,
+            outline: palette.borderStrongLight,
+            outlineVariant: palette.borderLight,
             inverseSurface: AppColors.slate800,
             onInverseSurface: AppColors.slate50,
             inversePrimary: palette.primaryDark,
@@ -135,6 +144,7 @@ abstract final class AppTheme {
     final textTheme = AppTypography.buildTextTheme(
       colorScheme,
       compact: isCompact,
+      languageCode: languageCode,
     );
     final semanticColors = isDark
         ? AppSemanticColors.dark
@@ -145,9 +155,7 @@ abstract final class AppTheme {
       preset: preset,
     );
 
-    final glassInputBorderColor = isDark
-        ? AppColors.darkBorderStrong
-        : AppColors.lightBorderStrong;
+    final glassInputBorderColor = palette.borderStrongFor(brightness);
 
     final outlineBorder = OutlineInputBorder(
       borderRadius: density.radiusMdBorder,
@@ -164,7 +172,7 @@ abstract final class AppTheme {
       visualDensity: visualDensity,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
-      fontFamily: AppTypography.fontFamily,
+      fontFamily: AppTypography.fontFamilyForLocale(languageCode),
       fontFamilyFallback: AppTypography.fontFamilyFallback,
       textTheme: textTheme,
       extensions: [semanticColors, surfaceTokens, density],
@@ -415,6 +423,31 @@ abstract final class AppTheme {
         color: colorScheme.outlineVariant,
         thickness: 1,
         space: 1,
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.hovered) ? 8 : 5,
+        ),
+        radius: const Radius.circular(AppRadius.full),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => colorScheme.onSurfaceVariant.withValues(
+            alpha: states.contains(WidgetState.hovered) ? 0.55 : 0.28,
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 420),
+        padding: EdgeInsets.symmetric(
+          horizontal: density.sm,
+          vertical: density.xs,
+        ),
+        decoration: BoxDecoration(
+          color: colorScheme.inverseSurface,
+          borderRadius: density.radiusSmBorder,
+        ),
+        textStyle: textTheme.labelSmall?.copyWith(
+          color: colorScheme.onInverseSurface,
+        ),
       ),
     );
   }

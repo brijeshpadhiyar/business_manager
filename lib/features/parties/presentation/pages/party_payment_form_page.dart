@@ -142,6 +142,17 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
     final l10n = context.l10n;
     final duePaise = _detail?.summary.outstandingReceivablePaise ?? 0;
 
+    final enteredPaise = AppValidators.parseRupeesToPaiseExact(
+      _amountCtrl.text,
+      allowZero: false,
+    ).paise;
+    final balanceAfterPaise =
+        duePaise > 0 &&
+            _paymentType == PartyPaymentType.receipt &&
+            enteredPaise != null
+        ? (duePaise - enteredPaise)
+        : null;
+
     return AppUnsavedChangesGuard.tracked(
       tracker: _dirty,
       child: AppScaffold(
@@ -149,14 +160,12 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
         contentWidth: AppContentWidth.narrow,
         bottomAction: (_isLoading || _loadError != null)
             ? null
-            : AppStickyActionBar(
-                child: AppButton(
-                  label: l10n.actionSave,
-                  icon: AppIcons.payment,
-                  isLoading: _isSaving,
-                  isExpanded: true,
-                  onPressed: _save,
-                ),
+            : AppButton(
+                label: l10n.actionSave,
+                icon: AppIcons.payment,
+                isLoading: _isSaving,
+                isExpanded: true,
+                onPressed: _save,
               ),
         body: _isLoading
             ? const AppSkeletonList(itemCount: 4)
@@ -219,13 +228,27 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
+                            onChanged: (_) => setState(() {}),
                             validator: ValidationLocalizer.wrap(
                               l10n,
                               (v) => AppValidators.amountValidator(v),
                             ),
                           ),
+                          if (balanceAfterPaise != null) ...[
+                            const AppGap.xs(),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: AppStatusBadge(
+                                label:
+                                    '${l10n.paymentBalanceAfterLabel}: ${MoneyFormatter.formatPaise(balanceAfterPaise)}',
+                                tone: balanceAfterPaise <= 0
+                                    ? AppStatusTone.good
+                                    : AppStatusTone.pending,
+                              ),
+                            ),
+                          ],
                           if (duePaise > 0) ...[
-                            const SizedBox(height: AppSpacing.xs),
+                            const AppGap.xs(),
                             Wrap(
                               children: [
                                 AppChip.action(
@@ -235,8 +258,10 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
                                   icon: AppIcons.autoFill,
                                   onPressed: () {
                                     _dirty.markDirty();
-                                    _amountCtrl.text = (duePaise / 100.0)
-                                        .toStringAsFixed(2);
+                                    setState(() {
+                                      _amountCtrl.text = (duePaise / 100.0)
+                                          .toStringAsFixed(2);
+                                    });
                                   },
                                 ),
                               ],

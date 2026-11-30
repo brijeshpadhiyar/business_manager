@@ -62,6 +62,7 @@ void main() {
           'pending badge': (sem.pending, sem.pendingContainer),
           'damaged badge': (sem.damaged, sem.damagedContainer),
           'advance badge': (sem.advanceCredit, sem.advanceCreditContainer),
+          'reversed badge': (sem.reversed, sem.reversedContainer),
         };
 
         for (final MapEntry(key: label, value: (fg, bg))
@@ -75,6 +76,26 @@ void main() {
             );
           });
         }
+
+        test('brand primary never collides with invariant semantic status hues', () {
+          expect(s.primary, isNot(equals(sem.goodStock)));
+          expect(s.primary, isNot(equals(sem.pending)));
+          expect(s.primary, isNot(equals(sem.damaged)));
+          expect(s.primary, isNot(equals(sem.advanceCredit)));
+          expect(s.primary, isNot(equals(sem.reversed)));
+        });
+
+        test('AppChartPalette categorical colors have ≥ 3:1 contrast vs canvas', () {
+          for (final c in AppChartPalette.categorical(brightness)) {
+            final ratio = contrast(c, s.surface);
+            expect(
+              ratio,
+              greaterThanOrEqualTo(3.0),
+              reason:
+                  '${preset.name} $name chart color $c on ${s.surface} is ${ratio.toStringAsFixed(2)}:1',
+            );
+          }
+        });
 
         test('hero text ≥ 3:1 on every gradient stop (large/bold text)', () {
           final gradient = palette.heroGradientFor(brightness);
