@@ -1979,5 +1979,13 @@
   "cashbookRemainingDueLabel": "Remaining Due",
   "cashbookTotalAmountLabel": "Total Bill",
   "cashbookReversalReasonLabel": "Reversal Reason",
-  "cashbookCreatedByLabel": "Recorded By"
+  "cashbookCreatedByLabel": "Recorded By",
+  "navPinnedShortcuts": "Quick Access",
+  "dashboardCashReceivablesHeading": "Cash & Receivables",
+  "dashboardCashAndBankLabel": "Cash + Bank",
+  "dashboardMoreActions": "More Actions",
+  "lotPnlCostBreakdownLabel": "Revenue vs Cost Breakdown",
+  "paymentQuickFullAmount": "Full Due",
+  "paymentBalanceAfterLabel": "Balance after payment",
+  "stockIssueSummarySelectedLabel": "Selected Summary"
 }

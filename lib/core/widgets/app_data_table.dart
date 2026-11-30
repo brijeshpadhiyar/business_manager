@@ -302,6 +302,7 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
                   ),
                   child: DataTable(
                     showCheckboxColumn: false,
+                    dividerThickness: 0.75,
                     headingRowHeight: d.tableHeadingHeight,
                     dataRowMinHeight: d.tableRowMinHeight,
                     dataRowMaxHeight: d.tableRowMaxHeight,
@@ -315,9 +316,7 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
                         : null,
                     sortAscending: _effectiveSortAscending,
                     headingRowColor: WidgetStatePropertyAll(
-                      colorScheme.surfaceContainerHighest.withValues(
-                        alpha: 0.55,
-                      ),
+                      colorScheme.surfaceContainerHigh.withValues(alpha: 0.72),
                     ),
                     headingTextStyle:
                         (d.isCompact
@@ -327,6 +326,9 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
                               color: colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
                             ),
+                    dataTextStyle: theme.textTheme.bodyMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                     columns: [
                       for (final origIdx in visibleIndices)
                         DataColumn(

@@ -5130,4 +5130,28 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get cashbookCreatedByLabel => 'નોંધનાર';
+
+  @override
+  String get navPinnedShortcuts => 'ઝડપી ઍક્સેસ';
+
+  @override
+  String get dashboardCashReceivablesHeading => 'રોકડ અને લેણું';
+
+  @override
+  String get dashboardCashAndBankLabel => 'રોકડ + બેંક';
+
+  @override
+  String get dashboardMoreActions => 'વધુ ક્રિયાઓ';
+
+  @override
+  String get lotPnlCostBreakdownLabel => 'આવક વિરુદ્ધ ખર્ચ';
+
+  @override
+  String get paymentQuickFullAmount => 'પૂરી બાકી';
+
+  @override
+  String get paymentBalanceAfterLabel => 'ચુકવણી પછી બાકી';
+
+  @override
+  String get stockIssueSummarySelectedLabel => 'પસંદ કરેલ વિગત';
 }

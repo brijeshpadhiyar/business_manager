@@ -5141,4 +5141,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cashbookCreatedByLabel => 'Recorded By';
+
+  @override
+  String get navPinnedShortcuts => 'Quick Access';
+
+  @override
+  String get dashboardCashReceivablesHeading => 'Cash & Receivables';
+
+  @override
+  String get dashboardCashAndBankLabel => 'Cash + Bank';
+
+  @override
+  String get dashboardMoreActions => 'More Actions';
+
+  @override
+  String get lotPnlCostBreakdownLabel => 'Revenue vs Cost Breakdown';
+
+  @override
+  String get paymentQuickFullAmount => 'Full Due';
+
+  @override
+  String get paymentBalanceAfterLabel => 'Balance after payment';
+
+  @override
+  String get stockIssueSummarySelectedLabel => 'Selected Summary';
 }

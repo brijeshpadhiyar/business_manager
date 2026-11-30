@@ -38,109 +38,99 @@ final class _PartiesListView extends StatelessWidget {
     };
   }
 
+  Widget _balanceBadge(BuildContext context, PartyFinancialSummary s) {
+    final l10n = context.l10n;
+    if (s.outstandingReceivablePaise > 0) {
+      return AppStatusBadge(
+        label: MoneyFormatter.formatPaise(s.outstandingReceivablePaise),
+        tone: AppStatusTone.pending,
+      );
+    }
+    if (s.advanceCreditPaise > 0) {
+      return AppStatusBadge(
+        label: MoneyFormatter.formatPaise(s.advanceCreditPaise),
+        tone: AppStatusTone.info,
+      );
+    }
+    return AppStatusBadge(
+      label: l10n.partyAccountSettledLabel,
+      tone: AppStatusTone.good,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final d = context.density;
     final canDispatch = PermissionGate.hasPermission(
       context,
       AppPermission.createDispatchAndReturns,
     );
 
-    return AppScaffold(
-      title: l10n.partiesHeading,
-      contentWidth: AppContentWidth.standard,
-      onRefresh: () => context.read<PartiesCubit>().loadParties(),
-      actions: [
-        if (canDispatch)
-          AppIconButton(
-            icon: AppIcons.dispatch,
-            tooltip: l10n.dispatchNewAction,
-            onPressed: () async {
-              await context.push(RoutePaths.dispatchCreate());
-              if (context.mounted) {
-                context.read<PartiesCubit>().loadParties();
-              }
-            },
-          ),
-      ],
-      primaryAction: canDispatch
-          ? AppPrimaryAction(
-              icon: AppIcons.partyAdd,
-              label: l10n.partyAddAction,
-              onPressed: () async {
-                await context.push(RoutePaths.partyCreate);
-                if (context.mounted) {
-                  context.read<PartiesCubit>().loadParties();
-                }
-              },
-            )
-          : null,
-      body: BlocBuilder<PartiesCubit, PartiesState>(
-        builder: (context, state) {
-          if (state.status == PartiesStatus.loading && state.summaries.isEmpty) {
-            return const AppSkeletonList(itemCount: 5);
-          }
-          if (state.status == PartiesStatus.error) {
-            return AppErrorView(
-              title: l10n.errorUnexpected,
-              message:
-                  ValidationLocalizer.describeMessage(l10n, state.errorMessage) ??
-                  l10n.errorUnexpected,
-              onRetry: () => context.read<PartiesCubit>().loadParties(),
-            );
-          }
+    return BlocBuilder<PartiesCubit, PartiesState>(
+      builder: (context, state) {
+        final cubit = context.read<PartiesCubit>();
+        final filtered = state.filteredSummaries;
 
-          final cubit = context.read<PartiesCubit>();
-          final filtered = state.filteredSummaries;
-          final d = context.density;
-
-          return ListView(
-            children: [
-              AppSummaryStrip(
-                metrics: [
-                  AppSummaryMetric(
-                    label: l10n.partyTotalReceivableLabel,
-                    value: MoneyFormatter.formatPaise(
-                      state.totalReceivablePaise,
-                    ),
-                    tone: state.totalReceivablePaise > 0
-                        ? AppStatusTone.pending
-                        : AppStatusTone.good,
-                    icon: AppIcons.rupee,
-                  ),
-                  AppSummaryMetric(
-                    label: l10n.partyAdvanceCreditLabel,
-                    value: MoneyFormatter.formatPaise(
-                      state.totalAdvanceCreditPaise,
-                    ),
-                    tone: AppStatusTone.info,
-                    icon: AppIcons.accounting,
-                  ),
-                ],
-              ),
-              const AppGap.md(),
-              if (canDispatch) ...[
-                Wrap(
-                  spacing: d.sm,
-                  runSpacing: d.sm,
-                  children: [
-                    AppButton(
-                      label: l10n.dispatchNewAction,
-                      icon: AppIcons.dispatch,
-                      onPressed: () async {
-                        await context.push(RoutePaths.dispatchCreate());
-                        if (context.mounted) cubit.loadParties();
-                      },
-                    ),
-                  ],
+        return AppScaffold(
+          scrollMode: AppScrollMode.collapsible,
+          contentWidth: AppContentWidth.wide,
+          onRefresh: () => cubit.loadParties(),
+          primaryAction: canDispatch
+              ? AppPrimaryAction(
+                  icon: AppIcons.partyAdd,
+                  label: l10n.partyAddAction,
+                  onPressed: () async {
+                    await context.push(RoutePaths.partyCreate);
+                    if (context.mounted) cubit.loadParties();
+                  },
+                )
+              : null,
+          header: AppCollapsibleHeader(
+            title: l10n.partiesHeading,
+            expandedHeight: 168,
+            actions: [
+              if (canDispatch)
+                AppIconButton(
+                  icon: AppIcons.dispatch,
+                  tooltip: l10n.dispatchNewAction,
+                  onPressed: () async {
+                    await context.push(RoutePaths.dispatchCreate());
+                    if (context.mounted) cubit.loadParties();
+                  },
                 ),
-                const AppGap.md(),
+            ],
+            summary: AppSummaryStrip(
+              metrics: [
+                AppSummaryMetric(
+                  label: l10n.partyTotalReceivableLabel,
+                  value: MoneyFormatter.formatPaise(state.totalReceivablePaise),
+                  tone: state.totalReceivablePaise > 0
+                      ? AppStatusTone.pending
+                      : AppStatusTone.good,
+                  icon: AppIcons.rupee,
+                ),
+                AppSummaryMetric(
+                  label: l10n.partyAdvanceCreditLabel,
+                  value: MoneyFormatter.formatPaise(
+                    state.totalAdvanceCreditPaise,
+                  ),
+                  tone: AppStatusTone.info,
+                  icon: AppIcons.accounting,
+                ),
               ],
+            ),
+          ),
+          pinnedHeaderHeight: 124,
+          pinnedHeader: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               AppSearchField(
                 label: l10n.partiesSearchHint,
                 onChanged: cubit.setSearchQuery,
               ),
-              const AppGap.sm(),
+              const AppGap.xs(),
               AppChipGroup<PartyListFilter>(
                 scrollable: true,
                 items: PartyListFilter.values,
@@ -152,88 +142,171 @@ final class _PartiesListView extends StatelessWidget {
                   PartyListFilter.advanceCredit => l10n.partyFilterAdvance,
                 },
               ),
-              const AppGap.md(),
-              if (filtered.isEmpty)
-                AppEmptyState(
-                  icon: AppIcons.party,
-                  title: l10n.partiesEmptyTitle,
-                  subtitle: l10n.partiesEmptySubtitle,
-                  actionLabel: canDispatch ? l10n.partyAddAction : null,
-                  onAction: canDispatch
-                      ? () async {
-                          await context.push(RoutePaths.partyCreate);
+            ],
+          ),
+          slivers: [
+            if (state.status == PartiesStatus.loading && state.summaries.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: d.screenAll,
+                  child: const AppSkeletonList(itemCount: 5),
+                ),
+              )
+            else if (state.status == PartiesStatus.error)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: d.screenAll,
+                  child: AppErrorView(
+                    title: l10n.errorUnexpected,
+                    message:
+                        ValidationLocalizer.describeMessage(
+                          l10n,
+                          state.errorMessage,
+                        ) ??
+                        l10n.errorUnexpected,
+                    onRetry: () => cubit.loadParties(),
+                  ),
+                ),
+              )
+            else if (filtered.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: d.screenAll,
+                  child: AppEmptyState(
+                    icon: AppIcons.party,
+                    title: l10n.partiesEmptyTitle,
+                    subtitle: l10n.partiesEmptySubtitle,
+                    actionLabel: canDispatch ? l10n.partyAddAction : null,
+                    onAction: canDispatch
+                        ? () async {
+                            await context.push(RoutePaths.partyCreate);
+                            if (context.mounted) cubit.loadParties();
+                          }
+                        : null,
+                  ),
+                ),
+              )
+            else ...[
+              if (canDispatch)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, d.xs),
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppButton(
+                        label: l10n.dispatchNewAction,
+                        icon: AppIcons.dispatch,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: () async {
+                          await context.push(RoutePaths.dispatchCreate());
                           if (context.mounted) cubit.loadParties();
-                        }
-                      : null,
-                )
-              else
-                for (final s in filtered) ...[
-                  AppCard.listItem(
-                    onTap: () async {
-                      await context.push(RoutePaths.partyDetail(s.partyId));
-                      if (context.mounted) cubit.loadParties();
-                    },
-                    child: AppActionRow(
-                      content: Row(
-                        children: [
-                          AppAvatar(name: s.partyName, dimmed: !s.isActive),
-                          const AppGap.hSm(),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AppText(
-                                  s.partyName,
-                                  variant: d.isCompact
-                                      ? AppTextVariant.bodyMedium
-                                      : AppTextVariant.bodyLarge,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                const AppGap.xxs(),
-                                AppText(
-                                  [
-                                    _partyTypeLabel(context, s.partyType),
-                                    if (s.partyPhone != null &&
-                                        s.partyPhone!.isNotEmpty)
-                                      s.partyPhone!,
-                                    '${s.totalDispatchedPieces} ${l10n.piecesUnit}',
-                                  ].join(' • '),
-                                  variant: AppTextVariant.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        },
                       ),
-                      actions: [
-                        if (s.outstandingReceivablePaise > 0)
-                          AppStatusBadge(
-                            label: MoneyFormatter.formatPaise(
-                              s.outstandingReceivablePaise,
-                            ),
-                            tone: AppStatusTone.pending,
-                          )
-                        else if (s.advanceCreditPaise > 0)
-                          AppStatusBadge(
-                            label: MoneyFormatter.formatPaise(
-                              s.advanceCreditPaise,
-                            ),
-                            tone: AppStatusTone.info,
-                          )
-                        else
-                          AppStatusBadge(
-                            label: l10n.partyAccountSettledLabel,
-                            tone: AppStatusTone.good,
-                          ),
-                      ],
                     ),
                   ),
-                  const AppGap.sm(),
-                ],
+                ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, d.xl),
+                sliver: AppDataTable.buildSliver<PartyFinancialSummary>(
+                  context,
+                  enablePagination: true,
+                  itemKeyBuilder: (s) => ValueKey<String>(s.partyId),
+                  onRowTap: (s) async {
+                    await context.push(RoutePaths.partyDetail(s.partyId));
+                    if (context.mounted) cubit.loadParties();
+                  },
+                  columns: [
+                    AppDataColumn(label: l10n.partyNameLabel, sortable: true),
+                    AppDataColumn(label: l10n.partyTypeLabel),
+                    AppDataColumn(
+                      label: l10n.dispatchDispatchedStockLabel,
+                      numeric: true,
+                      sortable: true,
+                      minWidthClass: AppWindowSizeClass.expanded,
+                    ),
+                    AppDataColumn(
+                      label: l10n.partyTotalReceivableLabel,
+                      numeric: true,
+                      sortable: true,
+                    ),
+                  ],
+                  sortValueBuilder: (s, col) => switch (col) {
+                    0 => s.partyName.toLowerCase(),
+                    2 => s.totalDispatchedPieces,
+                    3 => s.outstandingReceivablePaise - s.advanceCreditPaise,
+                    _ => null,
+                  },
+                  cellsBuilder: (s) => [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppAvatar(name: s.partyName, dimmed: !s.isActive),
+                        const AppGap.hSm(),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppText(s.partyName, fontWeight: FontWeight.w600),
+                              if (s.partyPhone != null &&
+                                  s.partyPhone!.isNotEmpty)
+                                AppText(
+                                  s.partyPhone!,
+                                  variant: AppTextVariant.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    AppText(_partyTypeLabel(context, s.partyType)),
+                    AppText(
+                      '${s.totalDispatchedPieces} ${l10n.piecesUnit}',
+                      variant: AppTextVariant.numeric,
+                    ),
+                    _balanceBadge(context, s),
+                  ],
+                  mobileCardBuilder: (context, s) => AppActionRow(
+                    content: Row(
+                      children: [
+                        AppAvatar(name: s.partyName, dimmed: !s.isActive),
+                        const AppGap.hSm(),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AppText(
+                                s.partyName,
+                                variant: d.isCompact
+                                    ? AppTextVariant.bodyMedium
+                                    : AppTextVariant.bodyLarge,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              const AppGap.xxs(),
+                              AppText(
+                                [
+                                  _partyTypeLabel(context, s.partyType),
+                                  if (s.partyPhone != null &&
+                                      s.partyPhone!.isNotEmpty)
+                                    s.partyPhone!,
+                                  '${s.totalDispatchedPieces} ${l10n.piecesUnit}',
+                                ].join(' • '),
+                                variant: AppTextVariant.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [_balanceBadge(context, s)],
+                  ),
+                  items: filtered,
+                ),
+              ),
             ],
-          );
-        },
-      ),
+          ],
+        );
+      },
     );
   }
 }

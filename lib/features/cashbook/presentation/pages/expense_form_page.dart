@@ -169,21 +169,19 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
       child: AppScaffold(
         title: l10n.cashbookExpenseFormHeading,
         contentWidth: AppContentWidth.narrow,
-        bottomAction: AppStickyActionBar(
-          child: AppButton(
-            label: l10n.actionSave,
-            icon: AppIcons.save,
-            variant: AppButtonVariant.primary,
-            isLoading: _saving,
-            isExpanded: true,
-            onPressed: _saving ? null : _save,
-          ),
+        bottomAction: AppButton(
+          label: l10n.actionSave,
+          icon: AppIcons.save,
+          variant: AppButtonVariant.primary,
+          isLoading: _saving,
+          isExpanded: true,
+          onPressed: _saving ? null : _save,
         ),
         body: Form(
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
-            padding: d.screenAll,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
               AppText(
                 l10n.cashbookExpenseCategoryLabel,
@@ -256,22 +254,25 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
                 ),
                 const AppGap.md(),
                 if (_status == ExpensePaymentStatus.paid) ...[
-                  AppDropdown<PaymentMode>(
-                    label: l10n.accountingPaymentModeLabel,
-                    value: _mode,
+                  AppText(
+                    l10n.accountingPaymentModeLabel,
+                    variant: AppTextVariant.label,
+                  ),
+                  const AppGap.xs(),
+                  AppChipGroup<PaymentMode>(
+                    scrollable: true,
                     items: const [
                       PaymentMode.cash,
                       PaymentMode.upi,
                       PaymentMode.bankTransfer,
                       PaymentMode.cheque,
                     ],
+                    value: _mode,
                     itemLabelBuilder: (m) =>
                         DomainLabelLocalizer.paymentMode(l10n, m),
                     onChanged: (v) {
-                      if (v != null) {
-                        setState(() => _mode = v);
-                        _dirtyTracker.markDirty();
-                      }
+                      setState(() => _mode = v);
+                      _dirtyTracker.markDirty();
                     },
                   ),
                   const AppGap.md(),

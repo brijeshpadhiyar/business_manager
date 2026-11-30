@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -21,7 +22,6 @@ import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:timezone/timezone.dart' as tz;
 
 /// `/cashbook` — Unified Cash & Bank Book + Workshop Expenses Hub.
 final class CashbookPage extends StatelessWidget {
@@ -64,49 +64,19 @@ final class _CashbookView extends StatelessWidget {
     }
 
     final state = cubit.state;
-    final initialStart = state.fromUtcMillis != null
-        ? IstDateTimeHelper.fromUtcMillisToIst(state.fromUtcMillis!)
-        : IstDateTimeHelper.fromUtcMillisToIst(IstDateTimeHelper.nowUtcMillis());
-    final initialEnd = state.toUtcMillis != null
-        ? IstDateTimeHelper.fromUtcMillisToIst(state.toUtcMillis!)
-        : initialStart;
-
-    final picked = await showDateRangePicker(
-      context: context,
+    final picked = await AppDateTimeDialogs.pickRange(
+      context,
+      startUtcMillis: state.fromUtcMillis,
+      endUtcMillis: state.toUtcMillis,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
-      initialDateRange: DateTimeRange(
-        start: DateTime(
-          initialStart.year,
-          initialStart.month,
-          initialStart.day,
-        ),
-        end: DateTime(initialEnd.year, initialEnd.month, initialEnd.day),
-      ),
     );
     if (picked == null || !context.mounted) return;
 
-    final fromIst = tz.TZDateTime(
-      IstDateTimeHelper.istLocation,
-      picked.start.year,
-      picked.start.month,
-      picked.start.day,
-    ).millisecondsSinceEpoch;
-    final toIst = tz.TZDateTime(
-      IstDateTimeHelper.istLocation,
-      picked.end.year,
-      picked.end.month,
-      picked.end.day,
-      23,
-      59,
-      59,
-      999,
-    ).millisecondsSinceEpoch;
-
     await cubit.setDatePreset(
       ReportDatePreset.custom,
-      customFromUtcMillis: fromIst,
-      customToUtcMillis: toIst,
+      customFromUtcMillis: picked.startUtcMillis,
+      customToUtcMillis: picked.endUtcMillis,
     );
   }
 
@@ -287,17 +257,17 @@ final class _CashbookView extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<CashbookCubit>();
         final summary = state.summary;
+        final totalInflow = summary == null
+            ? 0
+            : (summary.cashInflowPaise + summary.bankInflowPaise);
+        final totalOutflow = summary == null
+            ? 0
+            : (summary.cashOutflowPaise + summary.bankOutflowPaise);
 
         return AppScaffold(
-          title: l10n.cashbookHeading,
+          scrollMode: AppScrollMode.collapsible,
           contentWidth: AppContentWidth.wide,
-          actions: [
-            AppIconButton(
-              icon: AppIcons.refresh,
-              tooltip: l10n.actionRetry,
-              onPressed: () => cubit.load(),
-            ),
-          ],
+          onRefresh: () => cubit.load(),
           primaryAction: PermissionGate.hasPermission(
             context,
             AppPermission.recordCashExpense,
@@ -308,65 +278,150 @@ final class _CashbookView extends StatelessWidget {
                   onPressed: () => _openCreateExpense(context),
                 )
               : null,
-          body: state.status == CashbookStatus.loading && summary == null
-              ? const AppSkeletonList(itemCount: 4)
-              : state.status == CashbookStatus.error && summary == null
-              ? AppErrorView(
-                  title: l10n.errorUnexpected,
-                  message: ValidationLocalizer.describeMessage(
-                    l10n,
-                    state.errorMessage,
-                  ),
-                  retryLabel: l10n.actionRetry,
-                  onRetry: () => cubit.load(),
-                )
-              : summary == null
-              ? const SizedBox.shrink()
-              : RefreshIndicator(
-                  onRefresh: () => cubit.load(),
-                  child: ListView(
-                    padding: d.screenAll,
-                    children: [
-                      AppSummaryStrip(
-                        metrics: [
-                          AppSummaryMetric(
-                            label: l10n.cashbookCashInHandLabel,
-                            value: MoneyFormatter.formatPaise(
-                              summary.currentCashBalancePaise,
-                            ),
-                            tone: summary.currentCashBalancePaise >= 0
-                                ? AppStatusTone.good
-                                : AppStatusTone.damaged,
-                          ),
-                          AppSummaryMetric(
-                            label: l10n.cashbookBankBalanceLabel,
-                            value: MoneyFormatter.formatPaise(
-                              summary.currentBankBalancePaise,
-                            ),
-                            tone: summary.currentBankBalancePaise >= 0
-                                ? AppStatusTone.info
-                                : AppStatusTone.damaged,
-                          ),
-                          AppSummaryMetric(
-                            label: l10n.cashbookTotalBalanceLabel,
-                            value: MoneyFormatter.formatPaise(
-                              summary.totalLiquidBalancePaise,
-                            ),
-                            tone: AppStatusTone.neutral,
-                          ),
-                          AppSummaryMetric(
-                            label: l10n.cashbookPendingBillsLabel,
-                            value: MoneyFormatter.formatPaise(
-                              summary.totalExpensesUnpaidPaise,
-                            ),
-                            tone: summary.totalExpensesUnpaidPaise > 0
-                                ? AppStatusTone.pending
-                                : AppStatusTone.good,
-                          ),
-                        ],
+          header: AppCollapsibleHeader(
+            title: l10n.cashbookHeading,
+            expandedHeight: 174,
+            actions: [
+              AppIconButton(
+                icon: AppIcons.refresh,
+                tooltip: l10n.actionRetry,
+                onPressed: () => cubit.load(),
+              ),
+            ],
+            summary: summary == null
+                ? null
+                : AppSummaryStrip(
+                    metrics: [
+                      AppSummaryMetric(
+                        label: l10n.cashbookCashInHandLabel,
+                        value: MoneyFormatter.formatPaise(
+                          summary.currentCashBalancePaise,
+                        ),
+                        tone: summary.currentCashBalancePaise >= 0
+                            ? AppStatusTone.good
+                            : AppStatusTone.damaged,
                       ),
-                      if (state.datePreset != ReportDatePreset.allTime) ...[
+                      AppSummaryMetric(
+                        label: l10n.cashbookBankBalanceLabel,
+                        value: MoneyFormatter.formatPaise(
+                          summary.currentBankBalancePaise,
+                        ),
+                        tone: summary.currentBankBalancePaise >= 0
+                            ? AppStatusTone.info
+                            : AppStatusTone.damaged,
+                      ),
+                      AppSummaryMetric(
+                        label: l10n.cashbookTotalBalanceLabel,
+                        value: MoneyFormatter.formatPaise(
+                          summary.totalLiquidBalancePaise,
+                        ),
+                        tone: AppStatusTone.neutral,
+                      ),
+                      AppSummaryMetric(
+                        label: l10n.cashbookPendingBillsLabel,
+                        value: MoneyFormatter.formatPaise(
+                          summary.totalExpensesUnpaidPaise,
+                        ),
+                        tone: summary.totalExpensesUnpaidPaise > 0
+                            ? AppStatusTone.pending
+                            : AppStatusTone.good,
+                      ),
+                    ],
+                  ),
+          ),
+          pinnedHeaderHeight: 124,
+          pinnedHeader: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppChipGroup<ReportDatePreset>(
+                scrollable: true,
+                items: const [
+                  ReportDatePreset.allTime,
+                  ReportDatePreset.today,
+                  ReportDatePreset.thisWeek,
+                  ReportDatePreset.thisMonth,
+                  ReportDatePreset.custom,
+                ],
+                value: state.datePreset,
+                onChanged: (preset) => _selectDatePreset(context, preset),
+                itemLabelBuilder: (p) {
+                  if (p == ReportDatePreset.custom &&
+                      state.datePreset == ReportDatePreset.custom &&
+                      state.fromUtcMillis != null &&
+                      state.toUtcMillis != null) {
+                    return '${AppDateTimeFormatter.formatDate(state.fromUtcMillis!)} – ${AppDateTimeFormatter.formatDate(state.toUtcMillis!)}';
+                  }
+                  return _datePresetLabel(l10n, p);
+                },
+              ),
+              const AppGap.xs(),
+              AppSearchField(
+                label: l10n.cashbookSearchHint,
+                debounceDuration: const Duration(milliseconds: 150),
+                onChanged: cubit.setSearchQuery,
+              ),
+            ],
+          ),
+          slivers: [
+            if (state.status == CashbookStatus.loading && summary == null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: d.screenAll,
+                  child: const AppSkeletonList(itemCount: 4),
+                ),
+              )
+            else if (state.status == CashbookStatus.error && summary == null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: d.screenAll,
+                  child: AppErrorView(
+                    title: l10n.errorUnexpected,
+                    message: ValidationLocalizer.describeMessage(
+                      l10n,
+                      state.errorMessage,
+                    ),
+                    retryLabel: l10n.actionRetry,
+                    onRetry: () => cubit.load(),
+                  ),
+                ),
+              )
+            else if (summary != null)
+              SliverPadding(
+                padding: d.screenAll,
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (totalInflow + totalOutflow > 0) ...[
+                        AppCard.listItem(
+                          child: AppProportionBar(
+                            height: 10,
+                            segments: [
+                              if (totalInflow > 0)
+                                AppProportionSegment(
+                                  label: l10n.reportTotalInflowsLabel,
+                                  value: totalInflow,
+                                  color: context.semanticColors.goodStock,
+                                  displayValue: MoneyFormatter.formatPaise(
+                                    totalInflow,
+                                  ),
+                                ),
+                              if (totalOutflow > 0)
+                                AppProportionSegment(
+                                  label: l10n.reportTotalOutflowsLabel,
+                                  value: totalOutflow,
+                                  color: context.semanticColors.damaged,
+                                  displayValue: MoneyFormatter.formatPaise(
+                                    totalOutflow,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                         const AppGap.sm(),
+                      ],
+                      if (state.datePreset != ReportDatePreset.allTime) ...[
                         AppSummaryStrip(
                           metrics: [
                             AppSummaryMetric(
@@ -395,8 +450,8 @@ final class _CashbookView extends StatelessWidget {
                             ),
                           ],
                         ),
+                        const AppGap.sm(),
                       ],
-                      const AppGap.md(),
                       Wrap(
                         spacing: d.sm,
                         runSpacing: d.sm,
@@ -422,35 +477,6 @@ final class _CashbookView extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
-                      const AppGap.md(),
-                      AppChipGroup<ReportDatePreset>(
-                        scrollable: true,
-                        items: const [
-                          ReportDatePreset.allTime,
-                          ReportDatePreset.today,
-                          ReportDatePreset.thisWeek,
-                          ReportDatePreset.thisMonth,
-                          ReportDatePreset.custom,
-                        ],
-                        value: state.datePreset,
-                        onChanged: (preset) =>
-                            _selectDatePreset(context, preset),
-                        itemLabelBuilder: (p) {
-                          if (p == ReportDatePreset.custom &&
-                              state.datePreset == ReportDatePreset.custom &&
-                              state.fromUtcMillis != null &&
-                              state.toUtcMillis != null) {
-                            return '${AppDateTimeFormatter.formatDate(state.fromUtcMillis!)} – ${AppDateTimeFormatter.formatDate(state.toUtcMillis!)}';
-                          }
-                          return _datePresetLabel(l10n, p);
-                        },
-                      ),
-                      const AppGap.sm(),
-                      AppSearchField(
-                        label: l10n.cashbookSearchHint,
-                        debounceDuration: const Duration(milliseconds: 150),
-                        onChanged: cubit.setSearchQuery,
                       ),
                       const AppGap.md(),
                       AppChipGroup<int>(
@@ -527,6 +553,8 @@ final class _CashbookView extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+          ],
         );
       },
     );

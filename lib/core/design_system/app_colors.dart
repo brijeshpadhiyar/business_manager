@@ -355,17 +355,17 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
     final isAurora = style == AppSurfaceStyle.liquidAurora;
     if (isDark) {
       final darkFill = AppColors.darkSurfaceLow.withValues(
-        alpha: isAurora ? 0.72 : 0.78,
+        alpha: isAurora ? 0.74 : 0.80,
       );
       final darkFillStrong = AppColors.darkSurfaceContainer.withValues(
-        alpha: isAurora ? 0.80 : 0.86,
+        alpha: isAurora ? 0.92 : 0.95,
       );
       return AppSurfaceTokens(
         surfaceStyle: style,
         preset: preset,
         glassFill: darkFill,
         glassFillStrong: darkFillStrong,
-        glassBorder: Colors.white.withValues(alpha: isAurora ? 0.12 : 0.10),
+        glassBorder: Colors.white.withValues(alpha: isAurora ? 0.14 : 0.12),
         glassHighlightTop: darkFill,
         glassHighlightBottom: darkFill,
         cardShadow: Colors.black.withValues(alpha: 0.45),
@@ -395,16 +395,16 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
       );
     }
 
-    final lightFill = Colors.white.withValues(alpha: isAurora ? 0.80 : 0.86);
+    final lightFill = Colors.white.withValues(alpha: isAurora ? 0.82 : 0.88);
     final lightFillStrong = Colors.white.withValues(
-      alpha: isAurora ? 0.88 : 0.92,
+      alpha: isAurora ? 0.95 : 0.97,
     );
     return AppSurfaceTokens(
       surfaceStyle: style,
       preset: preset,
       glassFill: lightFill,
       glassFillStrong: lightFillStrong,
-      glassBorder: AppColors.slate300.withValues(alpha: 0.60),
+      glassBorder: AppColors.slate300.withValues(alpha: 0.72),
       glassHighlightTop: lightFill,
       glassHighlightBottom: lightFill,
       cardShadow: AppColors.shadowInk.withValues(alpha: 0.07),

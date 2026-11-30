@@ -395,6 +395,37 @@ final class PrimaryTabsViewport extends StatelessWidget {
       syncAttentionBadge: syncAttentionBadge,
     );
 
+    final pinnedShortcuts = <ResponsiveNavSectionItem>[
+      ResponsiveNavSectionItem(
+        id: 'pinned_parties',
+        label: l10n.navPartiesDispatch,
+        icon: AppIcons.party,
+        onTap: () => router.push(RoutePaths.parties),
+      ),
+      if (PermissionGate.hasPermission(
+        context,
+        AppPermission.viewCashbookAndExpenses,
+      ))
+        ResponsiveNavSectionItem(
+          id: 'pinned_cashbook',
+          label: l10n.navCashbookExpenses,
+          icon: AppIcons.cashbook,
+          onTap: () => router.push(RoutePaths.cashbook),
+        ),
+      ResponsiveNavSectionItem(
+        id: 'pinned_accounting',
+        label: l10n.navAccounting,
+        icon: AppIcons.accounting,
+        onTap: () => router.push(RoutePaths.accounting),
+      ),
+      ResponsiveNavSectionItem(
+        id: 'pinned_reports',
+        label: l10n.navReports,
+        icon: AppIcons.reports,
+        onTap: () => router.push(RoutePaths.reports),
+      ),
+    ];
+
     final footerActions = <ResponsiveNavActionItem>[
       if (lockState != null && lockState.isPinEnabled)
         ResponsiveNavActionItem(
@@ -413,6 +444,8 @@ final class PrimaryTabsViewport extends StatelessWidget {
       onDestinationSelected: _onSelectTab,
       destinations: _buildMobileCoreDestinations(context),
       mobileMoreSections: moreSections,
+      mobilePinnedShortcuts: pinnedShortcuts,
+      mobilePinnedTitle: l10n.navPinnedShortcuts,
       mobileSheetFooterActions: footerActions,
       isMoreActive: navigationShell.currentIndex >= 4,
       moreLabel: l10n.navMore,

@@ -90,14 +90,20 @@ final class AppGlassSurface extends StatelessWidget {
             child: Padding(padding: resolvedPadding, child: child),
           );
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final resolvedColor =
         tintColor ?? (isFull ? tokens.glassFill : tokens.glassFillStrong);
+    final resolvedBorderColor =
+        borderColor ??
+        (isFull
+            ? tokens.glassBorder
+            : (isDark ? AppColors.darkBorder : AppColors.lightBorder));
 
     final BoxDecoration boxDecoration = BoxDecoration(
       color: gradient == null ? resolvedColor : null,
       gradient: gradient,
       borderRadius: resolvedRadius,
-      border: Border.all(color: borderColor ?? tokens.glassBorder),
+      border: Border.all(color: resolvedBorderColor, width: 1),
       boxShadow: elevated ? (isFull ? shadows.md : shadows.sm) : null,
     );
 

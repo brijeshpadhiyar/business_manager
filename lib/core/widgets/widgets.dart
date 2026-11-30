@@ -52,6 +52,7 @@ export 'app_list_tile.dart';
 export 'app_loader.dart';
 export 'app_metric_tile.dart';
 export 'app_progress_bar.dart';
+export 'app_proportion_bar.dart';
 export 'app_radio.dart';
 export 'app_scaffold.dart';
 export 'app_search_field.dart';

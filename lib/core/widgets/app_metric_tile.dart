@@ -21,6 +21,7 @@ final class AppMetricTile extends StatelessWidget {
     this.onTap,
     this.isGlass = true,
     this.backdropKey,
+    this.dense = false,
   });
 
   final String label;
@@ -33,6 +34,7 @@ final class AppMetricTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isGlass;
   final BackdropKey? backdropKey;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -69,18 +71,23 @@ final class AppMetricTile extends StatelessWidget {
         isGlass: isGlass,
         backdropKey: backdropKey,
         onTap: onTap,
-        padding: d.cardPadding,
+        padding: dense
+            ? EdgeInsets.symmetric(
+                horizontal: d.isCompact ? d.sm : d.md,
+                vertical: d.isCompact ? d.xs : d.sm,
+              )
+            : d.cardPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (icon != null) ...[
                   Container(
-                    width: d.metricIconBoxSize,
-                    height: d.metricIconBoxSize,
+                    width: dense ? (d.metricIconBoxSize - 4) : d.metricIconBoxSize,
+                    height: dense ? (d.metricIconBoxSize - 4) : d.metricIconBoxSize,
                     decoration: BoxDecoration(
                       color: accentBg.withValues(alpha: 0.85),
                       borderRadius: d.radiusMdBorder,
@@ -91,7 +98,7 @@ final class AppMetricTile extends StatelessWidget {
                     ),
                     child: Icon(
                       icon,
-                      size: d.isCompact ? d.iconSm : 18,
+                      size: dense || d.isCompact ? d.iconSm : 18,
                       color: accent,
                     ),
                   ),
@@ -101,7 +108,7 @@ final class AppMetricTile extends StatelessWidget {
                   child: Text(
                     label,
                     style:
-                        (d.isCompact
+                        (dense || d.isCompact
                                 ? theme.textTheme.labelSmall
                                 : theme.textTheme.labelMedium)
                             ?.copyWith(
@@ -115,7 +122,7 @@ final class AppMetricTile extends StatelessWidget {
                 ),
                 if (onTap != null)
                   Padding(
-                    padding: EdgeInsets.only(top: d.xxs, left: d.xs),
+                    padding: EdgeInsets.only(left: d.xs),
                     child: Icon(
                       AppIcons.forward,
                       size: d.isCompact ? 11 : 13,
@@ -124,7 +131,7 @@ final class AppMetricTile extends StatelessWidget {
                   ),
               ],
             ),
-            SizedBox(height: d.isCompact ? d.xs : d.sm),
+            SizedBox(height: dense || d.isCompact ? d.xs : d.sm),
             SizedBox(
               width: double.infinity,
               child: AppAnimatedNumber(
@@ -136,7 +143,9 @@ final class AppMetricTile extends StatelessWidget {
                     : accent,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  fontSize: d.isCompact ? 15.5 : 19,
+                  fontSize: dense
+                      ? (d.isCompact ? 14.5 : 17)
+                      : (d.isCompact ? 15.5 : 19),
                 ),
               ),
             ),

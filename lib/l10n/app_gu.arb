@@ -1558,5 +1558,13 @@
   "cashbookRemainingDueLabel": "બાકી રકમ",
   "cashbookTotalAmountLabel": "કુલ બિલ",
   "cashbookReversalReasonLabel": "રિવર્સલનું કારણ",
-  "cashbookCreatedByLabel": "નોંધનાર"
+  "cashbookCreatedByLabel": "નોંધનાર",
+  "navPinnedShortcuts": "ઝડપી ઍક્સેસ",
+  "dashboardCashReceivablesHeading": "રોકડ અને લેણું",
+  "dashboardCashAndBankLabel": "રોકડ + બેંક",
+  "dashboardMoreActions": "વધુ ક્રિયાઓ",
+  "lotPnlCostBreakdownLabel": "આવક વિરુદ્ધ ખર્ચ",
+  "paymentQuickFullAmount": "પૂરી બાકી",
+  "paymentBalanceAfterLabel": "ચુકવણી પછી બાકી",
+  "stockIssueSummarySelectedLabel": "પસંદ કરેલ વિગત"
 }

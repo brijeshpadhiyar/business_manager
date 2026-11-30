@@ -961,6 +961,8 @@ final class ResponsiveNavigation extends StatefulWidget {
     this.activeExtraActionId,
     this.sections = const [],
     this.mobileMoreSections = const [],
+    this.mobilePinnedShortcuts = const [],
+    this.mobilePinnedTitle,
     this.mobileSheetFooterActions = const [],
     this.isMoreActive = false,
     this.moreLabel,
@@ -994,6 +996,13 @@ final class ResponsiveNavigation extends StatefulWidget {
 
   /// Categorized sections displayed inside the Mobile `More` modal sheet.
   final List<ResponsiveNavSection> mobileMoreSections;
+
+  /// Pinned top shortcuts inside the Mobile `More` modal sheet (e.g., Parties,
+  /// Cashbook, Accounting, Reports).
+  final List<ResponsiveNavSectionItem> mobilePinnedShortcuts;
+
+  /// Optional heading above [mobilePinnedShortcuts].
+  final String? mobilePinnedTitle;
 
   /// Optional utility actions at the bottom of the Mobile `More` sheet
   /// (e.g., Lock Now).
@@ -1204,7 +1213,7 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
           top: Radius.circular(d.radiusXl),
         );
         final quality = AppGlassQuality.resolve(sheetCtx);
-        final maxHeight = MediaQuery.sizeOf(sheetCtx).height * 0.78;
+        final maxHeight = MediaQuery.sizeOf(sheetCtx).height * 0.86;
 
         return RepaintBoundary(
           child: ClipRRect(
@@ -1298,6 +1307,26 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
                               d.lg,
                             ),
                             children: [
+                              if (widget.mobilePinnedShortcuts.isNotEmpty) ...[
+                                _MoreSheetPinnedStrip(
+                                  title:
+                                      widget.mobilePinnedTitle ??
+                                      l10n?.navPinnedShortcuts ??
+                                      'Quick Access',
+                                  items: widget.mobilePinnedShortcuts,
+                                  onItemTap: (item) {
+                                    Navigator.of(sheetCtx).pop();
+                                    item.onTap();
+                                  },
+                                ),
+                                SizedBox(height: d.sm),
+                                Divider(
+                                  height: 1,
+                                  thickness: 0.8,
+                                  color: tokens.navGlassBorder,
+                                ),
+                                SizedBox(height: d.sm),
+                              ],
                               for (var i = 0; i < sections.length; i++) ...[
                                 _MoreSheetSectionGroup(
                                   section: sections[i],
@@ -1698,6 +1727,94 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
   }
 }
 
+final class _MoreSheetPinnedStrip extends StatelessWidget {
+  const _MoreSheetPinnedStrip({
+    required this.title,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final String title;
+  final List<ResponsiveNavSectionItem> items;
+  final ValueChanged<ResponsiveNavSectionItem> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = context.density;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(left: d.xs, bottom: d.xs),
+          child: Text(
+            title.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) SizedBox(width: d.sm),
+                Material(
+                  color: colorScheme.primaryContainer.withValues(
+                    alpha: isDark ? 0.28 : 0.42,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: d.radiusMdBorder,
+                    side: BorderSide(
+                      color: colorScheme.primary.withValues(alpha: 0.22),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onItemTap(items[i]),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: d.sm,
+                        vertical: d.xs + 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            items[i].icon,
+                            size: d.iconSm + 2,
+                            color: colorScheme.primary,
+                          ),
+                          SizedBox(width: d.xs + 2),
+                          Text(
+                            items[i].label,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 final class _MoreSheetSectionGroup extends StatelessWidget {
   const _MoreSheetSectionGroup({
     required this.section,
@@ -1761,24 +1878,38 @@ final class _MoreSheetSectionGroup extends StatelessWidget {
                                     : colorScheme.primaryContainer.withValues(
                                         alpha: 0.75,
                                       ))
-                              : tokens.glassFill,
+                              : tokens.glassFillStrong,
                           borderRadius: d.radiusMdBorder,
                           border: Border.all(
                             color: item.isActive
-                                ? activeColor.withValues(alpha: 0.35)
-                                : tokens.glassBorder,
+                                ? activeColor.withValues(alpha: 0.45)
+                                : (isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.lightBorder),
                           ),
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              item.isActive
-                                  ? (item.selectedIcon ?? item.icon)
-                                  : item.icon,
-                              size: d.iconMd,
-                              color: item.isActive
-                                  ? activeColor
-                                  : colorScheme.primary,
+                            Container(
+                              width: d.isCompact ? 28 : 32,
+                              height: d.isCompact ? 28 : 32,
+                              decoration: BoxDecoration(
+                                color:
+                                    (item.isActive
+                                            ? activeColor
+                                            : colorScheme.primary)
+                                        .withValues(alpha: 0.12),
+                                borderRadius: d.radiusSmBorder,
+                              ),
+                              child: Icon(
+                                item.isActive
+                                    ? (item.selectedIcon ?? item.icon)
+                                    : item.icon,
+                                size: d.iconSm + 2,
+                                color: item.isActive
+                                    ? activeColor
+                                    : colorScheme.primary,
+                              ),
                             ),
                             SizedBox(width: d.sm),
                             Expanded(

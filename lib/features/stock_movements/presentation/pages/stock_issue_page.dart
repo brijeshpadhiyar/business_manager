@@ -5,6 +5,7 @@ import 'package:business_manager/core/error/exceptions.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/calculators/labour_calculator.dart';
@@ -521,7 +522,42 @@ final class _StockIssuePageState extends State<StockIssuePage> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              if (balance != null) ...[
+                const AppGap.sm(),
+                AppCard.listItem(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  child: Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppStatusBadge(
+                        label:
+                            '${balance.lotNumber} • ${balance.colourName} (${balance.physicalAvailableInHouse} ${l10n.piecesUnit})',
+                        tone: balance.physicalAvailableInHouse > 0
+                            ? AppStatusTone.good
+                            : AppStatusTone.damaged,
+                      ),
+                      if (proc != null)
+                        AppStatusBadge(
+                          label: proc.name,
+                          tone: AppStatusTone.info,
+                        ),
+                      if (worker != null)
+                        AppStatusBadge(
+                          label: ratePaise != null
+                              ? '${worker.workerName} • ${MoneyFormatter.formatPaise(ratePaise)}'
+                              : worker.workerName,
+                          tone: AppStatusTone.neutral,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const AppGap.md(),
 
               StockIssueStep1Card(
                 selected: balance,

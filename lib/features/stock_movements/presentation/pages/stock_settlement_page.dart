@@ -506,49 +506,67 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                                     : semantic.pendingContainer),
                           borderRadius: AppRadius.mdBorder,
                         ),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              isOverReturn
-                                  ? AppIcons.error
-                                  : (remainingAfter == 0
-                                        ? AppIcons.successOutline
-                                        : AppIcons.pending),
-                              size: 20,
-                              color: isOverReturn
-                                  ? semantic.damaged
-                                  : (remainingAfter == 0
-                                        ? semantic.goodStock
-                                        : semantic.pending),
+                            Row(
+                              children: [
+                                Icon(
+                                  isOverReturn
+                                      ? AppIcons.error
+                                      : (remainingAfter == 0
+                                            ? AppIcons.successOutline
+                                            : AppIcons.pending),
+                                  size: 20,
+                                  color: isOverReturn
+                                      ? semantic.damaged
+                                      : (remainingAfter == 0
+                                            ? semantic.goodStock
+                                            : semantic.pending),
+                                ),
+                                const AppGap.hSm(),
+                                Expanded(
+                                  child: AppText(
+                                    isOverReturn
+                                        ? l10n.stockOverReturnErrorLive
+                                        : l10n.stockLiveRemainingAfterReturn,
+                                    variant: AppTextVariant.bodySmall,
+                                    fontWeight: FontWeight.w600,
+                                    color: isOverReturn
+                                        ? semantic.damaged
+                                        : (remainingAfter == 0
+                                              ? semantic.goodStock
+                                              : semantic.pending),
+                                  ),
+                                ),
+                                const AppGap.hSm(),
+                                AppText(
+                                  isOverReturn
+                                      ? '$totalEntered / ${detail.remainingPending}'
+                                      : '$remainingAfter ${l10n.piecesUnit}',
+                                  variant: AppTextVariant.numeric,
+                                  fontWeight: FontWeight.w700,
+                                  color: isOverReturn
+                                      ? semantic.damaged
+                                      : (remainingAfter == 0
+                                            ? semantic.goodStock
+                                            : semantic.pending),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: AppText(
-                                isOverReturn
-                                    ? l10n.stockOverReturnErrorLive
-                                    : l10n.stockLiveRemainingAfterReturn,
-                                variant: AppTextVariant.bodySmall,
-                                fontWeight: FontWeight.w600,
-                                color: isOverReturn
-                                    ? semantic.damaged
+                            if (detail.remainingPending > 0) ...[
+                              const AppGap.xs(),
+                              AppProgressBar(
+                                value: (totalEntered / detail.remainingPending)
+                                    .clamp(0.0, 1.0),
+                                tone: isOverReturn
+                                    ? AppStatusTone.damaged
                                     : (remainingAfter == 0
-                                          ? semantic.goodStock
-                                          : semantic.pending),
+                                          ? AppStatusTone.good
+                                          : AppStatusTone.pending),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            AppText(
-                              isOverReturn
-                                  ? '$totalEntered / ${detail.remainingPending}'
-                                  : '$remainingAfter ${l10n.piecesUnit}',
-                              variant: AppTextVariant.numeric,
-                              fontWeight: FontWeight.w700,
-                              color: isOverReturn
-                                  ? semantic.damaged
-                                  : (remainingAfter == 0
-                                        ? semantic.goodStock
-                                        : semantic.pending),
-                            ),
+                            ],
                           ],
                         ),
                       ),

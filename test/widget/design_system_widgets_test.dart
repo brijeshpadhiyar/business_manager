@@ -1,7 +1,10 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/theme/navigation_sidebar_cubit.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
+import 'package:business_manager/features/reports/domain/entities/advanced_report_entities.dart';
+import 'package:business_manager/features/reports/presentation/widgets/report_trend_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -199,6 +202,136 @@ void main() {
       expect(find.byType(DataTable), findsOneWidget);
       expect(find.text('Alpha'), findsOneWidget);
     });
+  });
+
+  group('v2.1 UI/UX polish components', () {
+    testWidgets('AppProportionBar renders segments, legend, and zero-total state', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  AppProportionBar(
+                    segments: [
+                      AppProportionSegment(
+                        label: 'Good',
+                        value: 75,
+                        color: AppColors.emerald600,
+                        displayValue: '75',
+                      ),
+                      AppProportionSegment(
+                        label: 'Pending',
+                        value: 25,
+                        color: AppColors.saffron500,
+                        displayValue: '25',
+                      ),
+                    ],
+                  ),
+                  AppProportionBar(
+                    segments: [
+                      AppProportionSegment(
+                        label: 'Empty',
+                        value: 0,
+                        color: AppColors.indigo600,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Good: 75'), findsOneWidget);
+      expect(find.text('Pending: 25'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ReportTrendChart shows interactive tooltip on bucket tap', (
+      tester,
+    ) async {
+      const points = [
+        ProductionTrendPoint(
+          bucketKey: '2026-11-28',
+          label: 'D1',
+          issuedQty: 40,
+          goodReturnedQty: 30,
+          damagedLostQty: 2,
+          labourCostPaise: 12000,
+        ),
+        ProductionTrendPoint(
+          bucketKey: '2026-11-29',
+          label: 'D2',
+          issuedQty: 60,
+          goodReturnedQty: 50,
+          damagedLostQty: 1,
+          labourCostPaise: 18000,
+        ),
+      ];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          home: const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(16),
+              child: ReportTrendChart(
+                points: points,
+                issuedLabel: 'Issued',
+                goodReturnedLabel: 'Good',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final chartBox = tester.getRect(find.byType(CustomPaint).last);
+      // Tap left bucket (D1)
+      await tester.tapAt(
+        Offset(chartBox.left + 60, chartBox.top + chartBox.height / 2),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('D1: 40 / 30'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'AppScaffold keeps sticky bottomAction above 300px keyboard without double-wrapping',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(360, 740),
+                viewInsets: EdgeInsets.only(bottom: 300),
+              ),
+              child: AppScaffold(
+                title: 'Form',
+                bottomAction: AppStickyActionBar(
+                  child: AppButton(label: 'Save Entry', onPressed: () {}),
+                ),
+                body: const Text('Fields'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppStickyActionBar), findsOneWidget);
+        final btnRect = tester.getRect(find.text('Save Entry'));
+        // Must sit cleanly above the 300px keyboard (740 - 300 = 440)
+        expect(btnRect.bottom, lessThanOrEqualTo(440));
+      },
+    );
   });
 }
 

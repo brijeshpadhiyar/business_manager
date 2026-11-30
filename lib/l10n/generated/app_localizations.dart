@@ -9223,6 +9223,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recorded By'**
   String get cashbookCreatedByLabel;
+
+  /// No description provided for @navPinnedShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Access'**
+  String get navPinnedShortcuts;
+
+  /// No description provided for @dashboardCashReceivablesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash & Receivables'**
+  String get dashboardCashReceivablesHeading;
+
+  /// No description provided for @dashboardCashAndBankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash + Bank'**
+  String get dashboardCashAndBankLabel;
+
+  /// No description provided for @dashboardMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More Actions'**
+  String get dashboardMoreActions;
+
+  /// No description provided for @lotPnlCostBreakdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue vs Cost Breakdown'**
+  String get lotPnlCostBreakdownLabel;
+
+  /// No description provided for @paymentQuickFullAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Due'**
+  String get paymentQuickFullAmount;
+
+  /// No description provided for @paymentBalanceAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance after payment'**
+  String get paymentBalanceAfterLabel;
+
+  /// No description provided for @stockIssueSummarySelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Summary'**
+  String get stockIssueSummarySelectedLabel;
 }
 
 class _AppLocalizationsDelegate

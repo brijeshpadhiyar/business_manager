@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -199,7 +200,55 @@ final class _LotPnlSectionState extends State<LotPnlSection> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          if (s.netRevenuePaise > 0 ||
+              s.workerLabourPaise > 0 ||
+              s.directCostsPaise > 0) ...[
+            const AppGap.sm(),
+            AppText(
+              l10n.lotPnlCostBreakdownLabel,
+              variant: AppTextVariant.label,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const AppGap.xs(),
+            AppProportionBar(
+              height: 10,
+              segments: [
+                if (s.workerLabourPaise > 0)
+                  AppProportionSegment(
+                    label: l10n.lotPnlWorkerLabourLabel,
+                    value: s.workerLabourPaise,
+                    color: Theme.of(context).colorScheme.primary,
+                    displayValue: MoneyFormatter.formatPaise(
+                      s.workerLabourPaise,
+                    ),
+                  ),
+                if (s.directCostsPaise > 0)
+                  AppProportionSegment(
+                    label: l10n.lotPnlDirectCostsLabel,
+                    value: s.directCostsPaise,
+                    color: context.semanticColors.pending,
+                    displayValue: MoneyFormatter.formatPaise(
+                      s.directCostsPaise,
+                    ),
+                  ),
+                if (s.netProfitPaise > 0)
+                  AppProportionSegment(
+                    label: l10n.lotPnlNetProfitLabel,
+                    value: s.netProfitPaise,
+                    color: context.semanticColors.goodStock,
+                    displayValue: MoneyFormatter.formatPaise(s.netProfitPaise),
+                  )
+                else if (s.netProfitPaise < 0)
+                  AppProportionSegment(
+                    label: l10n.lotPnlNetProfitLabel,
+                    value: s.netProfitPaise.abs(),
+                    color: context.semanticColors.damaged,
+                    displayValue: MoneyFormatter.formatPaise(s.netProfitPaise),
+                  ),
+              ],
+            ),
+          ],
+          const AppGap.sm(),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -229,32 +278,60 @@ final class _LotPnlSectionState extends State<LotPnlSection> {
             const AppDivider(),
             const SizedBox(height: AppSpacing.xs),
             for (final cost in activeCosts)
-              AppActionRow(
-                content: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: AppActionRow(
+                  content: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.xs),
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHigh,
+                          borderRadius: context.density.radiusSmBorder,
+                        ),
+                        child: Icon(
+                          AppIcons.directCost,
+                          size: context.density.iconSm,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const AppGap.hSm(),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppText(
+                              cost.description,
+                              variant: AppTextVariant.bodyMedium,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            AppText(
+                              _categoryLabel(context, cost.category),
+                              variant: AppTextVariant.bodySmall,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
                     AppText(
-                      cost.description,
-                      variant: AppTextVariant.bodyMedium,
+                      MoneyFormatter.formatPaise(cost.amountPaise),
+                      variant: AppTextVariant.numeric,
                     ),
-                    AppText(
-                      _categoryLabel(context, cost.category),
-                      variant: AppTextVariant.bodySmall,
-                    ),
+                    if (canManageCosts)
+                      AppIconButton(
+                        icon: AppIcons.reverse,
+                        tooltip: l10n.lotDirectCostReverseAction,
+                        onPressed: () => _reverseCost(cost),
+                      ),
                   ],
                 ),
-                actions: [
-                  AppText(
-                    MoneyFormatter.formatPaise(cost.amountPaise),
-                    variant: AppTextVariant.label,
-                  ),
-                  if (canManageCosts)
-                    AppIconButton(
-                      icon: AppIcons.reverse,
-                      tooltip: l10n.lotDirectCostReverseAction,
-                      onPressed: () => _reverseCost(cost),
-                    ),
-                ],
               ),
           ],
         ],
