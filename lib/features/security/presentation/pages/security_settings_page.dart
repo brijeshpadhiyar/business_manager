@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -60,7 +61,7 @@ final class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
       allowBiometric: false,
     );
     if (!ok || !context.mounted) return;
-    await context.push(RoutePaths.settingsSecurityPinChange);
+    await pushThenSettle(context, RoutePaths.settingsSecurityPinChange);
   }
 
   Future<void> _handleDisablePin(BuildContext context) async {

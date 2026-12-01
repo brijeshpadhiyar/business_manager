@@ -1,13 +1,16 @@
 import 'package:business_manager/core/database/app_database.dart';
 import 'package:business_manager/core/database/mappers/ledger_row_mappers.dart';
+import 'package:business_manager/core/platform/heavy_compute.dart';
 import 'package:business_manager/core/utils/indian_states.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/features/accounting/domain/repositories/accounting_repository.dart';
+import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/business_profile/domain/calculators/profile_completeness_calculator.dart';
 import 'package:business_manager/features/business_profile/domain/entities/business_profile_entity.dart';
 import 'package:business_manager/features/cashbook/domain/calculators/cashbook_calculator.dart';
 import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
 import 'package:business_manager/features/parties/data/repositories/party_repository_impl.dart';
+import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/domain/repositories/party_repository.dart';
 import 'package:business_manager/features/production_history/domain/calculators/production_history_calculator.dart';
 import 'package:business_manager/features/stock_movements/domain/calculators/stock_calculator.dart';
@@ -37,8 +40,6 @@ final class ReportsRepositoryImpl implements ReportsRepository {
   final PartyRepository _partyRepo;
 
   static const WorkshopDailyCalculator _dailyCalc = WorkshopDailyCalculator();
-  static const ReportsAnalyticsCalculator _analyticsCalc =
-      ReportsAnalyticsCalculator();
 
   @override
   Future<AdvancedReportsBundle> getAdvancedReports(ReportFilter filter) async {
@@ -185,7 +186,9 @@ final class ReportsRepositoryImpl implements ReportsRepository {
     final dispatchDeltas = await PartyRepositoryImpl.loadStockDeltasByColour(
       _db,
     );
-    final base = _analyticsCalc.compute(
+    // The analytics pass walks every movement, labour entry and payment:
+    // run it on a background isolate so it never blocks a page transition.
+    final base = await _computeAdvancedReportsOffMainThread(
       filter: filter,
       businessNameEn: profile?.nameEn ?? 'Business Manager',
       businessNameGu: profile?.nameGu ?? 'બિઝનેસ મેનેજર',
@@ -199,14 +202,8 @@ final class ReportsRepositoryImpl implements ReportsRepository {
       allPayments: allPayments,
       allAdjustments: allAdjustments,
       dispatchDeltasByColour: dispatchDeltas,
-      pendingInspectionByIssue: const ProductionHistoryCalculator()
-          .pendingInspectionByIssue(
-            returns: allReturns,
-            inspections: allInspections,
-            reversedMovementIds: const StockCalculator().reversedMovementIds(
-              allMovements,
-            ),
-          ),
+      returns: allReturns,
+      inspections: allInspections,
     );
     final allRejections = (await _db.productionTrackingDao.getAllRejections())
         .map(
@@ -921,4 +918,54 @@ final class ReportsRepositoryImpl implements ReportsRepository {
       payments: filteredPayments,
     );
   }
+}
+
+/// Runs [ReportsAnalyticsCalculator.compute] on a background isolate.
+///
+/// Top-level on purpose: the closure passed to [runComputeIsolate] must only
+/// capture plain data (these parameters), never the repository or its
+/// database connection, which cannot be sent to another isolate.
+Future<AdvancedReportsBundle> _computeAdvancedReportsOffMainThread({
+  required ReportFilter filter,
+  required String businessNameEn,
+  required String businessNameGu,
+  required List<ReportLotInput> lots,
+  required List<ReportDesignInput> designs,
+  required List<ReportColourInput> colours,
+  required List<ReportProcessInput> processes,
+  required List<ReportWorkerInput> workers,
+  required List<StockMovementEntity> allMovements,
+  required List<LabourEntryEntity> allLabourEntries,
+  required List<PaymentEntity> allPayments,
+  required List<WorkerAdjustmentEntity> allAdjustments,
+  required Map<String, PartyDispatchStockDelta> dispatchDeltasByColour,
+  required List<ProductionReturnEntity> returns,
+  required List<ProductionInspectionEntity> inspections,
+}) {
+  return runHeavyCompute(
+    allMovements.length + allLabourEntries.length + allPayments.length,
+    () => const ReportsAnalyticsCalculator().compute(
+      filter: filter,
+      businessNameEn: businessNameEn,
+      businessNameGu: businessNameGu,
+      lots: lots,
+      designs: designs,
+      colours: colours,
+      processes: processes,
+      workers: workers,
+      allMovements: allMovements,
+      allLabourEntries: allLabourEntries,
+      allPayments: allPayments,
+      allAdjustments: allAdjustments,
+      dispatchDeltasByColour: dispatchDeltasByColour,
+      pendingInspectionByIssue: const ProductionHistoryCalculator()
+          .pendingInspectionByIssue(
+            returns: returns,
+            inspections: inspections,
+            reversedMovementIds: const StockCalculator().reversedMovementIds(
+              allMovements,
+            ),
+          ),
+    ),
+  );
 }

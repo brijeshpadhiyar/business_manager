@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
@@ -11,7 +12,6 @@ import 'package:business_manager/features/auth/domain/services/rbac_policy.dart'
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One everyday task the user can start in a single tap.
@@ -279,7 +279,7 @@ final class _QuickActionPill extends StatelessWidget {
               await getIt<FormDraftService>().recordQuickActionUse(action.id);
             }
             if (!context.mounted) return;
-            await context.push<Object?>(action.route);
+            await pushThenSettle<Object?>(context, action.route);
             onReturn?.call();
           },
           child: ConstrainedBox(

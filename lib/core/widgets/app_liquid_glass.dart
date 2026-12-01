@@ -254,6 +254,30 @@ final class AppChromeGlass extends StatelessWidget {
       ),
       child: child,
     );
+    // Sheets and dialogs: blurring while they slide in re-samples the whole
+    // backdrop every frame. Show the frosted fill while the route animates
+    // and switch the blur on once it has settled (one frame later).
+    final route = role == AppLiquidGlassRole.overlay
+        ? ModalRoute.of(context)
+        : null;
+    if (route != null && route.animation != null) {
+      return _RouteStatusBuilder(
+        animation: route.animation!,
+        builder: (context, settled) => _buildFrosted(
+          quality,
+          decorated,
+          blurActive && settled,
+        ),
+      );
+    }
+    return _buildFrosted(quality, decorated, blurActive);
+  }
+
+  Widget _buildFrosted(
+    AppGlassQuality quality,
+    Widget decorated,
+    bool blurActive,
+  ) {
     final filtered = BackdropFilter(
       filter: ImageFilter.blur(
         sigmaX: quality.chromeBlurSigma,
@@ -280,4 +304,48 @@ final class AppChromeGlass extends StatelessWidget {
       child: clipped,
     );
   }
+}
+
+/// Rebuilds only when [animation] starts or stops (not on every tick), with
+/// `settled == true` while it rests at its end.
+final class _RouteStatusBuilder extends StatefulWidget {
+  const _RouteStatusBuilder({required this.animation, required this.builder});
+
+  final Animation<double> animation;
+  final Widget Function(BuildContext context, bool settled) builder;
+
+  @override
+  State<_RouteStatusBuilder> createState() => _RouteStatusBuilderState();
+}
+
+final class _RouteStatusBuilderState extends State<_RouteStatusBuilder> {
+  bool get _settled => widget.animation.status == AnimationStatus.completed;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_onStatus);
+  }
+
+  @override
+  void didUpdateWidget(_RouteStatusBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation) {
+      oldWidget.animation.removeStatusListener(_onStatus);
+      widget.animation.addStatusListener(_onStatus);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatus);
+    super.dispose();
+  }
+
+  void _onStatus(AnimationStatus _) {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _settled);
 }

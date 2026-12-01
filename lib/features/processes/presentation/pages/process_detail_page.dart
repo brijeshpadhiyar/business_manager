@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
@@ -121,7 +122,7 @@ final class _ProcessDetailViewState extends State<_ProcessDetailView> {
               icon: AppIcons.edit,
               tooltip: l10n.processEditAction,
               onPressed: () async {
-                await context.push(RoutePaths.processEdit(proc.id));
+                await pushThenSettle(context, RoutePaths.processEdit(proc.id));
                 if (context.mounted) {
                   await context.read<ProcessDetailCubit>().loadProcess(proc.id);
                 }
@@ -187,7 +188,7 @@ final class _ProcessDetailViewState extends State<_ProcessDetailView> {
                           icon: AppIcons.edit,
                           variant: AppButtonVariant.outlined,
                           onPressed: () async {
-                            await context.push(RoutePaths.processEdit(proc.id));
+                            await pushThenSettle(context, RoutePaths.processEdit(proc.id));
                             if (context.mounted) {
                               await context
                                   .read<ProcessDetailCubit>()

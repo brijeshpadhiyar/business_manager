@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -13,7 +14,6 @@ import 'package:business_manager/features/auth/presentation/widgets/permission_g
 import 'package:business_manager/features/parties/domain/calculators/party_smart_insights_calculator.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/domain/repositories/party_repository.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Embeddable Lot Profit & Loss + Direct Costs card for [LotDetailPage].
@@ -284,7 +284,7 @@ final class _LotPnlSectionState extends State<LotPnlSection> {
                   label: l10n.dispatchNewAction,
                   icon: AppIcons.dispatch,
                   onPressed: () async {
-                    await context.push(
+                    await pushThenSettle(context, 
                       RoutePaths.dispatchCreate(lotId: widget.lotId),
                     );
                     if (mounted) _load();

@@ -1,0 +1,56 @@
+// VENDORED COPY of flutter_tts 4.2.5 (MIT, see LICENSE), patched only here:
+// migrated from the Kotlin Gradle Plugin to Built-in Kotlin so the app no
+// longer gets the "plugins that apply Kotlin Gradle Plugin" warning.
+// Remove `packages/flutter_tts` and the dependency_override in the app's
+// pubspec.yaml once an upstream flutter_tts release migrates.
+def args = ["-Xlint:deprecation"]
+
+group 'com.eyedeadevelopment.fluttertts'
+version '1.0-SNAPSHOT'
+
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+project.getTasks().withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(args)
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    compileSdk 36
+    if (project.android.hasProperty("namespace")) {
+        namespace 'com.eyedeadevelopment.fluttertts'
+    }
+
+    defaultConfig {
+        minSdkVersion 24
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    lintOptions {
+        disable 'InvalidPackage'
+        disable 'GradleDependency'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+}
+// Built-in Kotlin (AGP 9+): no Kotlin Gradle Plugin, and the Kotlin
+// standard library is added by AGP.
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
+}
+repositories {
+    mavenCentral()
+}

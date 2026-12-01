@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/utils/app_memo.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -79,7 +80,7 @@ final class _LotListViewState extends State<_LotListView> {
   }
 
   Future<void> _openCreateLotPage(BuildContext context) async {
-    final created = await context.push<bool>(RoutePaths.lotCreate);
+    final created = await pushThenSettle<bool>(context, RoutePaths.lotCreate);
     if (created == true && context.mounted) {
       await context.read<LotListCubit>().loadLots();
     }
@@ -98,7 +99,7 @@ final class _LotListViewState extends State<_LotListView> {
       setState(() => _selectedLotId = lot.id);
       return;
     }
-    await context.push(RoutePaths.lotDetail(lot.id));
+    await pushThenSettle(context, RoutePaths.lotDetail(lot.id));
     if (context.mounted) {
       await context.read<LotListCubit>().loadLots();
     }
@@ -449,7 +450,7 @@ final class _LotListViewState extends State<_LotListView> {
               onOpenFullScreen: effectiveSelectedLot == null
                   ? null
                   : () async {
-                      await context.push(
+                      await pushThenSettle(context, 
                         RoutePaths.lotDetail(effectiveSelectedLot.id),
                       );
                       if (context.mounted) {

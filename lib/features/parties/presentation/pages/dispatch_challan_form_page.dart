@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -425,7 +426,7 @@ final class _DispatchChallanFormPageState
                 subtitle: l10n.partiesEmptySubtitle,
                 actionLabel: l10n.partyAddAction,
                 onAction: () async {
-                  await context.push(RoutePaths.partyCreate);
+                  await pushThenSettle(context, RoutePaths.partyCreate);
                   if (context.mounted) _load();
                 },
               )

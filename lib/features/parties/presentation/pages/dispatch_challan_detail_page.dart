@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -13,7 +14,6 @@ import 'package:business_manager/features/parties/domain/entities/party_entities
 import 'package:business_manager/features/parties/domain/repositories/party_repository.dart';
 import 'package:business_manager/features/slips/presentation/slip_builder_helper.dart';
 import 'package:business_manager/features/slips/presentation/widgets/slip_share_sheet.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// `/dispatch/:id` — View a Dispatch Challan, Share Slip, Return, or Reverse.
@@ -232,7 +232,7 @@ final class _DispatchChallanDetailPageState
                               icon: AppIcons.buyerReturn,
                               variant: AppButtonVariant.secondary,
                               onPressed: () async {
-                                await context.push(
+                                await pushThenSettle(context, 
                                   RoutePaths.partyReturn(
                                     _view!.challan.partyId,
                                     challanId: _view!.challan.id,

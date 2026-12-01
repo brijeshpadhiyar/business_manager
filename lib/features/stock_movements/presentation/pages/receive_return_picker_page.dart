@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/validation/validation_localizer.dart';
 import 'package:business_manager/core/utils/app_memo.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -189,7 +190,7 @@ final class _ReceiveReturnPickerPageState
               subtitle: l10n.stockEmptyIssuesSubtitle,
               actionLabel: l10n.stockIssueAction,
               onAction: () async {
-                await context.push(RoutePaths.stockIssue());
+                await pushThenSettle(context, RoutePaths.stockIssue());
                 if (mounted) await _load();
               },
             )

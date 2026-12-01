@@ -116,3 +116,11 @@ flutter:
     - family: StitchIcons
       fonts:
         - asset: assets/fonts/StitchIcons.ttf
+
+# flutter_tts 4.2.5 still applies the Kotlin Gradle Plugin on Android, which
+# Flutter warns about and will stop supporting. packages/flutter_tts is the
+# same release migrated to Built-in Kotlin. Remove this override when an
+# upstream release migrates.
+dependency_overrides:
+  flutter_tts:
+    path: packages/flutter_tts

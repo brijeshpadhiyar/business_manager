@@ -1,4 +1,5 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_page_transitions.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_elevation.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
@@ -176,26 +177,17 @@ abstract final class AppTheme {
       fontFamilyFallback: AppTypography.fontFamilyFallback,
       textTheme: textTheme,
       extensions: [semanticColors, surfaceTokens, density],
-      pageTransitionsTheme: PageTransitionsTheme(
+      // Android / desktop / web: fast 260 ms slide-fade where only the new
+      // page moves (see AppPageTransitionsBuilder). iOS / macOS keep the
+      // native Cupertino slide and swipe-back.
+      pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
-            fallbackColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
-          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
-          TargetPlatform.macOS: const CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
-          TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
+          TargetPlatform.android: AppPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: AppPageTransitionsBuilder(),
+          TargetPlatform.linux: AppPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
         },
       ),
       focusColor: colorScheme.primary.withValues(alpha: isDark ? 0.24 : 0.14),

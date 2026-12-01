@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/config/app_config.dart';
 import 'package:business_manager/core/config/app_identity.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
@@ -19,7 +20,6 @@ import 'package:business_manager/features/search/presentation/quick_actions.dart
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -92,7 +92,7 @@ final class _DashboardViewState extends State<_DashboardView> {
   }
 
   Future<void> _pushAndRefresh(BuildContext context, String path) async {
-    await context.push(path);
+    await pushThenSettle(context, path);
     if (context.mounted) {
       await context.read<DashboardCubit>().loadDashboard();
     }

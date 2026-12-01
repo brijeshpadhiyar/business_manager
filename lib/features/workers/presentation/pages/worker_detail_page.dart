@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -122,7 +123,7 @@ final class _WorkerDetailView extends StatelessWidget {
               icon: AppIcons.edit,
               tooltip: l10n.workerEditAction,
               onPressed: () async {
-                await context.push(RoutePaths.workerEdit(worker.id));
+                await pushThenSettle(context, RoutePaths.workerEdit(worker.id));
                 if (context.mounted) {
                   await context.read<WorkerDetailCubit>().loadWorker(worker.id);
                 }
@@ -205,7 +206,7 @@ final class _WorkerDetailView extends StatelessWidget {
                             label: l10n.workerManageAssignmentsAction,
                             icon: AppIcons.link,
                             onPressed: () async {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.workerAssignments(worker.id),
                               );
                               if (context.mounted) {
@@ -223,7 +224,7 @@ final class _WorkerDetailView extends StatelessWidget {
                             icon: AppIcons.pieceRate,
                             variant: AppButtonVariant.secondary,
                             onPressed: () async {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.workerRates(worker.id),
                               );
                               if (context.mounted) {
@@ -270,11 +271,11 @@ final class _WorkerDetailView extends StatelessWidget {
                           ],
                           onSelected: (id) async {
                             if (id == 'pay') {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.paymentCreate(workerId: worker.id),
                               );
                             } else if (id == 'edit') {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.workerEdit(worker.id),
                               );
                               if (context.mounted) {
@@ -387,7 +388,7 @@ final class _WorkerDetailView extends StatelessWidget {
                                       label: l10n.dashboardViewAllPendingAction,
                                       variant: AppButtonVariant.text,
                                       onPressed: () async {
-                                        await context.push(
+                                        await pushThenSettle(context, 
                                           RoutePaths.stockReturnPickerFiltered(
                                             workerId: worker.id,
                                           ),
@@ -441,7 +442,7 @@ final class _WorkerDetailView extends StatelessWidget {
                                               variant:
                                                   AppButtonVariant.secondary,
                                               onPressed: () async {
-                                                await context.push(
+                                                await pushThenSettle(context, 
                                                   RoutePaths.stockReturn(
                                                     v.movement.id,
                                                   ),
@@ -535,7 +536,7 @@ final class _WorkerDetailView extends StatelessWidget {
                   icon: AppIcons.add,
                   variant: AppButtonVariant.outlined,
                   onPressed: () async {
-                    await context.push(RoutePaths.workerRateCreate(worker.id));
+                    await pushThenSettle(context, RoutePaths.workerRateCreate(worker.id));
                     if (context.mounted) {
                       await context.read<WorkerDetailCubit>().loadWorker(
                         worker.id,
@@ -560,7 +561,7 @@ final class _WorkerDetailView extends StatelessWidget {
                         icon: AppIcons.link,
                         variant: AppButtonVariant.outlined,
                         onPressed: () async {
-                          await context.push(
+                          await pushThenSettle(context, 
                             RoutePaths.workerAssignments(worker.id),
                           );
                           if (context.mounted) {
@@ -618,7 +619,7 @@ final class _WorkerDetailView extends StatelessWidget {
                         'worker_detail_proc_${assignment.processId}',
                       ),
                       onTap: () async {
-                        await context.push(
+                        await pushThenSettle(context, 
                           RoutePaths.workerRates(
                             worker.id,
                             processId: assignment.processId,

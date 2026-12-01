@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -105,7 +106,11 @@ final class _StockIssuePageState extends State<StockIssuePage> {
       _overrideReasonCtrl,
     ]);
     _clientRequestId = _idGen.nextRequestId();
-    _loadInitial();
+    // Start loading once the page has slid in: this screen reads every stock
+    // movement, which would otherwise run during the transition.
+    waitForRouteSettled(context).then((_) {
+      if (mounted) _loadInitial();
+    });
   }
 
   @override

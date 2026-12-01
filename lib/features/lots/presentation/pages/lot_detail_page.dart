@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -32,7 +33,15 @@ final class LotDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<LotDetailCubit>(
-      create: (_) => getIt<LotDetailCubit>()..loadLot(lotId),
+      // Load after the page has slid in, so the loaded tree never swaps in
+      // mid-transition.
+      create: (ctx) {
+        final cubit = getIt<LotDetailCubit>();
+        waitForRouteSettled(ctx).then((_) {
+          if (!cubit.isClosed) cubit.loadLot(lotId);
+        });
+        return cubit;
+      },
       child: _LotDetailView(lotId: lotId, embedded: embedded),
     );
   }

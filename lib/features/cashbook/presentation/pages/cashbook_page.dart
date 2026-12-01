@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -21,7 +22,6 @@ import 'package:business_manager/features/cashbook/presentation/widgets/expense_
 import 'package:business_manager/features/reports/domain/entities/report_filter.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// `/cashbook` — Unified Cash & Bank Book + Workshop Expenses Hub.
@@ -31,7 +31,14 @@ final class CashbookPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CashbookCubit>(
-      create: (_) => getIt<CashbookCubit>()..load(),
+      // Load after the page has slid in.
+      create: (ctx) {
+        final cubit = getIt<CashbookCubit>();
+        waitForRouteSettled(ctx).then((_) {
+          if (!cubit.isClosed) cubit.load();
+        });
+        return cubit;
+      },
       child: const _CashbookView(),
     );
   }
@@ -41,14 +48,14 @@ final class _CashbookView extends StatelessWidget {
   const _CashbookView();
 
   Future<void> _openCreateExpense(BuildContext context) async {
-    final saved = await context.push<bool>(RoutePaths.expenseCreate);
+    final saved = await pushThenSettle<bool>(context, RoutePaths.expenseCreate);
     if (saved == true && context.mounted) {
       await context.read<CashbookCubit>().load();
     }
   }
 
   Future<void> _openCreateTransfer(BuildContext context) async {
-    final saved = await context.push<bool>(RoutePaths.cashbookTransferCreate);
+    final saved = await pushThenSettle<bool>(context, RoutePaths.cashbookTransferCreate);
     if (saved == true && context.mounted) {
       await context.read<CashbookCubit>().load();
     }
@@ -435,7 +442,9 @@ final class _CashbookView extends StatelessWidget {
                   );
                 },
               ),
-            if (state.status == CashbookStatus.loading && summary == null)
+            if ((state.status == CashbookStatus.initial ||
+                    state.status == CashbookStatus.loading) &&
+                summary == null)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: d.screenAll,

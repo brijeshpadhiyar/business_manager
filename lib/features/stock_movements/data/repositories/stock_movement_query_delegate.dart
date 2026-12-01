@@ -1,7 +1,9 @@
 import 'package:business_manager/core/database/app_database.dart';
 import 'package:business_manager/core/database/mappers/ledger_row_mappers.dart';
+import 'package:business_manager/core/platform/heavy_compute.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/parties/data/repositories/party_repository_impl.dart';
+import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/production_history/data/repositories/production_history_dataset_loader.dart';
 import 'package:business_manager/features/production_history/domain/calculators/production_history_calculator.dart';
 import 'package:business_manager/features/rates/domain/entities/rate_entities.dart';
@@ -180,56 +182,25 @@ final class StockMovementQueryDelegate {
     final dispatchDeltas = await PartyRepositoryImpl.loadStockDeltasByColour(_db);
     final procs = await _db.processMemberDao.getNonDeletedProcesses();
 
-    final lotById = {for (final l in activeLots) l.id: l};
-    final designById = {
-      for (final d in activeDesigns)
-        if (lotById.containsKey(d.lotId)) d.id: d,
-    };
-    final procNames = {for (final p in procs) p.id: p.name};
-
-    final movementsByColour = <String, List<StockMovementEntity>>{};
-    for (final m in allMovements) {
-      movementsByColour.putIfAbsent(m.designColourId, () => []).add(m);
-    }
-
-    final result = <DesignColourStockBalance>[];
-    for (final c in activeColours) {
-      final design = designById[c.lotDesignId];
-      if (design == null) continue;
-      final lot = lotById[design.lotId];
-      if (lot == null) continue;
-      if (lotId != null && lot.id != lotId) continue;
-
-      final delta = dispatchDeltas[c.id];
-      final balance = _stockCalc.calculateDesignColourBalance(
-        designColourId: c.id,
-        lotId: lot.id,
-        lotNumber: lot.lotNumber,
-        lotDesignId: design.id,
-        designName: design.designName,
-        colourName: c.colourName,
-        colourHex: c.colourHex,
-        unitPricePaise: c.unitPricePaise,
-        initialQuantity: c.initialQuantity,
-        allMovementsForColour: movementsByColour[c.id] ?? const [],
-        processNamesById: procNames,
-        pendingInspectionQuantity: pendingMaps.pendingByColour[c.id] ?? 0,
-        dispatchedOutQty: delta?.dispatchedOutQty ?? 0,
-        buyerReturnedGoodQty: delta?.buyerReturnedGoodQty ?? 0,
-        buyerReturnedDamagedQty: delta?.buyerReturnedDamagedQty ?? 0,
-      );
-      if (onlyWithDamaged && balance.damagedBucket <= 0) continue;
-      result.add(balance);
-    }
-
-    result.sort((a, b) {
-      final lotCmp = a.lotNumber.compareTo(b.lotNumber);
-      if (lotCmp != 0) return lotCmp;
-      final dCmp = a.designName.compareTo(b.designName);
-      if (dCmp != 0) return dCmp;
-      return a.colourName.compareTo(b.colourName);
-    });
-    return result;
+    // Grouping every movement by colour, computing each balance and sorting
+    // runs on a background isolate so the stock screens open smoothly.
+    final stockCalc = _stockCalc;
+    final pendingByColour = pendingMaps.pendingByColour;
+    return runHeavyCompute(
+      allMovements.length,
+      () => _buildDesignColourBalances(
+        activeLots: activeLots,
+        activeDesigns: activeDesigns,
+        activeColours: activeColours,
+        allMovements: allMovements,
+        pendingByColour: pendingByColour,
+        dispatchDeltas: dispatchDeltas,
+        procs: procs,
+        lotId: lotId,
+        onlyWithDamaged: onlyWithDamaged,
+        stockCalc: stockCalc,
+      ),
+    );
   }
 
   Future<
@@ -597,4 +568,70 @@ final class StockMovementQueryDelegate {
       inStockColourIds: inStockIds,
     );
   }
+}
+
+/// Pure part of [StockMovementQueryDelegate.getAllDesignColourBalances].
+/// Top-level so the isolate closure only captures plain data.
+List<DesignColourStockBalance> _buildDesignColourBalances({
+  required List<LotRow> activeLots,
+  required List<LotDesignRow> activeDesigns,
+  required List<DesignColourRow> activeColours,
+  required List<StockMovementEntity> allMovements,
+  required Map<String, int> pendingByColour,
+  required Map<String, PartyDispatchStockDelta> dispatchDeltas,
+  required List<ProcessRow> procs,
+  required String? lotId,
+  required bool onlyWithDamaged,
+  required StockCalculator stockCalc,
+}) {
+  final lotById = {for (final l in activeLots) l.id: l};
+  final designById = {
+    for (final d in activeDesigns)
+      if (lotById.containsKey(d.lotId)) d.id: d,
+  };
+  final procNames = {for (final p in procs) p.id: p.name};
+
+  final movementsByColour = <String, List<StockMovementEntity>>{};
+  for (final m in allMovements) {
+    movementsByColour.putIfAbsent(m.designColourId, () => []).add(m);
+  }
+
+  final result = <DesignColourStockBalance>[];
+  for (final c in activeColours) {
+    final design = designById[c.lotDesignId];
+    if (design == null) continue;
+    final lot = lotById[design.lotId];
+    if (lot == null) continue;
+    if (lotId != null && lot.id != lotId) continue;
+
+    final delta = dispatchDeltas[c.id];
+    final balance = stockCalc.calculateDesignColourBalance(
+      designColourId: c.id,
+      lotId: lot.id,
+      lotNumber: lot.lotNumber,
+      lotDesignId: design.id,
+      designName: design.designName,
+      colourName: c.colourName,
+      colourHex: c.colourHex,
+      unitPricePaise: c.unitPricePaise,
+      initialQuantity: c.initialQuantity,
+      allMovementsForColour: movementsByColour[c.id] ?? const [],
+      processNamesById: procNames,
+      pendingInspectionQuantity: pendingByColour[c.id] ?? 0,
+      dispatchedOutQty: delta?.dispatchedOutQty ?? 0,
+      buyerReturnedGoodQty: delta?.buyerReturnedGoodQty ?? 0,
+      buyerReturnedDamagedQty: delta?.buyerReturnedDamagedQty ?? 0,
+    );
+    if (onlyWithDamaged && balance.damagedBucket <= 0) continue;
+    result.add(balance);
+  }
+
+  result.sort((a, b) {
+    final lotCmp = a.lotNumber.compareTo(b.lotNumber);
+    if (lotCmp != 0) return lotCmp;
+    final dCmp = a.designName.compareTo(b.designName);
+    if (dCmp != 0) return dCmp;
+    return a.colourName.compareTo(b.colourName);
+  });
+  return result;
 }

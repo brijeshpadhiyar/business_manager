@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
@@ -13,7 +14,6 @@ import 'package:business_manager/features/lots/presentation/widgets/lot_edit_she
 import 'package:business_manager/features/process_routing/domain/entities/process_routing_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Card displaying one design group and its nested colour variant cards on
@@ -141,7 +141,7 @@ final class LotDesignSectionCard extends StatelessWidget {
                               operationsByColourId[c.id] ??
                               const <JobProcessEntity>[],
                           onTap: () async {
-                            await context.push(
+                            await pushThenSettle(context, 
                               RoutePaths.lotColourDetail(lotId, c.id),
                             );
                             if (context.mounted) {

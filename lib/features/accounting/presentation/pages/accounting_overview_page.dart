@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
@@ -15,7 +16,6 @@ import 'package:business_manager/features/accounting/domain/repositories/account
 import 'package:business_manager/features/accounting/presentation/bloc/accounting_overview_cubit.dart';
 import 'package:business_manager/features/cashbook/domain/repositories/cashbook_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -73,7 +73,7 @@ final class _AccountingOverviewViewState
   }
 
   Future<void> _openRecordPayment({String? workerId}) async {
-    final saved = await context.push<bool>(
+    final saved = await pushThenSettle<bool>(context, 
       RoutePaths.paymentCreate(workerId: workerId),
     );
     if (saved == true && mounted) {
@@ -82,7 +82,7 @@ final class _AccountingOverviewViewState
   }
 
   Future<void> _openWorkerLedger(String workerId) async {
-    await context.push(RoutePaths.workerLedger(workerId));
+    await pushThenSettle(context, RoutePaths.workerLedger(workerId));
     if (mounted) {
       await context.read<AccountingOverviewCubit>().load();
     }

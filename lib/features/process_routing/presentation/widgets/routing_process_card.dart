@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -12,7 +13,6 @@ import 'package:business_manager/features/process_routing/presentation/routing_e
 import 'package:business_manager/features/process_routing/presentation/widgets/routing_action_sheets.dart';
 import 'package:business_manager/features/process_routing/presentation/widgets/routing_handover_row.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 AppStatusTone routingStatusTone(JobProcessStatus status) => switch (status) {
@@ -151,7 +151,7 @@ final class RoutingProcessCard extends StatelessWidget {
 
   Future<void> _openWorkerPayment(BuildContext context) async {
     final cubit = context.read<JobRoutingCubit>();
-    await context.push(RoutePaths.paymentCreate(workerId: jobProcess.memberId));
+    await pushThenSettle(context, RoutePaths.paymentCreate(workerId: jobProcess.memberId));
     await cubit.load(jobProcess.lotId);
   }
 
