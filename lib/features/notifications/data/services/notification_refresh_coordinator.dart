@@ -5,6 +5,7 @@ import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/locale_cubit.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/features/accounting/domain/repositories/accounting_repository.dart';
+import 'package:business_manager/features/cashbook/domain/repositories/cashbook_repository.dart';
 import 'package:business_manager/features/notifications/data/repositories/notification_settings_repository.dart';
 import 'package:business_manager/features/notifications/domain/calculators/notification_plan_calculator.dart';
 import 'package:business_manager/features/notifications/domain/entities/notification_entities.dart';
@@ -101,6 +102,32 @@ final class NotificationRefreshCoordinator {
           .getLatestAuditByAction('BACKUP_EXPORT');
       final lastAlert = await _settingsRepo.getLastAlertCooldown();
 
+      final totalTodayReturned =
+          todaySummary.goodReturnedQty +
+          todaySummary.damagedQty +
+          todaySummary.lostQty +
+          todaySummary.shortageQty;
+      final problemToday =
+          todaySummary.damagedQty +
+          todaySummary.lostQty +
+          todaySummary.shortageQty;
+      final hasDefectSpike =
+          problemToday >= 5 &&
+          totalTodayReturned > 0 &&
+          (problemToday * 100.0 / totalTodayReturned) >= 15.0;
+
+      var hasCashLow = false;
+      if (getIt.isRegistered<CashbookRepository>()) {
+        final cashSummary = await getIt<CashbookRepository>()
+            .getCashbookSummary();
+        final totalPayable = workerFinancials.fold<int>(
+          0,
+          (s, w) => s + w.outstandingPayablePaise,
+        );
+        hasCashLow =
+            totalPayable > 0 && cashSummary.totalLiquidBalancePaise < totalPayable;
+      }
+
       final plan = _calculator.computePlan(
         settings: settings,
         nowUtcMillis: nowUtc,
@@ -116,6 +143,8 @@ final class NotificationRefreshCoordinator {
         lastBackupExportUtcMillis: lastBackupAudit?.recordedAt,
         lastAlertFiredAtUtcMillis: lastAlert.firedAtUtcMillis,
         lastAlertCooldownKey: lastAlert.key,
+        hasDefectSpike: hasDefectSpike,
+        hasCashLowVsPayable: hasCashLow,
       );
 
       final lastDigest = await _settingsRepo.getLastPlanDigest();

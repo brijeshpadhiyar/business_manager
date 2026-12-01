@@ -10,6 +10,7 @@ import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
+import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
 import 'package:business_manager/features/lots/domain/repositories/lot_repository.dart';
 import 'package:business_manager/features/lots/presentation/widgets/lot_create_form_models.dart';
 import 'package:business_manager/features/lots/presentation/widgets/lot_create_variant_cards.dart';
@@ -61,6 +62,7 @@ final class _LotCreatePageState extends State<LotCreatePage> {
   String? _inlineDesignError;
 
   List<String> _knownDesignNames = const [];
+  List<LotEntity> _existingLots = const [];
   String? _selectedKnownDesign;
 
   bool _useDesigns = true;
@@ -91,12 +93,14 @@ final class _LotCreatePageState extends State<LotCreatePage> {
         _lotRepo.getDistinctDesignNames(),
         _processRepo.getProcesses(isActiveFilter: true),
         _workerRepo.getWorkers(isActiveFilter: true),
+        _lotRepo.getLots(),
       ]);
       if (!mounted) return;
       setState(() {
         _knownDesignNames = results[0] as List<String>;
         _activeProcesses = results[1] as List<ProcessEntity>;
         _activeWorkers = results[2] as List<WorkerEntity>;
+        _existingLots = results[3] as List<LotEntity>;
       });
     } catch (e) {
       if (getIt.isRegistered<AppLogger>()) {
@@ -106,6 +110,107 @@ final class _LotCreatePageState extends State<LotCreatePage> {
         );
       }
     }
+  }
+
+  String _suggestNextLotNumber() {
+    if (_existingLots.isEmpty) return 'LOT-001';
+    final latest = _existingLots.first.lotNumber.trim();
+    final match = RegExp(r'^(.*?)(\d+)$').firstMatch(latest);
+    if (match != null) {
+      final prefix = match.group(1)!;
+      final numStr = match.group(2)!;
+      final nextNum = (int.tryParse(numStr) ?? 0) + 1;
+      final padded = nextNum.toString().padLeft(numStr.length, '0');
+      final candidate = '$prefix$padded';
+      if (!_existingLots.any(
+        (l) => l.lotNumber.toLowerCase() == candidate.toLowerCase(),
+      )) {
+        return candidate;
+      }
+    }
+    return 'LOT-${_existingLots.length + 1}';
+  }
+
+  Future<void> _showCloneLotSheet() async {
+    if (_existingLots.isEmpty) return;
+    final l10n = context.l10n;
+    final chosen = await AppBottomSheet.show<LotEntity>(
+      context,
+      title: l10n.smartCloneLotAction,
+      builder: (ctx) => ListView.separated(
+        shrinkWrap: true,
+        itemCount: _existingLots.take(15).length,
+        separatorBuilder: (_, _) => const AppDivider(),
+        itemBuilder: (ctx, i) {
+          final lot = _existingLots[i];
+          return AppListTile(
+            leading: const Icon(AppIcons.lot),
+            title: Text(lot.lotNumber),
+            subtitle: lot.title != null && lot.title!.isNotEmpty
+                ? Text(lot.title!)
+                : null,
+            onTap: () => Navigator.of(ctx).pop(lot),
+          );
+        },
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    final detail = await _lotRepo.getLotDetail(chosen.id);
+    if (detail == null || !mounted) return;
+
+    _dirty.markDirty();
+    setState(() {
+      for (final d in _designs) {
+        d.dispose();
+      }
+      _designs.clear();
+      for (final c in _colourOnlyVariants) {
+        c.dispose();
+      }
+      _colourOnlyVariants.clear();
+
+      final nonSentinel = detail.designs
+          .where((d) => d.design.designName != kColourOnlyDesignSentinel)
+          .toList();
+      if (nonSentinel.isNotEmpty) {
+        _useDesigns = true;
+        for (final d in nonSentinel) {
+          final block = DesignBlockState(
+            id: 'design_${++_seq}',
+            designName: d.design.designName,
+            notes: d.design.notes,
+          );
+          for (final c in d.colours) {
+            block.colours.add(
+              ColourVariantRowState(
+                id: 'colour_${++_seq}',
+                colourName: c.colourName,
+                colourHex: c.colourHex,
+                initialQuantity: c.initialQuantity,
+                unitPricePaise: c.unitPricePaise,
+              ),
+            );
+          }
+          _designs.add(block);
+        }
+      } else if (detail.designs.isNotEmpty) {
+        _useDesigns = false;
+        for (final c in detail.designs.first.colours) {
+          _colourOnlyVariants.add(
+            ColourVariantRowState(
+              id: 'colour_${++_seq}',
+              colourName: c.colourName,
+              colourHex: c.colourHex,
+              initialQuantity: c.initialQuantity,
+              unitPricePaise: c.unitPricePaise,
+            ),
+          );
+        }
+      }
+      if (_numberCtrl.text.trim().isEmpty) {
+        _numberCtrl.text = _suggestNextLotNumber();
+      }
+    });
   }
 
   Future<void> _showAddInitialAssignmentSheet() async {
@@ -618,6 +723,32 @@ final class _LotCreatePageState extends State<LotCreatePage> {
                                 maxLength: ValidationLimits.maxShortNameLength,
                               ),
                             ),
+                          ),
+                          const AppGap.xs(),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              AppButton(
+                                label: l10n.smartSuggestLotNumberAction,
+                                icon: AppIcons.autoFill,
+                                variant: AppButtonVariant.outlined,
+                                onPressed: () {
+                                  _dirty.markDirty();
+                                  setState(() {
+                                    _numberCtrl.text = _suggestNextLotNumber();
+                                    _submitError = null;
+                                  });
+                                },
+                              ),
+                              if (_existingLots.isNotEmpty)
+                                AppButton(
+                                  label: l10n.smartCloneLotAction,
+                                  icon: AppIcons.copy,
+                                  variant: AppButtonVariant.outlined,
+                                  onPressed: _showCloneLotSheet,
+                                ),
+                            ],
                           ),
                           const SizedBox(height: AppSpacing.md),
                           AppTextField(

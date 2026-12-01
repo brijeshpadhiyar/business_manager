@@ -13,6 +13,7 @@ import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/cashbook/domain/calculators/cashbook_smart_calculator.dart';
 import 'package:business_manager/features/cashbook/domain/entities/cashbook_entities.dart';
 import 'package:business_manager/features/cashbook/presentation/bloc/cashbook_cubit.dart';
 import 'package:business_manager/features/cashbook/presentation/widgets/cashbook_opening_balance_dialog.dart';
@@ -400,6 +401,40 @@ final class _CashbookView extends StatelessWidget {
             ],
           ),
           slivers: [
+            if (summary != null)
+              Builder(
+                builder: (context) {
+                  final dueCats = const CashbookSmartCalculator()
+                      .detectDueRecurringCategories(
+                        expenses: summary.expenses
+                            .map((e) => e.expense)
+                            .toList(),
+                        nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+                      );
+                  if (dueCats.isEmpty) {
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  }
+                  return SliverPadding(
+                    padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          for (final cat in dueCats)
+                            AppStatusBadge(
+                              label: l10n.smartRecurringExpenseReminder(
+                                DomainLabelLocalizer.expenseCategory(l10n, cat),
+                              ),
+                              tone: AppStatusTone.pending,
+                              icon: AppIcons.tip,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             if (state.status == CashbookStatus.loading && summary == null)
               SliverToBoxAdapter(
                 child: Padding(

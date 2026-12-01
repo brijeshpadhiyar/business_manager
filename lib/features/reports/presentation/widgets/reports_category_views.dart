@@ -510,6 +510,67 @@ final class ReportsInsightsCategoryView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (ins.bottlenecks.isNotEmpty ||
+            ins.workerTrends.isNotEmpty ||
+            ins.processLabourCostShares.isNotEmpty ||
+            cmp != null) ...[
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      AppIcons.spotlight,
+                      size: context.density.iconSm,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const AppGap.hXs(),
+                    Expanded(
+                      child: AppHeading(
+                        l10n.smartExecutiveInsightsHeading,
+                        level: AppHeadingLevel.h3,
+                      ),
+                    ),
+                  ],
+                ),
+                const AppGap.sm(),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    if (ins.bottlenecks.isNotEmpty)
+                      AppStatusBadge(
+                        label:
+                            '${ins.bottlenecks.first.processName}: ${ins.bottlenecks.first.currentPendingQty} ${l10n.piecesUnit} (${ins.bottlenecks.first.oldestOpenIssueAgeDays}d)',
+                        tone: ins.bottlenecks.first.oldestOpenIssueAgeDays >= 3
+                            ? AppStatusTone.damaged
+                            : AppStatusTone.pending,
+                        icon: AppIcons.warning,
+                      ),
+                    if (cmp?.currentDefectRatePercent != null)
+                      AppStatusBadge(
+                        label:
+                            '${l10n.reportDefectRateLabel}: ${cmp!.currentDefectRatePercent!.toStringAsFixed(1)}%',
+                        tone: cmp.currentDefectRatePercent! > 8.0
+                            ? AppStatusTone.damaged
+                            : AppStatusTone.info,
+                      ),
+                    if (ins.processLabourCostShares.isNotEmpty)
+                      AppStatusBadge(
+                        label:
+                            '${ins.processLabourCostShares.first.processName}: ${ins.processLabourCostShares.first.sharePercent.toStringAsFixed(0)}%',
+                        tone: AppStatusTone.neutral,
+                        icon: AppIcons.pieceRate,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         AppCard(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(

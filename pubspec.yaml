@@ -64,6 +64,7 @@ dependencies:
   google_sign_in: ^7.2.0
   connectivity_plus: ^7.3.2
   device_info_plus: ^13.3.0
+  http: ^1.6.0
   flutter_tts: ^4.2.5
   dropdown_search: ^8.1.0
   calendar_date_picker2: ^4.0.0

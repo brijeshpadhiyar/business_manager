@@ -10,6 +10,7 @@ import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/parties/domain/calculators/party_smart_insights_calculator.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/domain/repositories/party_repository.dart';
 import 'package:go_router/go_router.dart';
@@ -199,6 +200,31 @@ final class _LotPnlSectionState extends State<LotPnlSection> {
                 icon: AppIcons.profitLoss,
               ),
             ],
+          ),
+          Builder(
+            builder: (context) {
+              final watch = const PartySmartInsightsCalculator()
+                  .evaluateLotMargin(
+                    netDispatchedSalesPaise: s.netRevenuePaise,
+                    workerLabourPaise: s.workerLabourPaise,
+                    directCostsPaise: s.directCostsPaise,
+                  );
+              if (!watch.hasWarning) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: AppStatusBadge(
+                  label: watch.code == 'negative_margin'
+                      ? l10n.smartMarginNegativeWarning
+                      : l10n.smartMarginThinWarning(
+                          watch.marginPercent.toStringAsFixed(1),
+                        ),
+                  tone: watch.code == 'negative_margin'
+                      ? AppStatusTone.damaged
+                      : AppStatusTone.pending,
+                  icon: AppIcons.warning,
+                ),
+              );
+            },
           ),
           if (s.netRevenuePaise > 0 ||
               s.workerLabourPaise > 0 ||

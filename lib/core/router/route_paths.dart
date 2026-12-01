@@ -69,6 +69,7 @@ abstract final class RoutePaths {
   static const String settingsDataHealth = '/settings/data-health';
   static const String settingsTeam = '/settings/team';
   static const String settingsSyncConflicts = '/settings/sync/conflicts';
+  static const String settingsAiAssistant = '/settings/ai-assistant';
 
   // V1.2 — Daily Production Summary
   static const String dailySummary = '/daily-summary';

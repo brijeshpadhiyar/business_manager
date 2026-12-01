@@ -30,6 +30,7 @@ final class NotificationPlanCalculator {
     RoutePaths.parties,
     RoutePaths.dailySummary,
     RoutePaths.settingsBackup,
+    RoutePaths.settingsSync,
   };
 
   static bool isAllowedDeepLinkRoute(String? route) {
@@ -52,6 +53,9 @@ final class NotificationPlanCalculator {
     List<PartyFinancialSummary> partySummaries = const [],
     int? lastAlertFiredAtUtcMillis,
     String? lastAlertCooldownKey,
+    bool hasDefectSpike = false,
+    bool hasCashLowVsPayable = false,
+    int staleUnsyncedCount = 0,
   }) {
     final allIds = {
       for (final c in NotificationCategory.values) c.notificationId,
@@ -369,6 +373,71 @@ final class NotificationPlanCalculator {
             title: title,
             body: body,
             payloadRoute: RoutePaths.parties,
+            privacyPrivate: isAppLockEnabled,
+          ),
+        );
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 1007–1009: Smart Anomaly Notifications (Defect Spike, Cash Low, Stale Sync)
+    // -------------------------------------------------------------------------
+    if (!settings.businessAlertsEnabled) {
+      idsToCancel.addAll([
+        NotificationCategory.defectSpike.notificationId,
+        NotificationCategory.cashLow.notificationId,
+        NotificationCategory.staleSync.notificationId,
+      ]);
+    } else {
+      if (hasDefectSpike) {
+        planned.add(
+          PlannedLocalNotification(
+            id: NotificationCategory.defectSpike.notificationId,
+            category: NotificationCategory.defectSpike,
+            channelId: NotificationCategory.defectSpike.channelId,
+            scheduledAtUtcMillis: nowUtcMillis,
+            title: isGu ? 'વર્કશોપ ડેમેજ ચેતવણી' : 'Workshop Defect Spike',
+            body: isGu
+                ? 'તાજેતરના પરતમાં સામાન્ય કરતાં વધુ ડેમેજ અથવા ઘટ જણાય છે.'
+                : 'Recent returns show higher than usual damaged or lost pieces.',
+            payloadRoute: RoutePaths.stockRepair,
+            isImmediateAlert: true,
+            privacyPrivate: isAppLockEnabled,
+          ),
+        );
+      }
+
+      if (hasCashLowVsPayable) {
+        planned.add(
+          PlannedLocalNotification(
+            id: NotificationCategory.cashLow.notificationId,
+            category: NotificationCategory.cashLow,
+            channelId: NotificationCategory.cashLow.channelId,
+            scheduledAtUtcMillis: nowUtcMillis,
+            title: isGu ? 'રોકડ અને બેંક ચેતવણી' : 'Cash & Bank Liquidity Alert',
+            body: isGu
+                ? 'કારીગરોના બાકી પગાર કરતાં રોકડ + બેંક સિલક ઓછી છે.'
+                : 'Worker payables exceed current Cash + Bank balances.',
+            payloadRoute: RoutePaths.accounting,
+            isImmediateAlert: true,
+            privacyPrivate: isAppLockEnabled,
+          ),
+        );
+      }
+
+      if (staleUnsyncedCount > 0) {
+        planned.add(
+          PlannedLocalNotification(
+            id: NotificationCategory.staleSync.notificationId,
+            category: NotificationCategory.staleSync,
+            channelId: NotificationCategory.staleSync.channelId,
+            scheduledAtUtcMillis: nowUtcMillis,
+            title: isGu ? 'સિંક બાકી ફેરફારો' : 'Unsynced Offline Changes',
+            body: isGu
+                ? '$staleUnsyncedCount સ્થાનિક ફેરફારો 48+ કલાકથી સિંક માટે બાકી છે.'
+                : '$staleUnsyncedCount local changes have been waiting to sync for 48+ hours.',
+            payloadRoute: RoutePaths.settingsSync,
+            isImmediateAlert: true,
             privacyPrivate: isAppLockEnabled,
           ),
         );

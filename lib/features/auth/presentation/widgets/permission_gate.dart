@@ -18,11 +18,14 @@ final class PermissionGate extends StatelessWidget {
   final Widget child;
   final Widget fallback;
 
-  static bool hasPermission(BuildContext context, AppPermission permission) {
+  static BusinessRole effectiveRole(BuildContext context) {
     final authCubit = context.read<AuthCubit?>();
-    if (authCubit == null) return true;
-    final role = RbacPolicy.effectiveRole(authCubit.state);
-    return RbacPolicy.can(role, permission);
+    if (authCubit == null) return BusinessRole.owner;
+    return RbacPolicy.effectiveRole(authCubit.state);
+  }
+
+  static bool hasPermission(BuildContext context, AppPermission permission) {
+    return RbacPolicy.can(effectiveRole(context), permission);
   }
 
   @override

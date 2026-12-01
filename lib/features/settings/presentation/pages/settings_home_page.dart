@@ -276,6 +276,15 @@ final class SettingsHomePage extends StatelessWidget {
                     onTap: () => context.push(RoutePaths.settingsDataHealth),
                   ),
                   const AppDivider(indent: 52),
+                  _SettingsTile(
+                    icon: AppIcons.aiCopilot,
+                    iconBg: colorScheme.primaryContainer,
+                    iconColor: colorScheme.onPrimaryContainer,
+                    title: l10n.aiSettingsTitle,
+                    subtitle: l10n.aiCopilotInputHint,
+                    onTap: () => context.push(RoutePaths.settingsAiAssistant),
+                  ),
+                  const AppDivider(indent: 52),
                   GuideTarget(
                     id: GuideTargetId.settingsHelpTile,
                     child: _SettingsTile(

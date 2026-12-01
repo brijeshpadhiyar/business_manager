@@ -243,5 +243,8 @@ final class FlutterLocalNotificationsAdapter
     NotificationCategory.backupReminder => 'Offline Backup Reminders',
     NotificationCategory.businessAlerts => 'Important Workshop Alerts',
     NotificationCategory.partyReceivable => 'Party Receivable Reminders',
+    NotificationCategory.defectSpike => 'Workshop Defect Alerts',
+    NotificationCategory.cashLow => 'Cash & Liquidity Alerts',
+    NotificationCategory.staleSync => 'Unsynced Offline Alerts',
   };
 }

@@ -209,9 +209,24 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
             .firstOrNull
             ?.workerName ??
         '-';
+    final warnings = <String>[
+      if (_paymentType == PaymentType.advance)
+        ..._workers
+            .where(
+              (w) =>
+                  w.workerId == _selectedWorkerId &&
+                  w.advanceCreditBalancePaise > 0,
+            )
+            .map(
+              (w) => l10n.smartAdvanceCreditAlreadyWarning(
+                MoneyFormatter.formatPaise(w.advanceCreditBalancePaise),
+              ),
+            ),
+    ];
     final ok = await AppConfirmChanges.show(
       context,
       title: l10n.confirmPaymentTitle,
+      warnings: warnings,
       rows: [
         ConfirmRow(l10n.workerNameLabel, workerName),
         ConfirmRow(
@@ -464,6 +479,19 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
                         if (v != null) setState(() => _paymentType = v);
                       },
                     ),
+                    if (_paymentType == PaymentType.advance &&
+                        selectedWorker.advanceCreditBalancePaise > 0) ...[
+                      const AppGap.xs(),
+                      AppStatusBadge(
+                        label: l10n.smartAdvanceCreditAlreadyWarning(
+                          MoneyFormatter.formatPaise(
+                            selectedWorker.advanceCreditBalancePaise,
+                          ),
+                        ),
+                        tone: AppStatusTone.pending,
+                        icon: AppIcons.warning,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     AppTextField(
                       fieldKey: _amountFieldKey,

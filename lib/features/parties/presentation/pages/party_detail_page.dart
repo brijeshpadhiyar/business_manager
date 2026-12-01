@@ -9,6 +9,7 @@ import 'package:business_manager/core/validation/validation_localizer.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/parties/domain/calculators/party_smart_insights_calculator.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/presentation/bloc/party_detail_cubit.dart';
 import 'package:business_manager/features/slips/presentation/slip_builder_helper.dart';
@@ -179,6 +180,49 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                           icon: AppIcons.rupee,
                         ),
                       ],
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final advice = const PartySmartInsightsCalculator()
+                            .evaluatePartyCollection(
+                              summary: detail.summary,
+                              ledger: detail.entries,
+                              nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+                            );
+                        if (advice.priority == PartyCollectionPriority.settled ||
+                            advice.priority == PartyCollectionPriority.normal) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              AppStatusBadge(
+                                label:
+                                    advice.priority ==
+                                        PartyCollectionPriority.urgent
+                                    ? l10n.smartCollectionUrgentBadge
+                                    : l10n.smartCollectionFollowUpBadge,
+                                tone:
+                                    advice.priority ==
+                                        PartyCollectionPriority.urgent
+                                    ? AppStatusTone.damaged
+                                    : AppStatusTone.pending,
+                                icon: AppIcons.warning,
+                              ),
+                              if (advice.daysSinceLastReceipt != null)
+                                AppStatusBadge(
+                                  label: l10n.smartCollectionAgeDays(
+                                    advice.daysSinceLastReceipt!,
+                                  ),
+                                  tone: AppStatusTone.info,
+                                ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     const AppGap.md(),
                     Wrap(

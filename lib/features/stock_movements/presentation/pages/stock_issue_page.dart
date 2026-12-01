@@ -4,6 +4,8 @@ import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/error/exceptions.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/services/form_draft_service.dart';
+import 'package:business_manager/core/smart/smart_recommendation_models.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
@@ -15,6 +17,7 @@ import 'package:business_manager/features/business_profile/domain/repositories/b
 import 'package:business_manager/features/processes/domain/entities/process_entities.dart';
 import 'package:business_manager/features/processes/domain/repositories/process_repository.dart';
 import 'package:business_manager/features/rates/domain/entities/rate_entities.dart';
+import 'package:business_manager/features/stock_movements/domain/calculators/smart_issue_recommender.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
 import 'package:business_manager/features/stock_movements/presentation/widgets/stock_issue_step_views.dart';
@@ -59,6 +62,10 @@ final class _StockIssuePageState extends State<StockIssuePage> {
   final _profileRepo = getIt<BusinessProfileRepository>();
   final _idGen = getIt<IdGenerator>();
   static const LabourCalculator _labourCalc = LabourCalculator();
+  static const SmartIssueRecommender _recommender = SmartIssueRecommender();
+
+  FormDraftService? get _drafts =>
+      getIt.isRegistered<FormDraftService>() ? getIt<FormDraftService>() : null;
 
   late String _clientRequestId;
 
@@ -74,6 +81,8 @@ final class _StockIssuePageState extends State<StockIssuePage> {
   List<DesignColourStockBalance> _allBalances = const [];
   List<ProcessEntity> _activeProcesses = const [];
   List<ProcessAssignedWorkerSummary> _eligibleWorkers = const [];
+  Map<String, WorkerStockSummary> _workerStatsById = const {};
+  SmartScore<ProcessAssignedWorkerSummary>? _topWorkerScore;
   RecentIssueSuggestions _recentSuggestions = const RecentIssueSuggestions();
   BillingMode _globalBillingMode = BillingMode.receivedQty;
 
@@ -171,11 +180,14 @@ final class _StockIssuePageState extends State<StockIssuePage> {
         _processRepo.getProcesses(isActiveFilter: true),
         _profileRepo.getProfile(),
         _stockRepo.getRecentIssueSuggestions(),
+        _stockRepo.getWorkerStockSummaries(),
       ]);
       final balances = results[0] as List<DesignColourStockBalance>;
       final procs = results[1] as List<ProcessEntity>;
       final profile = results[2] as BusinessProfileEntity;
       final recents = results[3] as RecentIssueSuggestions;
+      final workerStats = results[4] as List<WorkerStockSummary>;
+      final statsMap = {for (final w in workerStats) w.workerId: w};
 
       final requestedColour = preserveColourId ?? widget.initialDesignColourId;
       String? initialColour;
@@ -188,6 +200,7 @@ final class _StockIssuePageState extends State<StockIssuePage> {
       }
 
       final requestedProc = widget.initialProcessId;
+      final rememberedProc = _drafts?.lastProcessId;
       String? nextProcessId;
       if (_selectedProcessId != null &&
           procs.any((p) => p.id == _selectedProcessId)) {
@@ -195,6 +208,9 @@ final class _StockIssuePageState extends State<StockIssuePage> {
       } else if (requestedProc != null &&
           procs.any((p) => p.id == requestedProc)) {
         nextProcessId = requestedProc;
+      } else if (rememberedProc != null &&
+          procs.any((p) => p.id == rememberedProc)) {
+        nextProcessId = rememberedProc;
       } else if (procs.isNotEmpty) {
         nextProcessId = procs.first.id;
       }
@@ -203,6 +219,7 @@ final class _StockIssuePageState extends State<StockIssuePage> {
       setState(() {
         _allBalances = balances;
         _activeProcesses = procs;
+        _workerStatsById = statsMap;
         _recentSuggestions = recents;
         _globalBillingMode = profile.defaultBillingMode;
         _selectedColourId = initialColour;
@@ -233,16 +250,49 @@ final class _StockIssuePageState extends State<StockIssuePage> {
     final activeAssigned = (detail?.assignedWorkers ?? const [])
         .where((w) => w.workerIsActive)
         .toList();
+    final proc = _activeProcesses.where((p) => p.id == processId).firstOrNull;
+    final hasDefaultRate = (proc?.defaultRatePaise ?? 0) > 0;
+    final ratedWorkerIds = <String>{};
+    if (!hasDefaultRate && activeAssigned.isNotEmpty) {
+      final rateChecks = await Future.wait([
+        for (final w in activeAssigned)
+          _stockRepo.previewRate(
+            workerId: w.workerId,
+            processId: processId,
+            transactionAtUtcMillis: _transactionAtUtc,
+          ),
+      ]);
+      for (var i = 0; i < activeAssigned.length; i++) {
+        if (rateChecks[i] is RateResolutionFound) {
+          ratedWorkerIds.add(activeAssigned[i].workerId);
+        }
+      }
+    }
+    final habitWorkerId = _selectedColourId == null
+        ? null
+        : _drafts?.getLastWorkerFor(
+            designColourId: _selectedColourId!,
+            processId: processId,
+          );
+    final ranked = _recommender.rankWorkers(
+      candidates: activeAssigned,
+      workerStatsById: _workerStatsById,
+      workersWithRateIds: ratedWorkerIds,
+      hasProcessDefaultRate: hasDefaultRate,
+      lastHabitWorkerId: habitWorkerId,
+    );
+    final orderedWorkers = ranked.map((r) => r.item).toList();
     if (!mounted) return;
     String? chosenWorkerId;
     if (preferredWorkerId != null &&
-        activeAssigned.any((w) => w.workerId == preferredWorkerId)) {
+        orderedWorkers.any((w) => w.workerId == preferredWorkerId)) {
       chosenWorkerId = preferredWorkerId;
-    } else if (activeAssigned.isNotEmpty) {
-      chosenWorkerId = activeAssigned.first.workerId;
+    } else if (orderedWorkers.isNotEmpty) {
+      chosenWorkerId = orderedWorkers.first.workerId;
     }
     setState(() {
-      _eligibleWorkers = activeAssigned;
+      _eligibleWorkers = orderedWorkers;
+      _topWorkerScore = ranked.isNotEmpty ? ranked.first : null;
       _selectedWorkerId = chosenWorkerId;
       _ratePreview = null;
       _submitError = null;
@@ -407,6 +457,19 @@ final class _StockIssuePageState extends State<StockIssuePage> {
         overrideRatePaise: overridePaise,
         overrideReason: _overrideReasonCtrl.text,
         clientRequestId: _clientRequestId,
+      );
+
+      await _drafts?.setLastProcessId(proc.id);
+      await _drafts?.setLastWorkerFor(
+        designColourId: balance.designColourId,
+        processId: proc.id,
+        workerId: worker.workerId,
+      );
+      await _drafts?.setLastIssueCombo(
+        designColourId: balance.designColourId,
+        processId: proc.id,
+        workerId: worker.workerId,
+        qty: qty,
       );
 
       final updatedBalance = await _stockRepo.getDesignColourBalance(
@@ -591,7 +654,47 @@ final class _StockIssuePageState extends State<StockIssuePage> {
                               : worker.workerName,
                           tone: AppStatusTone.neutral,
                         ),
+                      if (worker != null &&
+                          _topWorkerScore != null &&
+                          _topWorkerScore!.item.workerId == worker.workerId)
+                        AppStatusBadge(
+                          label: l10n.smartWorkerRecommendedBadge,
+                          tone: AppStatusTone.good,
+                          icon: AppIcons.spotlight,
+                        ),
                     ],
+                  ),
+                ),
+              ],
+              if (_drafts?.lastIssueCombo != null &&
+                  _allBalances.any(
+                    (b) =>
+                        b.designColourId == _drafts!.lastIssueCombo!.designColourId &&
+                        b.physicalAvailableInHouse > 0,
+                  )) ...[
+                const AppGap.sm(),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: l10n.smartRepeatLastIssueAction,
+                    icon: AppIcons.autoFill,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () async {
+                      final last = _drafts!.lastIssueCombo!;
+                      final b = _allBalances.firstWhere(
+                        (e) => e.designColourId == last.designColourId,
+                      );
+                      _selectStock(b);
+                      if (_activeProcesses.any((p) => p.id == last.processId)) {
+                        setState(() => _selectedProcessId = last.processId);
+                        await _loadWorkersForProcess(
+                          last.processId,
+                          preferredWorkerId: last.workerId,
+                        );
+                      }
+                      final capped = last.qty.clamp(1, b.physicalAvailableInHouse);
+                      _setExactQty(capped);
+                    },
                   ),
                 ),
               ],

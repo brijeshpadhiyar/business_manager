@@ -814,6 +814,19 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
     return [
       SliverPadding(
         padding: d.screenAll,
+        sliver: SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: d.sm),
+            child: AppStatusBadge(
+              label: l10n.smartQcRiskSortedHint,
+              tone: AppStatusTone.info,
+              icon: AppIcons.spotlight,
+            ),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: d.lg),
         sliver: SliverList.separated(
           itemCount: state.pendingReturns.length,
           separatorBuilder: (_, _) => const AppGap.sm(),

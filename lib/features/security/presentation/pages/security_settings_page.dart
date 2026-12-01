@@ -239,6 +239,15 @@ final class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
               const SizedBox(height: AppSpacing.md),
 
               if (!enabled) ...[
+                AppStatusBadge(
+                  label: l10n.smartSecurityPinNudge,
+                  tone: AppStatusTone.info,
+                  icon: AppIcons.tip,
+                ),
+                const AppGap.sm(),
+              ],
+
+              if (!enabled) ...[
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

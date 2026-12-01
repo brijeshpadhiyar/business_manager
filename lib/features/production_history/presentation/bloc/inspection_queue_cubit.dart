@@ -65,10 +65,21 @@ final class InspectionQueueCubit extends Cubit<InspectionQueueState> {
         _repo.getRejectionRecords(onlyOpen: onlyOpen),
       ]);
       if (isClosed) return;
+      final pending = List<PendingReturnView>.from(
+        results[0] as List<PendingReturnView>,
+      )..sort((a, b) {
+          final ageCmp = a.productionReturn.transactionAt.compareTo(
+            b.productionReturn.transactionAt,
+          );
+          if (ageCmp != 0) return ageCmp;
+          return b.remainingPendingInspectionQty.compareTo(
+            a.remainingPendingInspectionQty,
+          );
+        });
       emit(
         state.copyWith(
           status: ProductionHistoryLoadStatus.loaded,
-          pendingReturns: results[0] as List<PendingReturnView>,
+          pendingReturns: pending,
           rejections: results[1] as List<RejectionRecordView>,
         ),
       );

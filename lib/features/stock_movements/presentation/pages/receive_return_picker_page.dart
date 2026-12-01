@@ -45,6 +45,7 @@ final class _ReceiveReturnPickerPageState
   List<OpenIssueSummary> _issues = const [];
   String? _workerFilter;
   String? _processFilter;
+  bool _onlyOverdue = false;
   _PendingSortMode _sortMode = _PendingSortMode.oldestFirst;
   bool _loading = true;
   String? _error;
@@ -119,7 +120,7 @@ final class _ReceiveReturnPickerPageState
       workerNames,
       processNames,
       filtered,
-    ) = _viewMemo([_issues, _workerFilter, _processFilter, query, _sortMode], () {
+    ) = _viewMemo([_issues, _workerFilter, _processFilter, query, _sortMode, _onlyOverdue], () {
       final workerNames = <String>{
         for (final i in _issues)
           if (i.issueView.workerName != null) i.issueView.workerName!,
@@ -130,8 +131,16 @@ final class _ReceiveReturnPickerPageState
           if (i.issueView.processName != null) i.issueView.processName!,
       }.toList()..sort();
 
+      final nowUtc = IstDateTimeHelper.nowUtcMillis();
       final filtered = _issues.where((item) {
         final v = item.issueView;
+        if (_onlyOverdue) {
+          final ageDays = WorkshopDailyCalculator.pendingAgeDays(
+            v.movement.transactionAt,
+            nowUtc,
+          );
+          if (ageDays < 3) return false;
+        }
         if (_workerFilter != null && v.workerName != _workerFilter) {
           return false;
         }
@@ -234,6 +243,13 @@ final class _ReceiveReturnPickerPageState
                               onSelected: (_) => setState(
                                 () => _sortMode = _PendingSortMode.newestFirst,
                               ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            AppChip.filter(
+                              label: l10n.smartFilterOverdueOnly,
+                              selected: _onlyOverdue,
+                              onSelected: (v) =>
+                                  setState(() => _onlyOverdue = v),
                             ),
                           ],
                         ),

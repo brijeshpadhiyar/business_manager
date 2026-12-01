@@ -237,6 +237,36 @@ final class _LotDetailView extends StatelessWidget {
                         ),
                       ],
                       const AppGap.md(),
+                      Builder(
+                        builder: (context) {
+                          final balances = context
+                              .read<LotDetailCubit>()
+                              .state
+                              .balancesByColourId
+                              .values;
+                          if (detail.lot.status != LotStatus.active ||
+                              balances.isEmpty ||
+                              !balances.every(
+                                (b) =>
+                                    b.physicalAvailableInHouse == 0 &&
+                                    b.totalPendingWithWorkers == 0 &&
+                                    b.damagedBucket == 0 &&
+                                    b.totalPendingInspection == 0,
+                              )) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: AppStatusBadge(
+                              label: l10n.smartLotReadyToArchiveHint,
+                              tone: AppStatusTone.good,
+                              icon: AppIcons.spotlight,
+                            ),
+                          );
+                        },
+                      ),
                       AppButton(
                         label: context.l10n.lotRoutingHandovers,
                         icon: AppIcons.routeTransfer,

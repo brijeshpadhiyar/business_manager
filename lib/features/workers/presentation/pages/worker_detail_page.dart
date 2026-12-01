@@ -12,6 +12,7 @@ import 'package:business_manager/features/accounting/domain/entities/accounting_
 import 'package:business_manager/features/production_history/domain/entities/production_history_entities.dart';
 import 'package:business_manager/features/production_history/presentation/bloc/worker_production_history_cubit.dart';
 import 'package:business_manager/features/reports/domain/calculators/workshop_daily_calculator.dart';
+import 'package:business_manager/features/workers/domain/calculators/worker_scorecard_calculator.dart';
 import 'package:business_manager/features/workers/domain/entities/worker_entities.dart';
 import 'package:business_manager/features/workers/presentation/bloc/worker_detail_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -688,6 +689,77 @@ final class _WorkerDetailView extends StatelessWidget {
                     ),
                   );
                 }),
+              if (state.ledgerDetail != null) ...[
+                const AppGap.md(),
+                Builder(
+                  builder: (context) {
+                    final stock = state.ledgerDetail!.stockSummary;
+                    final missingRateCount = detail.assignedProcesses
+                        .where(
+                          (a) =>
+                              a.currentRate == null &&
+                              a.processDefaultRatePaise <= 0,
+                        )
+                        .length;
+                    final scorecard = const WorkerScorecardCalculator().compute(
+                      stockSummary: stock,
+                      missingRateProcessCount: missingRateCount,
+                    );
+                    return AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                AppIcons.spotlight,
+                                size: context.density.iconSm,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const AppGap.hXs(),
+                              Expanded(
+                                child: AppHeading(
+                                  l10n.smartWorkerScorecardHeading,
+                                  level: AppHeadingLevel.h3,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const AppGap.sm(),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              AppStatusBadge(
+                                label:
+                                    '${l10n.smartWorkerQualityLabel}: ${scorecard.goodQualityPercent.toStringAsFixed(1)}%',
+                                tone:
+                                    scorecard.tier ==
+                                            WorkerQualityTier.excellent ||
+                                        scorecard.tier ==
+                                            WorkerQualityTier.newWorker
+                                    ? AppStatusTone.good
+                                    : (scorecard.tier ==
+                                              WorkerQualityTier.steady
+                                          ? AppStatusTone.info
+                                          : AppStatusTone.damaged),
+                              ),
+                              if (scorecard.missingRateProcessCount > 0)
+                                AppStatusBadge(
+                                  label: l10n.smartWorkerMissingRatesLabel(
+                                    scorecard.missingRateProcessCount,
+                                  ),
+                                  tone: AppStatusTone.pending,
+                                  icon: AppIcons.warning,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
               // Phase 3: Worker Process-Wise History & Worker Lot History
               BlocBuilder<
                 WorkerProductionHistoryCubit,

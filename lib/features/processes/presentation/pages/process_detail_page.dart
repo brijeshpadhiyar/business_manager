@@ -274,6 +274,17 @@ final class _ProcessDetailViewState extends State<_ProcessDetailView> {
                                       ? AppStatusTone.damaged
                                       : AppStatusTone.neutral,
                                 ),
+                                if (proc.isActive &&
+                                    ph.outstandingQty > 0 &&
+                                    detail.assignedWorkers
+                                            .where((w) => w.workerIsActive)
+                                            .length <
+                                        2)
+                                  AppStatusBadge(
+                                    label: l10n.smartProcessLowWorkersWarning,
+                                    tone: AppStatusTone.pending,
+                                    icon: AppIcons.warning,
+                                  ),
                               ],
                             ),
                             const SizedBox(height: AppSpacing.xs),

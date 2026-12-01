@@ -6,6 +6,7 @@ import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/services/form_draft_service.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/reports/data/services/android_report_print_channel.dart';
@@ -56,10 +57,17 @@ final class _SlipShareSheetState extends State<SlipShareSheet> {
   late String _slipLocale;
   bool _busy = false;
 
+  String get _contactHabitKey =>
+      '${widget.slip.type.isPartySlip ? 'party' : 'worker'}_${widget.slip.workerName.trim().toLowerCase()}';
+
   @override
   void initState() {
     super.initState();
-    _slipLocale = widget.initialLocaleCode == 'gu' ? 'gu' : 'en';
+    final remembered = getIt.isRegistered<FormDraftService>()
+        ? getIt<FormDraftService>().getPreferredSlipLocale(_contactHabitKey)
+        : null;
+    final initial = remembered ?? widget.initialLocaleCode;
+    _slipLocale = initial == 'gu' ? 'gu' : 'en';
   }
 
   Future<T> _runWithPicker<T>(Future<T> Function() action) async {
@@ -205,7 +213,14 @@ final class _SlipShareSheetState extends State<SlipShareSheet> {
                 selected: {_slipLocale},
                 onSelectionChanged: (values) {
                   if (values.isNotEmpty) {
-                    setState(() => _slipLocale = values.first);
+                    final nextLocale = values.first;
+                    setState(() => _slipLocale = nextLocale);
+                    if (getIt.isRegistered<FormDraftService>()) {
+                      getIt<FormDraftService>().setPreferredSlipLocale(
+                        _contactHabitKey,
+                        nextLocale,
+                      );
+                    }
                   }
                 },
               ),
