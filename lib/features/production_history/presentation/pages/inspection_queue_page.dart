@@ -62,6 +62,9 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
     final rejCtrl = TextEditingController(text: '0');
     final reasonCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
+    final sheetFormKey = GlobalKey<FormState>();
+    bool accManuallyEdited = false;
+    bool submitted = false;
     String? error;
     bool saving = false;
 
@@ -73,106 +76,151 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
           builder: (ctx, setSheetState) {
             final acc = int.tryParse(accCtrl.text.trim()) ?? 0;
             final rej = int.tryParse(rejCtrl.text.trim()) ?? 0;
+            final maxPending = item.remainingPendingInspectionQty;
             final previewEarn = acc * item.lockedRatePaise;
             return SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    '${item.lotNumber} • ${item.designName} • ${item.colourName}',
-                    fontWeight: FontWeight.w700,
-                  ),
-                  AppText(
-                    '${item.workerName} • ${item.processName} • Pending QC: ${item.remainingPendingInspectionQty} pcs @ ${MoneyFormatter.formatPaise(item.lockedRatePaise)}/pc',
-                    variant: AppTextVariant.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    controller: accCtrl,
-                    validator: ValidationLocalizer.wrap(
-                      context.l10n,
-                      (v) => AppValidators.nonNegativeQuantityValidator(
-                        v,
-                        isRequired: true,
-                      ),
+              child: Form(
+                key: sheetFormKey,
+                autovalidateMode: submitted
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppText(
+                      '${item.lotNumber} • ${item.designName} • ${item.colourName}',
+                      fontWeight: FontWeight.w700,
                     ),
-                    label: l10n.prodHistoryTotalAccepted,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onChanged: (_) => setSheetState(() => error = null),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    controller: rejCtrl,
-                    validator: ValidationLocalizer.wrap(
-                      context.l10n,
-                      (v) => AppValidators.nonNegativeQuantityValidator(v),
+                    AppText(
+                      '${item.workerName} • ${item.processName} • Pending QC: $maxPending pcs @ ${MoneyFormatter.formatPaise(item.lockedRatePaise)}/pc',
+                      variant: AppTextVariant.bodySmall,
                     ),
-                    label: l10n.prodHistoryTotalRejected,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onChanged: (_) => setSheetState(() => error = null),
-                  ),
-                  if (rej > 0) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(
-                      controller: reasonCtrl,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        AppChip.action(
+                          avatar: const Icon(AppIcons.doneAll, size: 16),
+                          label: '${l10n.stockFillAllRemaining} ($maxPending)',
+                          onPressed: () {
+                            setSheetState(() {
+                              accManuallyEdited = false;
+                              accCtrl.text = '$maxPending';
+                              rejCtrl.text = '0';
+                              error = null;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppQuantityField(
+                      controller: accCtrl,
+                      minValue: 0,
+                      maxValue: (maxPending - rej).clamp(0, maxPending),
+                      textInputAction: TextInputAction.next,
                       validator: ValidationLocalizer.wrap(
                         context.l10n,
-                        (v) => AppValidators.requiredValidator(v),
+                        (v) => AppValidators.nonNegativeQuantityValidator(
+                          v,
+                          isRequired: true,
+                        ),
                       ),
-                      label: l10n.stockSettlementReasonLabel,
-                      maxLines: 2,
-                      onChanged: (_) => setSheetState(() => error = null),
+                      label: l10n.prodHistoryTotalAccepted,
+                      onChanged: (_) => setSheetState(() {
+                        accManuallyEdited = true;
+                        error = null;
+                      }),
                     ),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    controller: notesCtrl,
-                    label: l10n.stockNotesLabel,
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppStatusBadge(
-                    label:
-                        'Earnings generated: ${MoneyFormatter.formatPaise(previewEarn)} (Rejected earns ₹0)',
-                    tone: AppStatusTone.good,
-                  ),
-                  if (error != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    AppText(error!, color: Theme.of(ctx).colorScheme.error),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    label: l10n.prodHistoryApproveAction,
-                    icon: AppIcons.qcPassed,
-                    isExpanded: true,
-                    isLoading: saving,
-                    onPressed: saving
-                        ? null
-                        : () async {
-                            if (acc + rej <= 0) {
-                              setSheetState(
-                                () => error = l10n.stockSettlementEmptyError,
-                              );
-                              return;
-                            }
-                            if (acc + rej >
-                                item.remainingPendingInspectionQty) {
-                              setSheetState(
-                                () => error =
-                                    l10n.validationExceedsPendingInspection,
-                              );
-                              return;
-                            }
-                            if (rej > 0 && reasonCtrl.text.trim().isEmpty) {
-                              setSheetState(
-                                () => error =
-                                    l10n.stockSettlementReasonRequiredError,
-                              );
-                              return;
-                            }
+                    const SizedBox(height: AppSpacing.sm),
+                    AppQuantityField(
+                      controller: rejCtrl,
+                      minValue: 0,
+                      maxValue: maxPending,
+                      textInputAction: rej > 0
+                          ? TextInputAction.next
+                          : TextInputAction.done,
+                      validator: ValidationLocalizer.wrap(
+                        context.l10n,
+                        (v) => AppValidators.nonNegativeQuantityValidator(v),
+                      ),
+                      label: l10n.prodHistoryTotalRejected,
+                      onChanged: (v) => setSheetState(() {
+                        final nextRej = int.tryParse(v.trim()) ?? 0;
+                        if (!accManuallyEdited) {
+                          accCtrl.text =
+                              '${(maxPending - nextRej).clamp(0, maxPending)}';
+                        }
+                        error = null;
+                      }),
+                    ),
+                    if (rej > 0) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      AppTextField(
+                        controller: reasonCtrl,
+                        validator: ValidationLocalizer.wrap(
+                          context.l10n,
+                          (v) => AppValidators.requiredValidator(v),
+                        ),
+                        label: l10n.stockSettlementReasonLabel,
+                        maxLines: 2,
+                        onChanged: (_) => setSheetState(() => error = null),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      controller: notesCtrl,
+                      label: l10n.stockNotesLabel,
+                      maxLines: 2,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppStatusBadge(
+                      label:
+                          'Earnings generated: ${MoneyFormatter.formatPaise(previewEarn)} (Rejected earns ₹0)',
+                      tone: AppStatusTone.good,
+                    ),
+                    if (error != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      AppText(error!, color: Theme.of(ctx).colorScheme.error),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: l10n.prodHistoryApproveAction,
+                      icon: AppIcons.qcPassed,
+                      isExpanded: true,
+                      isLoading: saving,
+                      onPressed: saving
+                          ? null
+                          : () async {
+                              if (!submitted) {
+                                setSheetState(() => submitted = true);
+                              }
+                              if (!(sheetFormKey.currentState?.validate() ??
+                                  false)) {
+                                return;
+                              }
+                              if (acc + rej <= 0) {
+                                setSheetState(
+                                  () => error = l10n.stockSettlementEmptyError,
+                                );
+                                return;
+                              }
+                              if (acc + rej > maxPending) {
+                                setSheetState(
+                                  () => error =
+                                      l10n.validationExceedsPendingInspection,
+                                );
+                                return;
+                              }
+                              if (rej > 0 && reasonCtrl.text.trim().isEmpty) {
+                                setSheetState(
+                                  () => error =
+                                      l10n.stockSettlementReasonRequiredError,
+                                );
+                                return;
+                              }
                             final ok = await AppConfirmChanges.show(
                               ctx,
                               title: l10n.confirmQcTitle,
@@ -248,8 +296,9 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
                               }
                             }
                           },
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             );
           },

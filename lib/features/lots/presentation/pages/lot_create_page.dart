@@ -5,6 +5,7 @@ import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/error/exceptions.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
@@ -489,11 +490,12 @@ final class _LotCreatePageState extends State<LotCreatePage> {
         initialAssignments: _initialAssignments,
       );
       if (!mounted) return;
+      _dirty.reset();
       AppFeedback.showSuccess(
         context,
         context.l10n.lotCreatedSuccess(created.lotNumber),
       );
-      context.pop(true);
+      context.pushReplacement(RoutePaths.lotDetail(created.id));
     } on DomainValidationException catch (e) {
       if (!mounted) return;
       setState(() {

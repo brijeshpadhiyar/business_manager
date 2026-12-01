@@ -45,6 +45,7 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
 
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _submittedOnce = false;
   Object? _loadError;
 
   @override
@@ -106,6 +107,9 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    if (!_submittedOnce) {
+      setState(() => _submittedOnce = true);
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_selectedItem == null) {
       AppFeedback.showError(context, l10n.buyerReturnItemsRequiredError);
@@ -240,6 +244,9 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
               )
             : Form(
                 key: _formKey,
+                autovalidateMode: _submittedOnce
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: ListView(
                   children: [
                     AppCard(
@@ -327,15 +334,50 @@ final class _BuyerReturnFormPageState extends State<BuyerReturnFormPage> {
                           const SizedBox(height: AppSpacing.md),
                           AppFormRow(
                             children: [
-                              AppTextField(
-                                controller: _qtyCtrl,
-                                label: l10n.lotQtyPcsLabel,
-                                prefixIcon: AppIcons.number,
-                                keyboardType: TextInputType.number,
-                                validator: ValidationLocalizer.wrap(
-                                  l10n,
-                                  (v) => AppValidators.quantityValidator(v),
-                                ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  AppQuantityField(
+                                    controller: _qtyCtrl,
+                                    label: l10n.lotQtyPcsLabel,
+                                    minValue: 1,
+                                    maxValue: _selectedItem?.quantity,
+                                    textInputAction: TextInputAction.next,
+                                    validator: ValidationLocalizer.wrap(
+                                      l10n,
+                                      (v) => AppValidators.quantityValidator(
+                                        v,
+                                        max:
+                                            _selectedItem?.quantity ??
+                                            ValidationLimits.maxQuantity,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_selectedItem != null &&
+                                      _selectedItem!.quantity > 1) ...[
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Wrap(
+                                      spacing: AppSpacing.xs,
+                                      children: [
+                                        AppChip.action(
+                                          avatar: const Icon(
+                                            AppIcons.doneAll,
+                                            size: 16,
+                                          ),
+                                          label:
+                                              '${l10n.stockFillAllRemaining} (${_selectedItem!.quantity})',
+                                          onPressed: () {
+                                            _dirty.markDirty();
+                                            setState(() {
+                                              _qtyCtrl.text =
+                                                  '${_selectedItem!.quantity}';
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
                               ),
                               AppTextField(
                                 controller: _rateCtrl,

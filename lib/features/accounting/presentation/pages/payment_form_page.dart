@@ -503,23 +503,39 @@ final class _PaymentFormPageState extends State<PaymentFormPage> {
                     if (_paymentType == PaymentType.regular &&
                         selectedWorker.outstandingPayablePaise > 0) ...[
                       const AppGap.xs(),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: AppChip.action(
-                          icon: AppIcons.rupee,
-                          label: l10n.accountingPayFullAction(
-                            MoneyFormatter.formatPaise(
-                              selectedWorker.outstandingPayablePaise,
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          AppChip.action(
+                            icon: AppIcons.rupee,
+                            label: l10n.accountingPayFullAction(
+                              MoneyFormatter.formatPaise(
+                                selectedWorker.outstandingPayablePaise,
+                              ),
                             ),
+                            onPressed: () => _edit(() {
+                              _amountCtrl.text =
+                                  MoneyFormatter.formatPaiseForInput(
+                                    selectedWorker.outstandingPayablePaise,
+                                  );
+                              _submitError = null;
+                            }),
                           ),
-                          onPressed: () => _edit(() {
-                            _amountCtrl.text =
-                                MoneyFormatter.formatPaiseForInput(
-                                  selectedWorker.outstandingPayablePaise,
-                                );
-                            _submitError = null;
-                          }),
-                        ),
+                          if (selectedWorker.outstandingPayablePaise >= 200)
+                            AppChip.action(
+                              label:
+                                  '50% (${MoneyFormatter.formatPaise(selectedWorker.outstandingPayablePaise ~/ 2)})',
+                              onPressed: () => _edit(() {
+                                _amountCtrl.text =
+                                    MoneyFormatter.formatPaiseForInput(
+                                      selectedWorker.outstandingPayablePaise ~/
+                                          2,
+                                    );
+                                _submitError = null;
+                              }),
+                            ),
+                        ],
                       ),
                     ],
                     const AppGap.md(),

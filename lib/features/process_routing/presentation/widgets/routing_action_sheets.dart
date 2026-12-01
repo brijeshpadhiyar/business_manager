@@ -183,8 +183,11 @@ abstract final class RoutingActionSheets {
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  AppTextField(
+                  AppQuantityField(
                     controller: qtyCtrl,
+                    minValue: selectedSku.physicalAvailableInHouse > 0 ? 1 : 0,
+                    maxValue: selectedSku.physicalAvailableInHouse,
+                    textInputAction: TextInputAction.next,
                     validator: ValidationLocalizer.wrap(
                       context.l10n,
                       (v) => AppValidators.quantityValidator(
@@ -194,8 +197,6 @@ abstract final class RoutingActionSheets {
                     ),
                     label:
                         '${l10n.routingFactoryReadyLabel}: ${selectedSku.physicalAvailableInHouse} ${l10n.piecesUnit}',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: (_) => setSheetState(() {}),
                   ),
                   const SizedBox(height: AppSpacing.md),

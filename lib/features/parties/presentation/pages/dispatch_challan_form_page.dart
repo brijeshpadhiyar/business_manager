@@ -22,6 +22,7 @@ final class _DispatchLineRow {
   DesignColourStockBalance? sku;
   final TextEditingController qtyCtrl = TextEditingController();
   final TextEditingController rateCtrl = TextEditingController();
+  bool rateManuallyEdited = false;
 
   void dispose() {
     qtyCtrl.dispose();
@@ -65,6 +66,7 @@ final class _DispatchChallanFormPageState
 
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _submittedOnce = false;
   Object? _loadError;
 
   @override
@@ -188,6 +190,9 @@ final class _DispatchChallanFormPageState
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    if (!_submittedOnce) {
+      setState(() => _submittedOnce = true);
+    }
     if (_selectedParty == null) {
       AppFeedback.showError(context, l10n.dispatchSelectPartyLabel);
       return;
@@ -406,6 +411,9 @@ final class _DispatchChallanFormPageState
               )
             : Form(
                 key: _formKey,
+                autovalidateMode: _submittedOnce
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: ListView(
                   children: [
                     AppCard(
@@ -552,11 +560,16 @@ final class _DispatchChallanFormPageState
                 _dirty.markDirty();
                 setState(() {
                   row.sku = picked;
-                  if (picked != null &&
-                      picked.unitPricePaise > 0 &&
-                      row.rateCtrl.text.trim().isEmpty) {
-                    row.rateCtrl.text = (picked.unitPricePaise / 100.0)
-                        .toStringAsFixed(2);
+                  if (picked != null) {
+                    if (row.qtyCtrl.text.trim().isEmpty &&
+                        picked.physicalAvailableInHouse > 0) {
+                      row.qtyCtrl.text = '1';
+                    }
+                    if (!row.rateManuallyEdited) {
+                      row.rateCtrl.text = picked.unitPricePaise > 0
+                          ? (picked.unitPricePaise / 100.0).toStringAsFixed(2)
+                          : '';
+                    }
                   }
                 });
               },
@@ -593,9 +606,10 @@ final class _DispatchChallanFormPageState
               AppQuantityField(
                 controller: row.qtyCtrl,
                 label: l10n.lotQtyPcsLabel,
-                minValue: 1,
-                maxValue: row.sku != null && maxAvail > 0 ? maxAvail : null,
+                minValue: maxAvail > 0 ? 1 : 0,
+                maxValue: row.sku != null ? maxAvail : null,
                 textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
                 validator: (v) {
                   final parsed = int.tryParse((v ?? '').trim());
                   if (parsed == null || parsed <= 0) {
@@ -614,6 +628,9 @@ final class _DispatchChallanFormPageState
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                onChanged: (_) => setState(() {
+                  row.rateManuallyEdited = true;
+                }),
                 validator: ValidationLocalizer.wrap(
                   l10n,
                   (v) => AppValidators.nonNegativeAmountValidator(v),

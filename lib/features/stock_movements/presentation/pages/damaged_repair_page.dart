@@ -9,7 +9,6 @@ import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
@@ -233,13 +232,13 @@ final class _DamagedRepairPageState extends State<DamagedRepairPage> {
                       }),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    AppTextField(
+                    AppQuantityField(
                       fieldKey: _qtyFieldKey,
                       controller: _qtyCtrl,
                       focusNode: _qtyFocus,
                       label: l10n.stockRepairQuantityLabel,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      minValue: 1,
+                      maxValue: selected.damagedBucket,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) {
                         if (_submitError != null) {
@@ -260,6 +259,26 @@ final class _DamagedRepairPageState extends State<DamagedRepairPage> {
                         return null;
                       },
                     ),
+                    if (selected.damagedBucket > 1) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        children: [
+                          AppChip.action(
+                            avatar: const Icon(AppIcons.doneAll, size: 16),
+                            label:
+                                '${l10n.stockFillAllRemaining} (${selected.damagedBucket})',
+                            onPressed: () {
+                              _dirty.markDirty();
+                              setState(() {
+                                _qtyCtrl.text = '${selected.damagedBucket}';
+                                _submitError = null;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     AppTextField(
                       fieldKey: _reasonFieldKey,

@@ -714,7 +714,7 @@ final class StockIssueStep3Card extends StatelessWidget {
             focusNode: qtyFocusNode,
             label: l10n.stockIssueQuantityLabel,
             errorText: qtyExceeds ? l10n.stockInsufficientGoodError : null,
-            minValue: 0,
+            minValue: available > 0 ? 1 : 0,
             maxValue: available,
             textInputAction: TextInputAction.done,
             onChanged: (_) => onChanged(),

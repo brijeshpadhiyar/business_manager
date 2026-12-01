@@ -1,5 +1,6 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
+import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -75,6 +76,7 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
   bool _saving = false;
   bool _submittedOnce = false;
   bool _showAdvanced = false;
+  bool _goodManuallyEdited = false;
   String? _loadError;
   String? _submitError;
   int _transactionAtUtc = IstDateTimeHelper.nowUtcMillis();
@@ -161,6 +163,7 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
   void _fillAllGood(int remaining) {
     _dirty.markDirty();
     setState(() {
+      _goodManuallyEdited = false;
       _goodCtrl.text = '$remaining';
       _damagedCtrl.text = '0';
       _lostCtrl.text = '0';
@@ -173,7 +176,24 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
     _dirty.markDirty();
     final clamped = target.clamp(0, maxGood);
     setState(() {
+      _goodManuallyEdited = true;
       _goodCtrl.text = '$clamped';
+      _submitError = null;
+    });
+  }
+
+  void _onDefectChanged(int remainingPending) {
+    setState(() {
+      if (!_goodManuallyEdited &&
+          _returnMode == ProductionReturnMode.immediateInspection) {
+        final defects =
+            _qtyOf(_damagedCtrl) + _qtyOf(_lostCtrl) + _qtyOf(_shortageCtrl);
+        final nextGood = (remainingPending - defects).clamp(
+          0,
+          remainingPending,
+        );
+        _goodCtrl.text = '$nextGood';
+      }
       _submitError = null;
     });
   }
@@ -722,53 +742,102 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
                         controller: _goodCtrl,
                         label: l10n.stockGoodReturnQtyLabel,
                         minValue: 0,
+                        maxValue: _returnMode ==
+                                ProductionReturnMode.pendingInspection
+                            ? detail.remainingPending
+                            : (detail.remainingPending -
+                                      (damaged + lost + shortage))
+                                  .clamp(0, detail.remainingPending),
                         textInputAction: TextInputAction.next,
                         validator: ValidationLocalizer.wrap(
                           l10n,
                           (v) => AppValidators.nonNegativeQuantityValidator(v),
                         ),
-                        onChanged: (_) => setState(() => _submitError = null),
+                        onChanged: (_) => setState(() {
+                          _goodManuallyEdited = true;
+                          _submitError = null;
+                        }),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppQuantityField(
-                        fieldKey: _damagedFieldKey,
-                        controller: _damagedCtrl,
-                        label: l10n.stockDamagedReturnQtyLabel,
-                        minValue: 0,
-                        textInputAction: TextInputAction.next,
-                        validator: ValidationLocalizer.wrap(
-                          l10n,
-                          (v) => AppValidators.nonNegativeQuantityValidator(v),
+                      AppExpandableSection(
+                        expanded:
+                            _returnMode ==
+                            ProductionReturnMode.immediateInspection,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: AppSpacing.md),
+                            AppQuantityField(
+                              fieldKey: _damagedFieldKey,
+                              controller: _damagedCtrl,
+                              label: l10n.stockDamagedReturnQtyLabel,
+                              minValue: 0,
+                              maxValue:
+                                  (detail.remainingPending -
+                                          (lost +
+                                              shortage +
+                                              (_goodManuallyEdited ? good : 0)))
+                                      .clamp(0, detail.remainingPending),
+                              textInputAction: TextInputAction.next,
+                              validator: ValidationLocalizer.wrap(
+                                l10n,
+                                (v) =>
+                                    AppValidators.nonNegativeQuantityValidator(
+                                      v,
+                                    ),
+                              ),
+                              onChanged: (_) =>
+                                  _onDefectChanged(detail.remainingPending),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            AppQuantityField(
+                              fieldKey: _lostFieldKey,
+                              controller: _lostCtrl,
+                              label: l10n.stockLostQtyLabel,
+                              helperText: l10n.stockLostHelper,
+                              minValue: 0,
+                              maxValue:
+                                  (detail.remainingPending -
+                                          (damaged +
+                                              shortage +
+                                              (_goodManuallyEdited ? good : 0)))
+                                      .clamp(0, detail.remainingPending),
+                              textInputAction: TextInputAction.next,
+                              validator: ValidationLocalizer.wrap(
+                                l10n,
+                                (v) =>
+                                    AppValidators.nonNegativeQuantityValidator(
+                                      v,
+                                    ),
+                              ),
+                              onChanged: (_) =>
+                                  _onDefectChanged(detail.remainingPending),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            AppQuantityField(
+                              fieldKey: _shortageFieldKey,
+                              controller: _shortageCtrl,
+                              label: l10n.stockShortageQtyLabel,
+                              helperText: l10n.stockShortageHelper,
+                              minValue: 0,
+                              maxValue:
+                                  (detail.remainingPending -
+                                          (damaged +
+                                              lost +
+                                              (_goodManuallyEdited ? good : 0)))
+                                      .clamp(0, detail.remainingPending),
+                              textInputAction: TextInputAction.next,
+                              validator: ValidationLocalizer.wrap(
+                                l10n,
+                                (v) =>
+                                    AppValidators.nonNegativeQuantityValidator(
+                                      v,
+                                    ),
+                              ),
+                              onChanged: (_) =>
+                                  _onDefectChanged(detail.remainingPending),
+                            ),
+                          ],
                         ),
-                        onChanged: (_) => setState(() => _submitError = null),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppQuantityField(
-                        fieldKey: _lostFieldKey,
-                        controller: _lostCtrl,
-                        label: l10n.stockLostQtyLabel,
-                        helperText: l10n.stockLostHelper,
-                        minValue: 0,
-                        textInputAction: TextInputAction.next,
-                        validator: ValidationLocalizer.wrap(
-                          l10n,
-                          (v) => AppValidators.nonNegativeQuantityValidator(v),
-                        ),
-                        onChanged: (_) => setState(() => _submitError = null),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppQuantityField(
-                        fieldKey: _shortageFieldKey,
-                        controller: _shortageCtrl,
-                        label: l10n.stockShortageQtyLabel,
-                        helperText: l10n.stockShortageHelper,
-                        minValue: 0,
-                        textInputAction: TextInputAction.next,
-                        validator: ValidationLocalizer.wrap(
-                          l10n,
-                          (v) => AppValidators.nonNegativeQuantityValidator(v),
-                        ),
-                        onChanged: (_) => setState(() => _submitError = null),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppTextField(

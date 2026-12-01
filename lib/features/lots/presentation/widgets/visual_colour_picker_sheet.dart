@@ -8,7 +8,6 @@ import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/lots/domain/entities/colour_master_entity.dart';
 import 'package:business_manager/features/lots/domain/repositories/colour_master_repository.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -508,59 +507,69 @@ final class _VisualColourPickerContentState
                           ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AppTextField(
-                                controller: qtyControllers[c.id],
-                                validator: ValidationLocalizer.wrap(
-                                  context.l10n,
-                                  (v) => AppValidators.quantityValidator(v),
-                                ),
-                                label: context.l10n.lotQtyPcsLabel,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                onChanged: (_) => setSheetState(() {
-                                  error = null;
-                                }),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final qtyField = AppQuantityField(
+                              controller: qtyControllers[c.id]!,
+                              minValue: 1,
+                              maxValue: ValidationLimits.maxQuantity,
+                              validator: ValidationLocalizer.wrap(
+                                context.l10n,
+                                (v) => AppValidators.quantityValidator(v),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: AppTextField(
-                                controller: priceControllers[c.id],
-                                validator: ValidationLocalizer.wrap(
-                                  context.l10n,
-                                  (v) =>
-                                      AppValidators.nonNegativeAmountValidator(
-                                        v,
-                                        isRequired: false,
+                              label: context.l10n.lotQtyPcsLabel,
+                              onChanged: (_) => setSheetState(() {
+                                error = null;
+                              }),
+                            );
+                            final priceField = AppTextField(
+                              controller: priceControllers[c.id],
+                              validator: ValidationLocalizer.wrap(
+                                context.l10n,
+                                (v) => AppValidators.nonNegativeAmountValidator(
+                                  v,
+                                  isRequired: false,
+                                ),
+                              ),
+                              label: context.l10n.lotUnitPriceLabel,
+                              hint: '0.00',
+                              helperText: widget.defaultUnitPricePaise > 0
+                                  ? context.l10n.lotDesignPriceHelper(
+                                      MoneyFormatter.formatPaise(
+                                        widget.defaultUnitPricePaise,
                                       ),
-                                ),
-                                label: context.l10n.lotUnitPriceLabel,
-                                hint: '0.00',
-                                helperText: widget.defaultUnitPricePaise > 0
-                                    ? context.l10n.lotDesignPriceHelper(
-                                        MoneyFormatter.formatPaise(
-                                          widget.defaultUnitPricePaise,
-                                        ),
-                                      )
-                                    : null,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                inputFormatters: [
-                                  AppInputFormatters.currencyDecimal,
+                                    )
+                                  : null,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              inputFormatters: [
+                                AppInputFormatters.currencyDecimal,
+                              ],
+                              onChanged: (_) => setSheetState(() {
+                                error = null;
+                              }),
+                            );
+                            if (constraints.maxWidth < 420) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  qtyField,
+                                  const SizedBox(height: AppSpacing.sm),
+                                  priceField,
                                 ],
-                                onChanged: (_) => setSheetState(() {
-                                  error = null;
-                                }),
-                              ),
-                            ),
-                          ],
+                              );
+                            }
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 3, child: qtyField),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(flex: 2, child: priceField),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

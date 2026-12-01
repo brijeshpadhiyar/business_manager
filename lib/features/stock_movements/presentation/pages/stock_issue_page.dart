@@ -64,6 +64,7 @@ final class _StockIssuePageState extends State<StockIssuePage> {
 
   bool _loading = true;
   bool _saving = false;
+  bool _submittedOnce = false;
   bool _onlyInStock = true;
   bool _pickingStock = true;
   bool _showAdvanced = false;
@@ -297,6 +298,9 @@ final class _StockIssuePageState extends State<StockIssuePage> {
   }
 
   Future<void> _submit() async {
+    if (!_submittedOnce) {
+      setState(() => _submittedOnce = true);
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_saving) return;
     final l10n = context.l10n;
@@ -522,6 +526,9 @@ final class _StockIssuePageState extends State<StockIssuePage> {
         ),
         body: Form(
           key: _formKey,
+          autovalidateMode: _submittedOnce
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [

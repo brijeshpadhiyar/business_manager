@@ -39,6 +39,7 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
 
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _submittedOnce = false;
   Object? _loadError;
 
   @override
@@ -83,6 +84,9 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    if (!_submittedOnce) {
+      setState(() => _submittedOnce = true);
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final amountPaise = AppValidators.parseRupeesToPaiseExact(
       _amountCtrl.text,
@@ -215,6 +219,9 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
               )
             : Form(
                 key: _formKey,
+                autovalidateMode: _submittedOnce
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: ListView(
                   children: [
                     AppCard(
@@ -288,6 +295,8 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
                           if (duePaise > 0) ...[
                             const AppGap.xs(),
                             Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xs,
                               children: [
                                 AppChip.action(
                                   label: l10n.partyPaymentCollectFullAction(
@@ -302,6 +311,19 @@ final class _PartyPaymentFormPageState extends State<PartyPaymentFormPage> {
                                     });
                                   },
                                 ),
+                                if (duePaise >= 200)
+                                  AppChip.action(
+                                    label:
+                                        '50% (${MoneyFormatter.formatPaise(duePaise ~/ 2)})',
+                                    onPressed: () {
+                                      _dirty.markDirty();
+                                      setState(() {
+                                        _amountCtrl.text =
+                                            ((duePaise ~/ 2) / 100.0)
+                                                .toStringAsFixed(2);
+                                      });
+                                    },
+                                  ),
                               ],
                             ),
                           ],

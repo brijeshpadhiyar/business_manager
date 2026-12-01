@@ -156,42 +156,55 @@ final class LotCreateColourRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: AppQuantityField(
-                    controller: colour.qtyCtrl,
-                    minValue: 1,
-                    textInputAction: TextInputAction.next,
-                    validator: ValidationLocalizer.wrap(
-                      context.l10n,
-                      (v) => AppValidators.quantityValidator(v),
-                    ),
-                    label: context.l10n.lotQtyPcsLabel,
-                    onChanged: (_) => onChanged(),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final qtyField = AppQuantityField(
+                  controller: colour.qtyCtrl,
+                  minValue: 1,
+                  textInputAction: TextInputAction.next,
+                  validator: ValidationLocalizer.wrap(
+                    context.l10n,
+                    (v) => AppValidators.quantityValidator(v),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: AppTextField(
-                    controller: colour.priceCtrl,
-                    validator: ValidationLocalizer.wrap(
-                      context.l10n,
-                      (v) => AppValidators.nonNegativeAmountValidator(
-                        v,
-                        isRequired: false,
-                      ),
+                  label: context.l10n.lotQtyPcsLabel,
+                  onChanged: (_) => onChanged(),
+                );
+                final priceField = AppTextField(
+                  controller: colour.priceCtrl,
+                  validator: ValidationLocalizer.wrap(
+                    context.l10n,
+                    (v) => AppValidators.nonNegativeAmountValidator(
+                      v,
+                      isRequired: false,
                     ),
-                    label: context.l10n.lotUnitPriceLabel,
-                    hint: '0.00',
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [AppInputFormatters.currencyDecimal],
-                    onChanged: (_) => onChanged(),
                   ),
-                ),
-              ],
+                  label: context.l10n.lotUnitPriceLabel,
+                  hint: '0.00',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [AppInputFormatters.currencyDecimal],
+                  onChanged: (_) => onChanged(),
+                );
+                if (constraints.maxWidth < 420) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      qtyField,
+                      const SizedBox(height: AppSpacing.sm),
+                      priceField,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: qtyField),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(flex: 2, child: priceField),
+                  ],
+                );
+              },
             ),
           ],
         ),
