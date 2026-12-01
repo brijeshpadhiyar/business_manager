@@ -6,6 +6,7 @@ import 'package:business_manager/core/widgets/app_card.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -430,6 +431,8 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
           children: [
             DropdownButton<int>(
               isDense: d.isCompact,
+              dropdownColor: context.surfaceTokens.glassFillStrong,
+              borderRadius: d.radiusMdBorder,
               value: pageSize,
               underline: const SizedBox.shrink(),
               items: pageSizeOptions

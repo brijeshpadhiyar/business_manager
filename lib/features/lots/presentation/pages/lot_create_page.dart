@@ -645,8 +645,6 @@ final class _LotCreatePageState extends State<LotCreatePage> {
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   children: [
                     AppCard(
-                      isGlass: true,
-                      blurSigma: 12,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

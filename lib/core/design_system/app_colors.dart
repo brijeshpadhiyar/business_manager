@@ -310,7 +310,7 @@ abstract final class AppChartPalette {
 }
 
 /// Surface tokens for StitchFlow's Next-Gen adaptive glass & soft-elevation
-/// system (`Classic Solid`, `Modern Frosted Glass`, `Liquid Aurora Glass`).
+/// system (`Classic Solid`, `Modern Frosted Glass`, `Liquid Glass`).
 @immutable
 final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
   const AppSurfaceTokens({
@@ -637,4 +637,14 @@ extension AppSemanticColorsX on BuildContext {
 
   AppPresetPalette get themePresetPalette =>
       AppPresetPalette.of(surfaceTokens.preset);
+
+  /// [color] as a card tint that matches the selected surface style: opaque
+  /// in Classic Solid, and as translucent as the other glass cards in the
+  /// glass styles (an opaque `surfaceContainer` tint looks like a solid
+  /// block inside a glass screen).
+  Color glassTint(Color color) {
+    final tokens = surfaceTokens;
+    if (!tokens.surfaceStyle.isGlass) return color;
+    return color.withValues(alpha: color.a * tokens.glassFill.a);
+  }
 }

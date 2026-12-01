@@ -34,6 +34,13 @@ class MainActivity : FlutterFragmentActivity() {
         requestHighestSupportedRefreshRate()
     }
 
+    // Some OEM ROMs (Samsung, Xiaomi, OnePlus) drop the app back to 60Hz after
+    // it returns from the background, so ask again whenever it resumes.
+    override fun onResume() {
+        super.onResume()
+        requestHighestSupportedRefreshRate()
+    }
+
     /**
      * Safely requests the highest supported display refresh-rate mode matching
      * the active display resolution on Android API 23+ without hardcoding any
@@ -65,8 +72,13 @@ class MainActivity : FlutterFragmentActivity() {
                 ?: return
 
             val params = window.attributes
-            if (params.preferredDisplayModeId != bestMode.modeId) {
+            // preferredRefreshRate is a second hint: some OEM ROMs ignore the
+            // mode id alone but honour the rate.
+            if (params.preferredDisplayModeId != bestMode.modeId ||
+                params.preferredRefreshRate != bestMode.refreshRate
+            ) {
                 params.preferredDisplayModeId = bestMode.modeId
+                params.preferredRefreshRate = bestMode.refreshRate
                 window.attributes = params
             }
         } catch (_: Throwable) {

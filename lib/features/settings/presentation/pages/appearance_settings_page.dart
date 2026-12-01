@@ -7,6 +7,7 @@ import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/localization/locale_cubit.dart';
 import 'package:business_manager/core/localization/locale_state.dart';
 import 'package:business_manager/core/theme/density_cubit.dart';
+import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/theme_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
@@ -15,7 +16,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Appearance settings: Theme mode (System / Light / Dark), Surface Style
-/// (Modern Frosted Glass / Liquid Aurora Glass / Classic Solid), Color Theme
+/// (Modern Frosted Glass / Liquid Glass / Classic Solid), Color Theme
 /// presets, App language (System / English / Gujarati), and live glass preview.
 final class AppearanceSettingsPage extends StatelessWidget {
   const AppearanceSettingsPage({super.key});
@@ -124,6 +125,7 @@ final class AppearanceSettingsPage extends StatelessWidget {
               ),
             ),
           ),
+          const _GlassQualitySection(),
           const AppGap.md(),
           AppMotionEntrance(
             index: 2,
@@ -331,6 +333,93 @@ final class AppearanceSettingsPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Settings → Appearance → Glass quality (Auto / High / Balanced /
+/// Performance). Hidden for Classic Solid, which has no glass to tune, and
+/// when no [GlassPerformanceCubit] is provided (isolated widget tests).
+final class _GlassQualitySection extends StatelessWidget {
+  const _GlassQualitySection();
+
+  /// Nullable lookup: returns `null` instead of throwing when no
+  /// [GlassPerformanceCubit] is provided.
+  static GlassPerformanceCubit? _maybeCubit(BuildContext context) =>
+      context.read<GlassPerformanceCubit?>();
+
+  String _tierLabel(BuildContext context, AppGlassTier tier) {
+    final l10n = context.l10n;
+    return switch (tier) {
+      AppGlassTier.high => l10n.appearanceGlassQualityHigh,
+      AppGlassTier.balanced => l10n.appearanceGlassQualityBalanced,
+      AppGlassTier.performance => l10n.appearanceGlassQualityPerformance,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = _maybeCubit(context);
+    if (cubit == null) return const SizedBox.shrink();
+    final isGlass = context.select<ThemeCubit, bool>(
+      (c) => c.state.surfaceStyle.isGlass,
+    );
+    if (!isGlass) return const SizedBox.shrink();
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: EdgeInsets.only(top: context.density.md),
+      child: AppMotionEntrance(
+        index: 1,
+        child: AppCard(
+          child: BlocBuilder<GlassPerformanceCubit, GlassPerformanceState>(
+            bloc: cubit,
+            builder: (context, state) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppHeading(
+                  l10n.appearanceGlassQualityTitle,
+                  level: AppHeadingLevel.h3,
+                  subtitle: state.preference == AppGlassPerformance.auto
+                      ? l10n.appearanceGlassQualityAutoNow(
+                          _tierLabel(context, state.autoTier),
+                        )
+                      : null,
+                ),
+                const AppGap.sm(),
+                AppRadio<AppGlassPerformance>(
+                  groupValue: state.preference,
+                  onChanged: (value) {
+                    if (value != null) cubit.setPreference(value);
+                  },
+                  options: [
+                    AppRadioOption(
+                      value: AppGlassPerformance.auto,
+                      label: l10n.appearanceGlassQualityAuto,
+                      subtitle: l10n.appearanceGlassQualityAutoDesc,
+                    ),
+                    AppRadioOption(
+                      value: AppGlassPerformance.high,
+                      label: l10n.appearanceGlassQualityHigh,
+                      subtitle: l10n.appearanceGlassQualityHighDesc,
+                    ),
+                    AppRadioOption(
+                      value: AppGlassPerformance.balanced,
+                      label: l10n.appearanceGlassQualityBalanced,
+                      subtitle: l10n.appearanceGlassQualityBalancedDesc,
+                    ),
+                    AppRadioOption(
+                      value: AppGlassPerformance.performance,
+                      label: l10n.appearanceGlassQualityPerformance,
+                      subtitle: l10n.appearanceGlassQualityPerformanceDesc,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:animations/animations.dart';
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
@@ -9,6 +7,7 @@ import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
 import 'package:business_manager/core/widgets/app_button.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One button of [AppDialog.showChoices]; tapping it pops [value].
@@ -160,10 +159,7 @@ final class AppDialog extends StatelessWidget {
           ? EdgeInsets.only(
               top: MediaQuery.paddingOf(context).top + (d.isCompact ? 12 : 24),
             )
-          : EdgeInsets.symmetric(
-              horizontal: d.lg,
-              vertical: d.xl,
-            ),
+          : EdgeInsets.symmetric(horizontal: d.lg, vertical: d.xl),
       alignment: compact ? Alignment.bottomCenter : null,
       shape: RoundedRectangleBorder(borderRadius: radius),
       child: ConstrainedBox(
@@ -172,102 +168,85 @@ final class AppDialog extends StatelessWidget {
           minWidth: compact ? MediaQuery.sizeOf(context).width : 0,
         ),
         child: RepaintBoundary(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              boxShadow: AppShadows.of(context).xl,
-            ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: AppGlassQuality.resolve(context).chromeBlurSigma,
-                  sigmaY: AppGlassQuality.resolve(context).chromeBlurSigma,
-                ),
-                enabled: AppGlassQuality.resolve(context).enableBackdropBlur,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tokens.dialogGlassFill,
-                    borderRadius: radius,
-                    border: Border.all(color: tokens.glassBorder, width: 1.2),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      compact ? d.lg : d.dialogPadding,
-                      d.dialogPadding,
-                      compact ? d.lg : d.dialogPadding,
-                      d.lg + bottomSafe,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            if (icon != null) ...[
-                              Icon(
-                                icon,
-                                size: d.iconMd + 2,
-                                color:
-                                    iconColor ??
-                                    (isDestructive
-                                        ? theme.colorScheme.error
-                                        : theme.colorScheme.secondary),
-                              ),
-                              SizedBox(width: d.sm),
-                            ],
-                            Expanded(
-                              child: Text(
-                                title,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
+          child: AppChromeGlass(
+            shadows: AppShadows.of(context).xl,
+            role: AppLiquidGlassRole.overlay,
+            fill: tokens.dialogGlassFill,
+            border: Border.all(color: tokens.glassBorder, width: 1.2),
+            borderRadius: radius,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                compact ? d.lg : d.dialogPadding,
+                d.dialogPadding,
+                compact ? d.lg : d.dialogPadding,
+                d.lg + bottomSafe,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(
+                          icon,
+                          size: d.iconMd + 2,
+                          color:
+                              iconColor ??
+                              (isDestructive
+                                  ? theme.colorScheme.error
+                                  : theme.colorScheme.secondary),
                         ),
-                        SizedBox(height: d.md),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: DefaultTextStyle(
-                              style:
-                                  theme.textTheme.bodyMedium ??
-                                  const TextStyle(fontSize: 14),
-                              child: content,
-                            ),
+                        SizedBox(width: d.sm),
+                      ],
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: d.xl),
-                        Wrap(
-                          alignment: WrapAlignment.end,
-                          spacing: d.sm,
-                          runSpacing: d.sm,
-                          children: [
-                            ...?actions,
-                            if (actions == null && cancelLabel != null)
-                              AppButton(
-                                label: cancelLabel!,
-                                variant: AppButtonVariant.text,
-                                onPressed: () =>
-                                    Navigator.of(context).pop(false),
-                              ),
-                            if (actions == null && confirmLabel != null)
-                              AppButton(
-                                label: confirmLabel!,
-                                variant: isDestructive
-                                    ? AppButtonVariant.destructive
-                                    : AppButtonVariant.primary,
-                                onPressed:
-                                    onConfirm ??
-                                    () => Navigator.of(context).pop(true),
-                              ),
-                          ],
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: d.md),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: DefaultTextStyle(
+                        style:
+                            theme.textTheme.bodyMedium ??
+                            const TextStyle(fontSize: 14),
+                        child: content,
+                      ),
                     ),
                   ),
-                ),
+                  SizedBox(height: d.xl),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: d.sm,
+                    runSpacing: d.sm,
+                    children: [
+                      ...?actions,
+                      if (actions == null && cancelLabel != null)
+                        AppButton(
+                          label: cancelLabel!,
+                          variant: AppButtonVariant.text,
+                          onPressed: () => Navigator.of(context).pop(false),
+                        ),
+                      if (actions == null && confirmLabel != null)
+                        AppButton(
+                          label: confirmLabel!,
+                          variant: isDestructive
+                              ? AppButtonVariant.destructive
+                              : AppButtonVariant.primary,
+                          onPressed:
+                              onConfirm ??
+                              () => Navigator.of(context).pop(true),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),

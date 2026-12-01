@@ -374,10 +374,12 @@ final class _BusinessProfileViewState extends State<_BusinessProfileView> {
           autovalidateMode: _submittedOnce
               ? AutovalidateMode.onUserInteraction
               : AutovalidateMode.disabled,
-          child: ListView(
+          child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: context.density.screenAll,
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               if (!widget.showAppBar) ...[
                 AppHeading(
                   l10n.businessProfileHeading,
@@ -442,7 +444,8 @@ final class _BusinessProfileViewState extends State<_BusinessProfileView> {
                 onPressed: isSaving ? null : _submit,
               ),
               const SizedBox(height: AppSpacing.lg),
-            ],
+              ],
+            ),
           ),
         );
       },

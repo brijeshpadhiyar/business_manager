@@ -4420,11 +4420,11 @@ class AppLocalizationsGu extends AppLocalizations {
       'સ્મૂથ 120Hz લિસ્ટ સાથે પારદર્શક ફ્રોસ્ટેડ ગ્લાસ દેખાવ';
 
   @override
-  String get appearanceSurfaceLiquidAurora => 'લિક્વિડ ઓરોરા ગ્લાસ';
+  String get appearanceSurfaceLiquidAurora => 'લિક્વિડ ગ્લાસ';
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'સોફ્ટ સિંગલ-કલર બેકડ્રોપ અને ક્લિયર ફ્રોસ્ટેડ ગ્લાસ દેખાવ';
+      'કિનારીએ પ્રકાશ વાળતો iOS જેવો ગ્લાસ. iPhone, Android અને Mac પર પૂરો દેખાવ; Windows અને વેબ પર તેના જેવો જ દેખાવ';
 
   @override
   String get appearanceSurfaceClassicSolid => 'ક્લાસિક સોલિડ';
@@ -4432,6 +4432,42 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get appearanceSurfaceClassicSolidDesc =>
       'સ્પષ્ટ સોલિડ કાર્ડ્સ અને સોફ્ટ એલિવેશન';
+
+  @override
+  String get appearanceGlassQualityTitle => 'ગ્લાસ ગુણવત્તા';
+
+  @override
+  String get appearanceGlassQualityAuto => 'ઓટો (ભલામણ કરેલ)';
+
+  @override
+  String get appearanceGlassQualityAutoDesc =>
+      'આ ફોન માટે શ્રેષ્ઠ સ્તર પસંદ કરે છે, અને સ્ક્રોલ અટકે તો તેને ઓછું કરે છે';
+
+  @override
+  String get appearanceGlassQualityHigh => 'ઉચ્ચ';
+
+  @override
+  String get appearanceGlassQualityHighDesc =>
+      'કાર્ડ, બાર અને બટન પર પૂરો બ્લર અને લિક્વિડ ગ્લાસ. ઝડપી ફોન માટે શ્રેષ્ઠ';
+
+  @override
+  String get appearanceGlassQualityBalanced => 'સંતુલિત';
+
+  @override
+  String get appearanceGlassQualityBalancedDesc =>
+      'ફક્ત બાર પર હળવો બ્લર. મોટાભાગના ફોન પર સરળ';
+
+  @override
+  String get appearanceGlassQualityPerformance => 'પર્ફોર્મન્સ';
+
+  @override
+  String get appearanceGlassQualityPerformanceDesc =>
+      'બ્લર વગર ગ્લાસ દેખાવ. સૌથી સરળ સ્ક્રોલ અને વધુ બેટરી';
+
+  @override
+  String appearanceGlassQualityAutoNow(String level) {
+    return 'હાલમાં: $level';
+  }
 
   @override
   String get appearanceColorPresetTitle => 'રંગ થીમ (Color Theme)';

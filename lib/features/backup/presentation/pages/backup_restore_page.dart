@@ -403,7 +403,9 @@ final class _BackupRestoreView extends StatelessWidget {
               if (state.lastExport != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 AppCard(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  color: context.glassTint(
+                    Theme.of(context).colorScheme.surfaceContainer,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

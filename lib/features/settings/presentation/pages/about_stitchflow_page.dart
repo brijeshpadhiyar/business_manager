@@ -106,7 +106,7 @@ final class AboutStitchFlowPage extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           AppCard(
-            color: colorScheme.surfaceContainer,
+            color: context.glassTint(colorScheme.surfaceContainer),
             elevated: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

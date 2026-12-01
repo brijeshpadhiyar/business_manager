@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -415,16 +418,29 @@ final class _GlobalSearchDialogState extends State<GlobalSearchDialog> {
         ),
       );
     }
+    // Same glass shell as AppDialog, so search matches every other dialog.
+    final tokens = context.surfaceTokens;
     return Dialog(
       alignment: const Alignment(0, -0.6),
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlBorder),
-      clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 640,
           maxHeight: size.height * 0.7,
         ),
-        child: content,
+        child: RepaintBoundary(
+          child: AppChromeGlass(
+            shadows: AppShadows.of(context).xl,
+            role: AppLiquidGlassRole.overlay,
+            fill: tokens.dialogGlassFill,
+            border: Border.all(color: tokens.glassBorder, width: 1.2),
+            borderRadius: AppRadius.xlBorder,
+            child: Material(type: MaterialType.transparency, child: content),
+          ),
+        ),
       ),
     );
   }

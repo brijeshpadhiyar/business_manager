@@ -626,7 +626,7 @@ final class _RateAndBillingPreviewCard extends StatelessWidget {
 
     return AppCard(
       elevated: false,
-      color: colorScheme.surfaceContainer,
+      color: context.glassTint(colorScheme.surfaceContainer),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -802,7 +802,7 @@ final class StockIssueStep4Card extends StatelessWidget {
         : null;
 
     return AppCard(
-      color: colorScheme.surfaceContainerLow,
+      color: context.glassTint(colorScheme.surfaceContainerLow),
       borderColor: canSubmit
           ? colorScheme.secondary.withValues(alpha: 0.55)
           : colorScheme.outlineVariant,

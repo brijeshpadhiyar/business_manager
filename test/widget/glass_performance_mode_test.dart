@@ -74,7 +74,7 @@ void main() {
     );
 
     testWidgets(
-      'Modern Glass enables BackdropFilter on full Hero AppCard and AppScaffold AppBar',
+      'Modern Glass blurs the full Hero AppCard but not the AppBar over the static canvas',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -95,12 +95,13 @@ void main() {
         final activeBlurs = tester
             .widgetList<BackdropFilter>(find.byType(BackdropFilter))
             .where((f) => f.enabled);
-        expect(activeBlurs, hasLength(2));
+        // Only the hero blurs: the standard AppBar has no content behind it.
+        expect(activeBlurs, hasLength(1));
       },
     );
 
     testWidgets(
-      'Liquid Aurora Glass disables LiquidGlass shader glare and uses clean BackdropFilter blur',
+      'Liquid Glass falls back to clean BackdropFilter blur under the test binding (hero only)',
       (tester) async {
         AppGlassQuality? resolvedQuality;
         await tester.pumpWidget(
@@ -128,7 +129,59 @@ void main() {
         final activeBlurs = tester
             .widgetList<BackdropFilter>(find.byType(BackdropFilter))
             .where((f) => f.enabled);
-        expect(activeBlurs, hasLength(2));
+        // Only the hero blurs: the standard AppBar has no content behind it.
+        expect(activeBlurs, hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'Collapsible header blurs only once collapsed (content scrolls under it)',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: AppScaffold(
+              scrollMode: AppScrollMode.collapsible,
+              header: const AppCollapsibleHeader(title: 'Lots'),
+              slivers: [
+                SliverList.builder(
+                  itemCount: 60,
+                  itemBuilder: (_, i) =>
+                      AppCard.listItem(child: Text('Lot $i')),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        bool headerBlurs() => tester
+            .widgetList<BackdropFilter>(find.byType(BackdropFilter))
+            .any((f) => f.enabled);
+
+        expect(headerBlurs(), isFalse);
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+        await tester.pumpAndSettle();
+
+        expect(headerBlurs(), isTrue);
+      },
+    );
+
+    testWidgets(
+      'Glass backdrop is static: no ticker keeps the frame loop busy',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark(surfaceStyle: AppSurfaceStyle.liquidAurora),
+            home: const AppScaffold(title: 'Idle', body: Text('Idle body')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Idle body'), findsOneWidget);
+        expect(tester.hasRunningAnimations, isFalse);
+        expect(tester.binding.hasScheduledFrame, isFalse);
       },
     );
 
@@ -146,7 +199,8 @@ void main() {
               slivers: [
                 SliverList.builder(
                   itemCount: 10,
-                  itemBuilder: (_, i) => AppCard.listItem(child: Text('Lot $i')),
+                  itemBuilder: (_, i) =>
+                      AppCard.listItem(child: Text('Lot $i')),
                 ),
               ],
             ),
@@ -199,43 +253,43 @@ void main() {
       },
     );
 
-    test(
-      'LotListCubit search/filter updates silently in place without flashing loading state after initial load',
-      () async {
-        final repo = _MockLotRepository();
-        const ts = 1700000000000;
-        const lotA = LotEntity(
-          id: 'l-1',
-          lotNumber: 'LOT-101',
-          status: LotStatus.active,
-          transactionAt: ts,
-          recordedAt: ts,
-          createdAt: ts,
-          updatedAt: ts,
-        );
-        when(
-          () => repo.getLots(searchQuery: any(named: 'searchQuery'), status: any(named: 'status')),
-        ).thenAnswer((_) async => const [lotA]);
+    test('LotListCubit search/filter updates silently in place without flashing loading state after initial load', () async {
+      final repo = _MockLotRepository();
+      const ts = 1700000000000;
+      const lotA = LotEntity(
+        id: 'l-1',
+        lotNumber: 'LOT-101',
+        status: LotStatus.active,
+        transactionAt: ts,
+        recordedAt: ts,
+        createdAt: ts,
+        updatedAt: ts,
+      );
+      when(
+        () => repo.getLots(
+          searchQuery: any(named: 'searchQuery'),
+          status: any(named: 'status'),
+        ),
+      ).thenAnswer((_) async => const [lotA]);
 
-        final cubit = LotListCubit(repo);
-        final statuses = <LotListStatus>[];
-        final sub = cubit.stream.listen((s) => statuses.add(s.status));
+      final cubit = LotListCubit(repo);
+      final statuses = <LotListStatus>[];
+      final sub = cubit.stream.listen((s) => statuses.add(s.status));
 
-        // First load transitions initial -> loading -> loaded
-        await cubit.loadLots();
-        await Future<void>.delayed(Duration.zero);
-        expect(statuses, [LotListStatus.loading, LotListStatus.loaded]);
+      // First load transitions initial -> loading -> loaded
+      await cubit.loadLots();
+      await Future<void>.delayed(Duration.zero);
+      expect(statuses, [LotListStatus.loading, LotListStatus.loaded]);
 
-        // Subsequent search updates silently without flashing LotListStatus.loading
-        statuses.clear();
-        await cubit.loadLots(searchQuery: '101');
-        await Future<void>.delayed(Duration.zero);
-        expect(statuses.contains(LotListStatus.loading), isFalse);
-        expect(cubit.state.status, LotListStatus.loaded);
+      // Subsequent search updates silently without flashing LotListStatus.loading
+      statuses.clear();
+      await cubit.loadLots(searchQuery: '101');
+      await Future<void>.delayed(Duration.zero);
+      expect(statuses.contains(LotListStatus.loading), isFalse);
+      expect(cubit.state.status, LotListStatus.loaded);
 
-        await sub.cancel();
-        await cubit.close();
-      },
-    );
+      await sub.cancel();
+      await cubit.close();
+    });
   });
 }

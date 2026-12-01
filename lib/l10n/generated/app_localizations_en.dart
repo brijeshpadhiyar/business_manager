@@ -4431,11 +4431,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Translucent frosted chrome & focal cards with smooth 120Hz lists';
 
   @override
-  String get appearanceSurfaceLiquidAurora => 'Liquid Aurora Glass';
+  String get appearanceSurfaceLiquidAurora => 'Liquid Glass';
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'Subtle single-hue ambient wash & frosted crystal surfaces';
+      'iOS-style glass that bends light at its edges. Full effect on iPhone, Android and Mac; a close lookalike on Windows and web';
 
   @override
   String get appearanceSurfaceClassicSolid => 'Classic Solid';
@@ -4443,6 +4443,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appearanceSurfaceClassicSolidDesc =>
       'High-contrast opaque cards with soft elevation';
+
+  @override
+  String get appearanceGlassQualityTitle => 'Glass quality';
+
+  @override
+  String get appearanceGlassQualityAuto => 'Auto (recommended)';
+
+  @override
+  String get appearanceGlassQualityAutoDesc =>
+      'Picks the best level for this device, and lowers it if scrolling starts to stutter';
+
+  @override
+  String get appearanceGlassQualityHigh => 'High';
+
+  @override
+  String get appearanceGlassQualityHighDesc =>
+      'Full blur and Liquid Glass on cards, bars and buttons. Best on fast phones';
+
+  @override
+  String get appearanceGlassQualityBalanced => 'Balanced';
+
+  @override
+  String get appearanceGlassQualityBalancedDesc =>
+      'Lighter blur on bars only. Smooth on most phones';
+
+  @override
+  String get appearanceGlassQualityPerformance => 'Performance';
+
+  @override
+  String get appearanceGlassQualityPerformanceDesc =>
+      'Glass look without blur. Smoothest scrolling and longest battery';
+
+  @override
+  String appearanceGlassQualityAutoNow(String level) {
+    return 'Now using: $level';
+  }
 
   @override
   String get appearanceColorPresetTitle => 'Color Theme';

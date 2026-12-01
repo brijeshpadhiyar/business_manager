@@ -10,6 +10,7 @@ import 'package:business_manager/features/reports/domain/entities/dashboard_repo
 import 'package:business_manager/features/reports/presentation/bloc/daily_summary_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -281,7 +282,9 @@ final class _DailySummaryView extends StatelessWidget {
 
                         // Current Live Pending Snapshot + Quick Actions
                         AppCard(
-                          color: Theme.of(context).colorScheme.surfaceContainer,
+                          color: context.glassTint(
+                            Theme.of(context).colorScheme.surfaceContainer,
+                          ),
                           elevated: false,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

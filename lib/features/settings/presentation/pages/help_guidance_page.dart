@@ -11,6 +11,7 @@ import 'package:business_manager/features/guidance/presentation/bloc/guide_state
 import 'package:business_manager/features/settings/domain/help_topics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Complete bilingual Interactive Training & User Guide Hub.
@@ -711,7 +712,7 @@ final class HelpTopicDetailPage extends StatelessWidget {
           AppCard(
             color: activeSegment == 0
                 ? colorScheme.primaryContainer.withValues(alpha: 0.55)
-                : colorScheme.surfaceContainer,
+                : context.glassTint(colorScheme.surfaceContainer),
             borderColor: activeSegment == 0 ? colorScheme.primary : null,
             elevated: false,
             child: Row(

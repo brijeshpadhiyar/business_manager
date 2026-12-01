@@ -146,8 +146,10 @@ class _AppEmptyVisualState extends State<AppEmptyVisual>
       }
       return;
     }
-    if (!_controller.isAnimating) {
-      _controller.repeat();
+    // Play a few loops, then rest on the last frame: an endless loop keeps
+    // the frame loop (and every glass surface on screen) busy while idle.
+    if (!_controller.isAnimating && _controller.value == 0.0) {
+      _controller.repeat(count: 3);
     }
   }
 

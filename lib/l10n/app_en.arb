@@ -1726,10 +1726,27 @@
   "appearanceSurfaceStyleTitle": "Surface Style",
   "appearanceSurfaceModernGlass": "Modern Frosted Glass",
   "appearanceSurfaceModernGlassDesc": "Translucent frosted chrome & focal cards with smooth 120Hz lists",
-  "appearanceSurfaceLiquidAurora": "Liquid Aurora Glass",
-  "appearanceSurfaceLiquidAuroraDesc": "Subtle single-hue ambient wash & frosted crystal surfaces",
+  "appearanceSurfaceLiquidAurora": "Liquid Glass",
+  "appearanceSurfaceLiquidAuroraDesc": "iOS-style glass that bends light at its edges. Full effect on iPhone, Android and Mac; a close lookalike on Windows and web",
   "appearanceSurfaceClassicSolid": "Classic Solid",
   "appearanceSurfaceClassicSolidDesc": "High-contrast opaque cards with soft elevation",
+  "appearanceGlassQualityTitle": "Glass quality",
+  "appearanceGlassQualityAuto": "Auto (recommended)",
+  "appearanceGlassQualityAutoDesc": "Picks the best level for this device, and lowers it if scrolling starts to stutter",
+  "appearanceGlassQualityHigh": "High",
+  "appearanceGlassQualityHighDesc": "Full blur and Liquid Glass on cards, bars and buttons. Best on fast phones",
+  "appearanceGlassQualityBalanced": "Balanced",
+  "appearanceGlassQualityBalancedDesc": "Lighter blur on bars only. Smooth on most phones",
+  "appearanceGlassQualityPerformance": "Performance",
+  "appearanceGlassQualityPerformanceDesc": "Glass look without blur. Smoothest scrolling and longest battery",
+  "appearanceGlassQualityAutoNow": "Now using: {level}",
+  "@appearanceGlassQualityAutoNow": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "appearanceColorPresetTitle": "Color Theme",
   "appearancePresetIndigoThread": "Indigo Thread",
   "appearancePresetEmeraldMint": "Emerald Mint",
