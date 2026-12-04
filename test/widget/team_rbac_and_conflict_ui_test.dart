@@ -25,6 +25,7 @@ import 'package:business_manager/features/team/domain/repositories/team_reposito
 import 'package:business_manager/features/team/presentation/pages/team_management_page.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:business_manager/core/widgets/app_confirm_changes.dart';
+import 'package:business_manager/core/widgets/app_dropdown.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -248,7 +249,7 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.edit));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DropdownButtonFormField<BusinessRole>));
+    await tester.tap(find.byType(AppDropdown<BusinessRole>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Manager / Supervisor').last);
     await tester.pumpAndSettle();

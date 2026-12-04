@@ -2,6 +2,7 @@ import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/widgets/app_icon_button.dart';
 import 'package:business_manager/core/widgets/app_status_badge.dart';
@@ -182,20 +183,12 @@ final class AppCollapsibleHeader {
           return RepaintBoundary(
             child: AppChromeGlass(
               backdropKey: backdropKey,
-              // Content only scrolls under a pinned header once it is fully
-              // collapsed; before that keep lightweight standard glass so
-              // expanding/collapsing stays 120Hz smooth with zero dark smear.
-              blurActive: collapseT >= 0.99,
-              forceStandard: collapseT < 0.99,
-              fill: Color.lerp(
-                tokens.navGlassFill.withValues(alpha: 0.65),
-                tokens.navGlassFill,
-                collapseT,
-              )!,
+              blurActive: true,
+              fill: tokens.navGlassFill,
               border: Border(
                 bottom: BorderSide(
                   color: tokens.navGlassBorder.withValues(
-                    alpha: 0.35 + (0.65 * collapseT),
+                    alpha: 0.45 + (0.55 * collapseT),
                   ),
                   width: 0.9,
                 ),
@@ -313,7 +306,6 @@ final class AppPinnedSliverHeader extends SliverPersistentHeaderDelegate {
       return AppChromeGlass(
         role: AppLiquidGlassRole.chrome,
         backdropKey: backdropKey,
-        forceStandard: true,
         fill: tokens.navGlassFill,
         border: Border(
           bottom: BorderSide(color: tokens.navGlassBorder, width: 0.8),
@@ -328,11 +320,14 @@ final class AppPinnedSliverHeader extends SliverPersistentHeaderDelegate {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.navGlassFill.withValues(
-          alpha: (tokens.navGlassFill.a + 0.14).clamp(0.0, 0.94),
+          alpha: (tokens.navGlassFill.a + 0.10).clamp(0.0, 0.95),
         ),
         border: Border(
           bottom: BorderSide(color: tokens.navGlassBorder, width: 0.8),
         ),
+        boxShadow: AppShadows.of(
+          context,
+        ).surfaceChrome(tokens.surfaceStyle, floating: false),
       ),
       child: inner,
     );

@@ -194,16 +194,16 @@ final class AppPresetPalette {
     secondaryOrbLight: Color(0xFF14B8A6),
     secondaryOrbDark: Color(0xFF2DD4BF),
     meshColorsLight: [
+      Color(0xFFE6ECFF),
+      Color(0xFFDDE5FF),
+      Color(0xFFE8F4F8),
       Color(0xFFF3F6FC),
-      Color(0xFFEEF2FD),
-      Color(0xFFF6F8FC),
-      Color(0xFFF5F7FC),
     ],
     meshColorsDark: [
-      Color(0xFF0B1020),
-      Color(0xFF101632),
-      Color(0xFF0D1328),
-      Color(0xFF0B1020),
+      Color(0xFF0B1024),
+      Color(0xFF1A2252),
+      Color(0xFF0E2338),
+      Color(0xFF0C1226),
     ],
   );
 
@@ -276,16 +276,16 @@ final class AppPresetPalette {
     secondaryOrbLight: Color(0xFF0EA5E9),
     secondaryOrbDark: Color(0xFF38BDF8),
     meshColorsLight: [
+      Color(0xFFE3F5EE),
+      Color(0xFFD6F0EA),
+      Color(0xFFE6F3FA),
       Color(0xFFF2FAF7),
-      Color(0xFFEDF7F3),
-      Color(0xFFF4F9F7),
-      Color(0xFFF4FBF8),
     ],
     meshColorsDark: [
-      Color(0xFF081312),
-      Color(0xFF0B1E1C),
-      Color(0xFF0C181C),
-      Color(0xFF081312),
+      Color(0xFF071312),
+      Color(0xFF0E2E2B),
+      Color(0xFF0C2233),
+      Color(0xFF081615),
     ],
   );
 
@@ -358,16 +358,16 @@ final class AppPresetPalette {
     secondaryOrbLight: AppColors.indigo500,
     secondaryOrbDark: AppColors.indigo400,
     meshColorsLight: [
+      Color(0xFFE1F2FA),
+      Color(0xFFD7ECFA),
+      Color(0xFFE6EBFA),
       Color(0xFFF1F8FD),
-      Color(0xFFECF5FC),
-      Color(0xFFF3F8FC),
-      Color(0xFFF4F9FD),
     ],
     meshColorsDark: [
       Color(0xFF08111E),
-      Color(0xFF0C1A2E),
-      Color(0xFF0B1426),
-      Color(0xFF08111E),
+      Color(0xFF0E2942),
+      Color(0xFF151C3D),
+      Color(0xFF091322),
     ],
   );
 
@@ -440,16 +440,16 @@ final class AppPresetPalette {
     secondaryOrbLight: AppColors.indigo500,
     secondaryOrbDark: AppColors.indigo400,
     meshColorsLight: [
-      Color(0xFFFCF8EE),
-      Color(0xFFFAF5E6),
+      Color(0xFFFAECDC),
+      Color(0xFFF7E4CE),
+      Color(0xFFECEBF8),
       Color(0xFFFAF7F2),
-      Color(0xFFFCF9F2),
     ],
     meshColorsDark: [
-      Color(0xFF141016),
-      Color(0xFF1D151B),
-      Color(0xFF16121E),
-      Color(0xFF141016),
+      Color(0xFF130F16),
+      Color(0xFF2B1B1D),
+      Color(0xFF191632),
+      Color(0xFF14101A),
     ],
   );
 }

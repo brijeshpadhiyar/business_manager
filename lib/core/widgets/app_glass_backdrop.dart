@@ -1,16 +1,13 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
-import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mesh/mesh.dart';
 
 /// Adaptive app canvas behind transparent Scaffolds:
-/// - `Classic Solid`: calm static vertical gradient.
-/// - `Modern Frosted Glass`: clean neutral dark/light canvas (no colored blobs).
-/// - `Liquid Glass`: subtle single-hue [OMeshGradient] wash (on supported
-///   platforms) with soft single-hue fallback, plus the screen's shared
-///   [AppLiquidGlassScope] layer.
+/// - `Modern Frosted Glass`: clean frosted gradient canvas with soft depth.
+/// - `Liquid Glass`: rich static [OMeshGradient] wash rendered once inside a
+///   [RepaintBoundary] so refractive `g1455` glass panels remain crisp at 120Hz.
 ///
 /// The canvas is always **static**: it is painted once inside a
 /// [RepaintBoundary] and then reused as a cached layer. An animated canvas
@@ -30,7 +27,6 @@ final class AppGlassBackdrop extends StatelessWidget {
     final quality = AppGlassQuality.resolve(context);
     final palette = context.themePresetPalette;
     final brightness = Theme.of(context).brightness;
-    final isGlass = quality.style != AppSurfaceStyle.classicSolid;
 
     final baseGradient = DecoratedBox(
       decoration: BoxDecoration(
@@ -49,10 +45,26 @@ final class AppGlassBackdrop extends StatelessWidget {
 
     Widget canvas = baseGradient;
 
-    final hasAnyOrb =
-        tokens.orbPrimary.a > 0.001 ||
-        tokens.orbSecondary.a > 0.001 ||
-        tokens.orbAccent.a > 0.001;
+    final orbLayers = <Widget>[
+      if (tokens.orbPrimary.a > 0.001)
+        Positioned(
+          top: -90,
+          left: -60,
+          child: _AmbientOrb(size: 340, color: tokens.orbPrimary),
+        ),
+      if (tokens.orbSecondary.a > 0.001)
+        Positioned(
+          top: 160,
+          right: -80,
+          child: _AmbientOrb(size: 300, color: tokens.orbSecondary),
+        ),
+      if (tokens.orbAccent.a > 0.001)
+        Positioned(
+          bottom: -100,
+          left: 40,
+          child: _AmbientOrb(size: 280, color: tokens.orbAccent),
+        ),
+    ];
 
     if (quality.enableMeshCanvas) {
       final meshColors = palette.meshColorsFor(brightness);
@@ -95,28 +107,15 @@ final class AppGlassBackdrop extends StatelessWidget {
               ],
             ),
           ),
+          ...orbLayers,
         ],
       );
-    } else if (isGlass && hasAnyOrb) {
+    } else if (orbLayers.isNotEmpty) {
       canvas = Stack(
         fit: StackFit.expand,
         children: [
           baseGradient,
-          Positioned(
-            top: -90,
-            left: -60,
-            child: _AmbientOrb(size: 320, color: tokens.orbPrimary),
-          ),
-          Positioned(
-            top: 140,
-            right: -80,
-            child: _AmbientOrb(size: 280, color: tokens.orbSecondary),
-          ),
-          Positioned(
-            bottom: -100,
-            left: 40,
-            child: _AmbientOrb(size: 260, color: tokens.orbAccent),
-          ),
+          ...orbLayers,
         ],
       );
     }

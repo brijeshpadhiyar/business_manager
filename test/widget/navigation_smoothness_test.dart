@@ -121,8 +121,8 @@ void main() {
     });
   });
 
-  group('Sheets do not blur while sliding', () {
-    testWidgets('bottom sheet blur turns on only once it has opened', (
+  group('Modal sheets keep full glass clarity without delayed blur fallbacks', () {
+    testWidgets('bottom sheet blurs cleanly on Modern Frosted Glass without delayed pop-in', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(400, 800));
@@ -158,7 +158,7 @@ void main() {
           )
           .any((f) => f.enabled);
 
-      expect(sheetBlurs(), isFalse, reason: 'no live blur while sliding');
+      expect(sheetBlurs(), isTrue);
       await tester.pumpAndSettle();
       expect(sheetBlurs(), isTrue);
     });

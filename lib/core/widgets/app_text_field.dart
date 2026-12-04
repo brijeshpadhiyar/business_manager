@@ -111,7 +111,7 @@ final class AppTextField extends StatelessWidget {
         helperText: helperText,
         errorText: errorText,
         suffixText: suffixText,
-        fillColor: liquid ? Colors.transparent : null,
+        fillColor: liquid ? Colors.transparent : context.surfaceTokens.inputGlassFill,
         counterText: showCounter ? null : '',
         prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
         suffixIcon: suffixIcon,
@@ -121,8 +121,6 @@ final class AppTextField extends StatelessWidget {
     return AppLiquidGlass(
       role: AppLiquidGlassRole.control,
       borderRadius: context.density.radiusMdBorder.topLeft.x,
-      fill: context.surfaceTokens.inputGlassFill,
-      isScrollable: Scrollable.maybeOf(context) != null,
       child: field,
     );
   }

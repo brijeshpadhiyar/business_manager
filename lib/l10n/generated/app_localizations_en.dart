@@ -4435,50 +4435,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls on every compatible system';
-
-  @override
-  String get appearanceSurfaceClassicSolid => 'Classic Solid';
-
-  @override
-  String get appearanceSurfaceClassicSolidDesc =>
-      'High-contrast opaque cards with soft elevation';
-
-  @override
-  String get appearanceGlassQualityTitle => 'Glass quality';
-
-  @override
-  String get appearanceGlassQualityAuto => 'Auto (recommended)';
-
-  @override
-  String get appearanceGlassQualityAutoDesc =>
-      'Runs Liquid Glass at high resolution across screens and controls, and tunes frosted mode for smooth scrolling';
-
-  @override
-  String get appearanceGlassQualityHigh => 'High';
-
-  @override
-  String get appearanceGlassQualityHighDesc =>
-      'High-resolution Liquid Glass and full blur across every screen, card, list and control';
-
-  @override
-  String get appearanceGlassQualityBalanced => 'Balanced';
-
-  @override
-  String get appearanceGlassQualityBalancedDesc =>
-      'Lightweight Liquid Glass shader across surfaces and bars for smooth performance';
-
-  @override
-  String get appearanceGlassQualityPerformance => 'Performance';
-
-  @override
-  String get appearanceGlassQualityPerformanceDesc =>
-      'Glass look without blur. Smoothest scrolling and longest battery';
-
-  @override
-  String appearanceGlassQualityAutoNow(String level) {
-    return 'Now using: $level';
-  }
+      'High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls';
 
   @override
   String get appearanceColorPresetTitle => 'Color Theme';

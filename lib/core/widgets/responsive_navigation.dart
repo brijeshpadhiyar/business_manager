@@ -212,7 +212,7 @@ final class StitchFlowBottomNav extends StatelessWidget {
           role: AppLiquidGlassRole.chrome,
           borderRadius: barHeight / 2,
           fill: tokens.navGlassFill,
-          shadows: isDark ? const [] : AppShadows.of(context).md,
+          shadows: AppShadows.of(context).surfaceChrome(tokens.surfaceStyle),
           glow: true,
           stretch: true,
           child: SizedBox(
@@ -261,8 +261,11 @@ final class StitchFlowBottomNav extends StatelessWidget {
 
     return RepaintBoundary(
       child: AppChromeGlass(
-        floatsOverContent: false,
+        floatsOverContent: true,
         fill: tokens.navGlassFill,
+        shadows: AppShadows.of(
+          context,
+        ).surfaceChrome(tokens.surfaceStyle, floating: true),
         border: Border(
           top: BorderSide(color: tokens.navGlassBorder, width: 1.0),
         ),
@@ -466,6 +469,9 @@ final class StitchFlowSideNav extends StatelessWidget {
                   floatsOverContent: false,
                   enabled: !isHidden,
                   fill: tokens.navGlassFill,
+                  shadows: AppShadows.of(
+                    context,
+                  ).surfaceChrome(tokens.surfaceStyle, floating: false),
                   border: Border(
                     right: BorderSide(color: tokens.navGlassBorder, width: 0.9),
                   ),
@@ -1215,8 +1221,11 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
       title: customTitle ?? (showTitle ? _brandTitle(context) : null),
       actions: actionsOverride ?? widget.actions,
       flexibleSpace: AppChromeGlass(
-        floatsOverContent: false,
+        floatsOverContent: true,
         fill: tokens.navGlassFill,
+        shadows: AppShadows.of(
+          context,
+        ).surfaceChrome(tokens.surfaceStyle, floating: true),
         border: Border(
           bottom: BorderSide(color: tokens.navGlassBorder, width: 0.9),
         ),

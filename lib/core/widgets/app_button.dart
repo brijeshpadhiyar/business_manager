@@ -2,6 +2,7 @@ import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/widgets/app_icon_pop.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
@@ -116,8 +117,7 @@ final class AppButton extends StatelessWidget {
           shape: shape,
           backgroundColor: liquid ? Colors.transparent : null,
           foregroundColor: liquid ? colorScheme.onPrimary : null,
-          elevation: liquid ? 0 : 2,
-          shadowColor: colorScheme.primary.withValues(alpha: 0.28),
+          elevation: 0,
           tapTargetSize: tapTarget,
         ),
         child: content,
@@ -138,6 +138,7 @@ final class AppButton extends StatelessWidget {
               : colorScheme.secondaryContainer.withValues(
                   alpha: isDark ? 0.72 : 0.82,
                 ),
+          elevation: 0,
           tapTargetSize: tapTarget,
         ),
         child: content,
@@ -151,7 +152,7 @@ final class AppButton extends StatelessWidget {
           shape: shape,
           side: liquid
               ? BorderSide.none
-              : BorderSide(color: Theme.of(context).colorScheme.outline),
+              : BorderSide(color: tokens.glassBorder),
           foregroundColor: foregroundColor,
           tapTargetSize: tapTarget,
         ),
@@ -164,7 +165,7 @@ final class AppButton extends StatelessWidget {
           padding: padding,
           shape: shape,
           tapTargetSize: tapTarget,
-          elevation: liquid ? 0 : null,
+          elevation: 0,
           backgroundColor: liquid ? Colors.transparent : colorScheme.error,
           foregroundColor: colorScheme.onError,
         ),
@@ -183,28 +184,50 @@ final class AppButton extends StatelessWidget {
       ),
     };
 
+    final appShadows = AppShadows.of(context);
+    final List<BoxShadow> buttonShadows = effectiveOnPressed == null
+        ? const []
+        : switch (variant) {
+            AppButtonVariant.primary => appShadows.brandGlow,
+            AppButtonVariant.destructive => appShadows.sm,
+            AppButtonVariant.secondary || AppButtonVariant.outlined =>
+              appShadows.surfaceControl(tokens.surfaceStyle),
+            AppButtonVariant.text => const [],
+          };
+
     if (liquid) {
+      final bool hasSemanticFill =
+          variant == AppButtonVariant.primary ||
+          variant == AppButtonVariant.destructive ||
+          variant == AppButtonVariant.secondary;
       final fill = switch (variant) {
         AppButtonVariant.primary =>
           effectiveOnPressed != null
-              ? colorScheme.primary.withValues(alpha: 0.82)
+              ? colorScheme.primary.withValues(alpha: 0.76)
               : colorScheme.onSurface.withValues(alpha: 0.14),
         AppButtonVariant.secondary => colorScheme.secondaryContainer.withValues(
-          alpha: isDark ? 0.72 : 0.82,
+          alpha: isDark ? 0.50 : 0.62,
         ),
         AppButtonVariant.destructive =>
           effectiveOnPressed != null
-              ? colorScheme.error.withValues(alpha: 0.82)
+              ? colorScheme.error.withValues(alpha: 0.76)
               : colorScheme.onSurface.withValues(alpha: 0.14),
-        AppButtonVariant.outlined || AppButtonVariant.text => tokens.glassFill,
+        AppButtonVariant.outlined || AppButtonVariant.text => null,
       };
       button = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         borderRadius: d.radiusMdBorder.topLeft.x,
-        fill: fill,
-        isScrollable: Scrollable.maybeOf(context) != null,
-        glow: true,
-        stretch: true,
+        fill: hasSemanticFill ? fill : null,
+        border: Border.all(color: tokens.glassBorder),
+        shadows: buttonShadows,
+        child: button,
+      );
+    } else if (buttonShadows.isNotEmpty) {
+      button = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: d.radiusMdBorder,
+          boxShadow: buttonShadows,
+        ),
         child: button,
       );
     }

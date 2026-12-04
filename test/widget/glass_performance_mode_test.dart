@@ -6,6 +6,7 @@ import 'package:business_manager/features/lots/domain/entities/lot_entities.dart
 import 'package:business_manager/features/lots/domain/repositories/lot_repository.dart';
 import 'package:business_manager/features/lots/presentation/bloc/lot_list_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:g1455/g1455.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -48,33 +49,7 @@ void main() {
     );
 
     testWidgets(
-      'Classic Solid disables BackdropFilter on full Hero AppCard and AppScaffold AppBar',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.dark(surfaceStyle: AppSurfaceStyle.classicSolid),
-            home: const AppScaffold(
-              title: 'Dashboard',
-              body: AppCard(
-                glassStyle: AppGlassStyle.full,
-                blurSigma: 12,
-                child: Text('Hero Banner'),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Hero Banner'), findsOneWidget);
-        final activeBlurs = tester
-            .widgetList<BackdropFilter>(find.byType(BackdropFilter))
-            .where((f) => f.enabled);
-        expect(activeBlurs, isEmpty);
-      },
-    );
-
-    testWidgets(
-      'Modern Glass blurs the full Hero AppCard but not the AppBar over the static canvas',
+      'Modern Glass blurs the full Hero AppCard and floating AppBar',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -95,47 +70,52 @@ void main() {
         final activeBlurs = tester
             .widgetList<BackdropFilter>(find.byType(BackdropFilter))
             .where((f) => f.enabled);
-        // Only the hero blurs: the standard AppBar has no content behind it.
-        expect(activeBlurs, hasLength(1));
+        expect(activeBlurs, hasLength(2));
       },
     );
 
     testWidgets(
-      'Liquid Glass falls back to clean BackdropFilter blur under the test binding (hero only)',
+      'Liquid Glass runs natively with g1455 GlassSurface and zero BackdropFilter fallbacks',
       (tester) async {
         AppGlassQuality? resolvedQuality;
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.dark(surfaceStyle: AppSurfaceStyle.liquidAurora),
-            home: AppScaffold(
-              title: 'Dashboard',
-              body: Builder(
-                builder: (context) {
-                  resolvedQuality = AppGlassQuality.resolve(context);
-                  return const AppCard(
-                    glassStyle: AppGlassStyle.full,
-                    blurSigma: 12,
-                    child: Text('Aurora Hero'),
-                  );
-                },
+            home: GlassHost(
+              tier: AppGlassQuality.hostTierFor(AppSurfaceStyle.liquidAurora),
+              resolution: AppGlassQuality.hostResolutionFor(
+                AppSurfaceStyle.liquidAurora,
+              ),
+              child: AppScaffold(
+                title: 'Dashboard',
+                body: Builder(
+                  builder: (context) {
+                    resolvedQuality = AppGlassQuality.resolve(context);
+                    return const AppCard(
+                      glassStyle: AppGlassStyle.full,
+                      blurSigma: 12,
+                      child: Text('Aurora Hero'),
+                    );
+                  },
+                ),
               ),
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         expect(find.text('Aurora Hero'), findsOneWidget);
-        expect(resolvedQuality?.enableLiquidShader, isFalse);
+        expect(resolvedQuality?.enableLiquidShader, isTrue);
+        expect(find.byType(GlassSurface), findsWidgets);
         final activeBlurs = tester
             .widgetList<BackdropFilter>(find.byType(BackdropFilter))
             .where((f) => f.enabled);
-        // Only the hero blurs: the standard AppBar has no content behind it.
-        expect(activeBlurs, hasLength(1));
+        expect(activeBlurs, isEmpty);
       },
     );
 
     testWidgets(
-      'Collapsible header blurs only once collapsed (content scrolls under it)',
+      'Collapsible header stays blurred smoothly across scroll states in Modern Glass',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -159,7 +139,7 @@ void main() {
             .widgetList<BackdropFilter>(find.byType(BackdropFilter))
             .any((f) => f.enabled);
 
-        expect(headerBlurs(), isFalse);
+        expect(headerBlurs(), isTrue);
 
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
         await tester.pumpAndSettle();

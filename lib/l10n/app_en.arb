@@ -1727,26 +1727,7 @@
   "appearanceSurfaceModernGlass": "Modern Frosted Glass",
   "appearanceSurfaceModernGlassDesc": "Translucent frosted chrome & focal cards with smooth 120Hz lists",
   "appearanceSurfaceLiquidAurora": "Liquid Glass",
-  "appearanceSurfaceLiquidAuroraDesc": "High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls on every compatible system",
-  "appearanceSurfaceClassicSolid": "Classic Solid",
-  "appearanceSurfaceClassicSolidDesc": "High-contrast opaque cards with soft elevation",
-  "appearanceGlassQualityTitle": "Glass quality",
-  "appearanceGlassQualityAuto": "Auto (recommended)",
-  "appearanceGlassQualityAutoDesc": "Runs Liquid Glass at high resolution across screens and controls, and tunes frosted mode for smooth scrolling",
-  "appearanceGlassQualityHigh": "High",
-  "appearanceGlassQualityHighDesc": "High-resolution Liquid Glass and full blur across every screen, card, list and control",
-  "appearanceGlassQualityBalanced": "Balanced",
-  "appearanceGlassQualityBalancedDesc": "Lightweight Liquid Glass shader across surfaces and bars for smooth performance",
-  "appearanceGlassQualityPerformance": "Performance",
-  "appearanceGlassQualityPerformanceDesc": "Glass look without blur. Smoothest scrolling and longest battery",
-  "appearanceGlassQualityAutoNow": "Now using: {level}",
-  "@appearanceGlassQualityAutoNow": {
-    "placeholders": {
-      "level": {
-        "type": "String"
-      }
-    }
-  },
+  "appearanceSurfaceLiquidAuroraDesc": "High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls",
   "appearanceColorPresetTitle": "Color Theme",
   "appearancePresetIndigoThread": "Indigo Thread",
   "appearancePresetEmeraldMint": "Emerald Mint",

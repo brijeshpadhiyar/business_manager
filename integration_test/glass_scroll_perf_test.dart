@@ -1,5 +1,5 @@
 // Glass scroll benchmark. Measures real frame build/raster times while a
-// collapsible glass list scrolls, for each surface style and glass tier.
+// collapsible glass list scrolls in Modern Frosted Glass and Liquid Glass.
 //
 // Run on a real device in profile mode (debug numbers are meaningless):
 //   flutter drive --profile --flavor dev \
@@ -9,18 +9,26 @@
 // Results land in build/glass_scroll_*.json. At 120Hz the
 // frame budget is 8.3 ms: compare `90th_percentile_frame_rasterizer_time_millis`
 // and `missed_frame_rasterizer_budget_count` between runs.
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
-import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:g1455/g1455.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _benchmarkApp(AppSurfaceStyle style, AppGlassTier tier) {
+Widget _benchmarkApp(AppSurfaceStyle style) {
   return MaterialApp(
     theme: AppTheme.light(surfaceStyle: style),
-    builder: (context, child) => AppGlassTierScope(tier: tier, child: child!),
+    builder: (context, child) => GlassHost(
+      tier: AppGlassQuality.hostTierFor(style),
+      resolution: AppGlassQuality.hostResolutionFor(style),
+      shadowFilter: style == AppSurfaceStyle.liquidAurora
+          ? ShadowFilter()
+          : null,
+      child: child!,
+    ),
     home: AppScaffold(
       scrollMode: AppScrollMode.collapsible,
       header: const AppCollapsibleHeader(
@@ -53,16 +61,14 @@ Widget _benchmarkApp(AppSurfaceStyle style, AppGlassTier tier) {
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  final cases = <(String, AppSurfaceStyle, AppGlassTier)>[
-    ('modern_high', AppSurfaceStyle.modernGlass, AppGlassTier.high),
-    ('liquid_high', AppSurfaceStyle.liquidAurora, AppGlassTier.high),
-    ('liquid_balanced', AppSurfaceStyle.liquidAurora, AppGlassTier.balanced),
-    ('classic', AppSurfaceStyle.classicSolid, AppGlassTier.high),
+  final cases = <(String, AppSurfaceStyle)>[
+    ('modern_glass', AppSurfaceStyle.modernGlass),
+    ('liquid_glass', AppSurfaceStyle.liquidAurora),
   ];
 
-  for (final (name, style, tier) in cases) {
+  for (final (name, style) in cases) {
     testWidgets('glass scroll: $name', (tester) async {
-      await tester.pumpWidget(_benchmarkApp(style, tier));
+      await tester.pumpWidget(_benchmarkApp(style));
       await tester.pumpAndSettle();
       final list = find.byType(CustomScrollView);
 

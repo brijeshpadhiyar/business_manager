@@ -2,6 +2,7 @@ import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/widgets/app_chip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -45,30 +46,25 @@ final class _AppCollapsibleFiltersState extends State<AppCollapsibleFilters> {
     if (!compact) return widget.child;
     final d = context.density;
 
-    final l10n = context.l10n;
+    final l10n = context.l10nOrNull;
     final label =
         widget.label ??
         (widget.activeCount > 0
-            ? l10n.uxFiltersActive(widget.activeCount)
-            : l10n.uxFilters);
+            ? (l10n?.uxFiltersActive(widget.activeCount) ??
+                  'Filters (${widget.activeCount})')
+            : (l10n?.uxFilters ?? 'Filters'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FilterChip(
-            visualDensity: d.isCompact ? VisualDensity.compact : null,
-            materialTapTargetSize: d.isCompact
-                ? MaterialTapTargetSize.shrinkWrap
-                : null,
-            avatar: Icon(
-              _expanded
-                  ? AppIcons.expandLess
-                  : (widget.icon ?? AppIcons.filter),
-              size: d.iconSm + 2,
-            ),
-            label: Text(label),
+          child: AppChip.filter(
+            dense: d.isCompact,
+            icon: _expanded
+                ? AppIcons.expandLess
+                : (widget.icon ?? AppIcons.filter),
+            label: label,
             selected: _expanded || widget.activeCount > 0,
             onSelected: (_) => setState(() => _expanded = !_expanded),
           ),

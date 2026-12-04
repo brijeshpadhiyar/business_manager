@@ -30,8 +30,12 @@ void main() {
           AppSurfaceStyle.modernGlass,
         );
         expect(
+          AppSurfaceStyle.values,
+          equals([AppSurfaceStyle.modernGlass, AppSurfaceStyle.liquidAurora]),
+        );
+        expect(
           AppTheme.light(
-            surfaceStyle: AppSurfaceStyle.classicSolid,
+            surfaceStyle: AppSurfaceStyle.liquidAurora,
             preset: AppThemePreset.emeraldMint,
           ).extension<AppSurfaceTokens>()?.preset,
           AppThemePreset.emeraldMint,
@@ -40,7 +44,7 @@ void main() {
     );
 
     test(
-      'Modern Frosted Glass and Liquid Aurora Glass use glare-free uniform fills without multi-color backdrop blobs',
+      'Modern Frosted Glass and Liquid Aurora Glass expose calibrated surface tokens',
       () {
         for (final brightness in [Brightness.light, Brightness.dark]) {
           for (final preset in AppThemePreset.values) {
@@ -49,24 +53,25 @@ void main() {
               style: AppSurfaceStyle.modernGlass,
               preset: preset,
             );
-            expect(modern.glassHighlightTop, modern.glassFill);
-            expect(modern.glassHighlightBottom, modern.glassFill);
-            expect(modern.orbPrimary.a, 0);
-            expect(modern.orbSecondary.a, 0);
-            expect(modern.orbAccent.a, 0);
-            expect(modern.backdropTop, modern.backdropMid);
-            expect(modern.backdropBottom, modern.backdropMid);
+            expect(modern.glassHighlightTop, isNot(modern.glassFill));
+            expect(modern.orbPrimary.a, greaterThan(0));
+            expect(modern.orbSecondary.a, greaterThan(0));
+            expect(modern.backdropTop, isNot(modern.backdropBottom));
+            expect(modern.glassFillStrong.a, greaterThanOrEqualTo(0.90));
+            expect(modern.dialogGlassFill.a, greaterThanOrEqualTo(0.90));
 
             final aurora = AppSurfaceTokens.resolve(
               brightness: brightness,
               style: AppSurfaceStyle.liquidAurora,
               preset: preset,
             );
-            expect(aurora.glassHighlightTop, aurora.glassFill);
-            expect(aurora.glassHighlightBottom, aurora.glassFill);
+            expect(aurora.glassHighlightTop, isNot(aurora.glassFill));
             expect(aurora.orbPrimary.a, greaterThan(0));
-            expect(aurora.orbSecondary.a, 0);
-            expect(aurora.orbAccent.a, 0);
+            expect(aurora.orbSecondary.a, greaterThan(0));
+            expect(aurora.orbAccent.a, greaterThan(0));
+            expect(aurora.glassFill.a, lessThanOrEqualTo(0.45));
+            expect(aurora.glassFillStrong.a, greaterThanOrEqualTo(0.85));
+            expect(aurora.dialogGlassFill.a, greaterThanOrEqualTo(0.80));
           }
         }
       },
@@ -87,6 +92,15 @@ void main() {
       expect(cubit.state.preference.themeMode, ThemeMode.system);
       expect(cubit.state.surfaceStyle, AppSurfaceStyle.modernGlass);
       expect(cubit.state.preset, AppThemePreset.indigoThread);
+    });
+
+    test('migrates legacy classic_solid preference safely to modernGlass', () async {
+      SharedPreferences.setMockInitialValues({
+        'app_surface_style': 'classic_solid',
+      });
+      final legacyPrefs = await SharedPreferences.getInstance();
+      final cubit = ThemeCubit(legacyPrefs);
+      expect(cubit.state.surfaceStyle, AppSurfaceStyle.modernGlass);
     });
 
     blocTest<ThemeCubit, ThemeState>(
@@ -113,7 +127,7 @@ void main() {
       act: (cubit) async {
         await cubit.setSurfaceStyle(AppSurfaceStyle.liquidAurora);
         await cubit.setPreset(AppThemePreset.emeraldMint);
-        await cubit.setSurfaceStyle(AppSurfaceStyle.classicSolid);
+        await cubit.setSurfaceStyle(AppSurfaceStyle.modernGlass);
       },
       expect: () => const [
         ThemeState(surfaceStyle: AppSurfaceStyle.liquidAurora),
@@ -122,12 +136,12 @@ void main() {
           preset: AppThemePreset.emeraldMint,
         ),
         ThemeState(
-          surfaceStyle: AppSurfaceStyle.classicSolid,
+          surfaceStyle: AppSurfaceStyle.modernGlass,
           preset: AppThemePreset.emeraldMint,
         ),
       ],
       verify: (_) {
-        expect(prefs.getString('app_surface_style'), 'classic_solid');
+        expect(prefs.getString('app_surface_style'), 'modern_glass');
         expect(prefs.getString('app_theme_preset'), 'emerald_mint');
       },
     );
@@ -139,12 +153,10 @@ void main() {
         'app_theme_preset': 'midnight_cyan',
       });
       final restoredPrefs = await SharedPreferences.getInstance();
-      final restoredCubit = ThemeCubit(restoredPrefs);
-
-      expect(restoredCubit.state.preference, AppThemePreference.dark);
-      expect(restoredCubit.state.preference.themeMode, ThemeMode.dark);
-      expect(restoredCubit.state.surfaceStyle, AppSurfaceStyle.liquidAurora);
-      expect(restoredCubit.state.preset, AppThemePreset.midnightCyan);
+      final cubit = ThemeCubit(restoredPrefs);
+      expect(cubit.state.preference, AppThemePreference.dark);
+      expect(cubit.state.surfaceStyle, AppSurfaceStyle.liquidAurora);
+      expect(cubit.state.preset, AppThemePreset.midnightCyan);
     });
   });
 }

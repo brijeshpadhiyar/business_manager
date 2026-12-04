@@ -5,6 +5,7 @@ import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
 import 'package:business_manager/core/widgets/app_heading.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
@@ -73,6 +74,9 @@ final class AppBottomSheet {
                 child: AppChromeGlass(
                   role: AppLiquidGlassRole.overlay,
                   fill: tokens.dialogGlassFill,
+                  shadows: AppShadows.of(
+                    dialogContext,
+                  ).surfaceOverlay(tokens.surfaceStyle),
                   border: Border.all(color: tokens.glassBorder, width: 1.2),
                   borderRadius: d.radiusXlBorder,
                   child: Padding(
@@ -145,6 +149,9 @@ final class AppBottomSheet {
           child: AppChromeGlass(
             role: AppLiquidGlassRole.overlay,
             fill: tokens.dialogGlassFill,
+            shadows: AppShadows.of(
+              sheetContext,
+            ).surfaceOverlay(tokens.surfaceStyle),
             border: Border(
               top: BorderSide(color: tokens.glassBorder, width: 1.3),
               left: BorderSide(color: tokens.glassBorder, width: 0.6),

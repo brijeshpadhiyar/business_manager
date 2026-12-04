@@ -1,6 +1,4 @@
 import 'package:business_manager/core/design_system/app_density.dart';
-import 'package:business_manager/core/design_system/app_motion.dart';
-import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/widgets/app_glass_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,79 +73,31 @@ final class AppCard extends StatelessWidget {
     final resolvedPadding = padding ?? d.cardPadding;
     final resolvedRadius = borderRadius ?? d.radiusLgBorder;
 
-    if (isGlass) {
-      final glass = AppGlassSurface(
-        padding: resolvedPadding,
-        borderRadius: resolvedRadius,
-        blurSigma: blurSigma,
-        glassStyle: glassStyle,
-        tintColor: color,
-        borderColor: borderColor,
-        gradient: gradient,
-        elevated: elevated,
-        onTap: onTap,
-        enablePressScale: enablePressScale,
-        backdropKey: backdropKey,
-        isolateRepaintBoundary: _isListItem,
-        allowLiquidShape: true,
-        isListItem: _isListItem,
-        child: child,
-      );
-      if (semanticLabel != null || onTap != null) {
-        return Semantics(
-          container: true,
-          label: semanticLabel,
-          button: onTap != null,
-          child: glass,
-        );
-      }
-      return glass;
-    }
-
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    Widget surface = Container(
-      decoration: BoxDecoration(
-        color: gradient == null
-            ? (color ??
-                  (isDark
-                      ? colorScheme.surfaceContainerLow
-                      : colorScheme.surfaceContainerLowest))
-            : null,
-        gradient: gradient,
-        borderRadius: resolvedRadius,
-        border: Border.all(
-          color: borderColor ?? colorScheme.outlineVariant,
-          width: 1,
-        ),
-        boxShadow: elevated ? AppShadows.of(context).sm : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: resolvedRadius,
-        clipBehavior: Clip.antiAlias,
-        child: onTap != null
-            ? InkWell(
-                onTap: onTap,
-                borderRadius: resolvedRadius,
-                child: Padding(padding: resolvedPadding, child: child),
-              )
-            : Padding(padding: resolvedPadding, child: child),
-      ),
+    final glass = AppGlassSurface(
+      padding: resolvedPadding,
+      borderRadius: resolvedRadius,
+      blurSigma: blurSigma,
+      glassStyle: glassStyle,
+      tintColor: color,
+      borderColor: borderColor,
+      gradient: gradient,
+      elevated: elevated,
+      onTap: onTap,
+      enablePressScale: enablePressScale,
+      backdropKey: backdropKey,
+      isolateRepaintBoundary: _isListItem,
+      allowLiquidShape: true,
+      isListItem: _isListItem,
+      child: child,
     );
-
-    if (onTap != null) {
-      surface = AppPressable(pressedScale: 0.982, child: surface);
-    }
-
-    if (semanticLabel != null) {
+    if (semanticLabel != null || onTap != null) {
       return Semantics(
+        container: true,
         label: semanticLabel,
         button: onTap != null,
-        child: surface,
+        child: glass,
       );
     }
-    return surface;
+    return glass;
   }
 }

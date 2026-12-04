@@ -53,7 +53,7 @@ abstract final class AppSelectStyle {
       hintText: hint,
       errorText: errorText,
       enabled: enabled,
-      fillColor: liquid ? Colors.transparent : null,
+      fillColor: liquid ? Colors.transparent : context.surfaceTokens.inputGlassFill,
     );
   }
 
@@ -62,8 +62,6 @@ abstract final class AppSelectStyle {
     return AppLiquidGlass(
       role: AppLiquidGlassRole.control,
       borderRadius: context.density.radiusMdBorder.topLeft.x,
-      fill: context.surfaceTokens.inputGlassFill,
-      isScrollable: Scrollable.maybeOf(context) != null,
       child: child,
     );
   }
@@ -72,9 +70,6 @@ abstract final class AppSelectStyle {
     AppSelectPresentation resolved,
   ) {
     return (context, popupWidget) {
-      if (!AppGlassQuality.resolve(context).enableLiquidShader) {
-        return popupWidget;
-      }
       final tokens = context.surfaceTokens;
       final d = context.density;
       final radius = switch (resolved) {
@@ -84,11 +79,20 @@ abstract final class AppSelectStyle {
         AppSelectPresentation.dialog => d.radiusXlBorder,
         _ => d.radiusLgBorder,
       };
+      final border = switch (resolved) {
+        AppSelectPresentation.bottomSheet => Border(
+          top: BorderSide(color: tokens.glassBorder, width: 1.3),
+          left: BorderSide(color: tokens.glassBorder, width: 0.6),
+          right: BorderSide(color: tokens.glassBorder, width: 0.6),
+        ),
+        _ => Border.all(color: tokens.glassBorder, width: 1.2),
+      };
       return AppChromeGlass(
         role: AppLiquidGlassRole.overlay,
         fill: tokens.dialogGlassFill,
         borderRadius: radius,
-        shadows: AppShadows.of(context).lg,
+        border: border,
+        shadows: AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle),
         child: popupWidget,
       );
     };
@@ -112,27 +116,21 @@ abstract final class AppSelectStyle {
   // Classic). They sit over content without a blur, so they use the
   // strongest fill to stay readable.
   static MenuProps menu(BuildContext context) {
-    final tokens = context.surfaceTokens;
     final d = context.density;
-    final liquid = AppGlassQuality.resolve(context).enableLiquidShader;
     return MenuProps(
-      backgroundColor: liquid ? Colors.transparent : tokens.glassFillStrong,
-      elevation: liquid ? 0 : 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: d.radiusLgBorder,
-        side: liquid ? BorderSide.none : BorderSide(color: tokens.glassBorder),
-      ),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.only(top: d.xs),
     );
   }
 
   static ModalBottomSheetProps sheet(BuildContext context) {
-    final tokens = context.surfaceTokens;
     final d = context.density;
     final liquid = AppGlassQuality.resolve(context).enableLiquidShader;
     return ModalBottomSheetProps(
-      backgroundColor: liquid ? Colors.transparent : tokens.dialogGlassFill,
+      backgroundColor: Colors.transparent,
       showDragHandle: !liquid,
       useSafeArea: true,
       isScrollControlled: true,
@@ -144,16 +142,11 @@ abstract final class AppSelectStyle {
   }
 
   static DialogProps dialog(BuildContext context) {
-    final tokens = context.surfaceTokens;
     final d = context.density;
-    final liquid = AppGlassQuality.resolve(context).enableLiquidShader;
     return DialogProps(
-      backgroundColor: liquid ? Colors.transparent : tokens.dialogGlassFill,
+      backgroundColor: Colors.transparent,
       barrierDismissible: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: d.radiusXlBorder,
-        side: liquid ? BorderSide.none : BorderSide(color: tokens.glassBorder),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: d.radiusXlBorder),
       clipBehavior: Clip.antiAlias,
     );
   }

@@ -750,6 +750,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.7.1"
+  g1455:
+    dependency: "direct main"
+    description:
+      name: g1455
+      sha256: f7e3bfa551b20c9207874d1c5cf24336c57f2551c854e5262bc798a7e43209f1
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.0"
   get_it:
     dependency: "direct main"
     description:
@@ -1059,14 +1067,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
-  liquid_glass_widgets:
-    dependency: "direct main"
-    description:
-      name: liquid_glass_widgets
-      sha256: d344fe1a71b405a31efd121ed42853e78fbc2d84f7dfc203c1f28034a47c9ba0
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.25.2"
   listen:
     dependency: transitive
     description:
@@ -1908,10 +1908,10 @@ packages:
     dependency: transitive
     description:
       name: xml
-      sha256: "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb"
+      sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.2.0"
   xxh3:
     dependency: transitive
     description:

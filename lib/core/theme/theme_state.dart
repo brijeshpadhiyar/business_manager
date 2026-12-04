@@ -27,23 +27,21 @@ enum AppThemePreference {
   }
 }
 
-/// Persisted surface rendering style for StitchFlow's adaptive glass system.
+/// Persisted surface rendering style for StitchFlow's glass system.
 enum AppSurfaceStyle {
-  /// Frosted translucent chrome & hero panels with crisp 1px specular borders.
+  /// Frosted translucent chrome & panels with crisp 1px specular borders and
+  /// layered optical shadows.
   modernGlass('modern_glass'),
 
-  /// Animated shader mesh backdrop + GPU liquid glass refraction on supported
-  /// platforms with graceful frosted-glass fallback on desktop/web.
-  liquidAurora('liquid_aurora'),
-
-  /// Opaque v1.4 soft-elevation surfaces (zero backdrop blur).
-  classicSolid('classic_solid');
+  /// True iOS-style refractive Liquid Glass powered by `g1455` (`GlassHost` +
+  /// `GlassSurface` + `GlassScrollEdge`) over a cached aurora mesh canvas.
+  liquidAurora('liquid_aurora');
 
   const AppSurfaceStyle(this.storageKey);
 
   final String storageKey;
 
-  bool get isGlass => this != AppSurfaceStyle.classicSolid;
+  bool get isLiquid => this == AppSurfaceStyle.liquidAurora;
 
   static AppSurfaceStyle fromStorageKey(String? raw) {
     return AppSurfaceStyle.values.firstWhere(

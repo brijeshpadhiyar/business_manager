@@ -1,10 +1,11 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
@@ -23,9 +24,9 @@ enum AppChipVariant {
   input,
 }
 
-/// The single chip used across the app. Uses [GlassToggle.button] and
-/// [GlassButton.custom] from `liquid_glass_widgets` when Liquid Glass is
-/// active, and Material 3 chips for Modern Frosted Glass / Classic Solid.
+/// The single chip used across the app. Renders via [AppLiquidGlass] (`g1455`)
+/// when Liquid Glass is active, and Material 3 chips for Modern Frosted Glass /
+/// Classic Solid.
 final class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -150,45 +151,79 @@ final class AppChip extends StatelessWidget {
         ],
       );
 
-      final controlQuality = quality.glassQualityFor(
-        role: AppLiquidGlassRole.control,
-        isScrollable: Scrollable.maybeOf(context) != null,
+      final tokens = context.surfaceTokens;
+      final bool isSelected =
+          (variant == AppChipVariant.choice ||
+              variant == AppChipVariant.filter) &&
+          selected;
+      final Color fgColor = !enabled
+          ? colorScheme.onSurface.withValues(alpha: 0.38)
+          : (isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurface);
+      final Color fill = !enabled
+          ? colorScheme.onSurface.withValues(alpha: 0.08)
+          : (isSelected
+                ? colorScheme.primaryContainer.withValues(
+                    alpha: colorScheme.brightness == Brightness.dark
+                        ? 0.48
+                        : 0.62,
+                  )
+                : tokens.inputGlassFill);
+      final BoxBorder pillBorder = Border.all(
+        color: isSelected
+            ? colorScheme.primary.withValues(alpha: 0.50)
+            : tokens.glassBorder,
+        width: isSelected ? 1.1 : 0.9,
       );
-      Widget glassChip;
-      if (variant == AppChipVariant.choice ||
-          variant == AppChipVariant.filter) {
-        glassChip = GlassToggle.button(
-          value: selected,
-          onChanged: enabled ? (onSelected ?? (_) {}) : null,
-          activeColor: colorScheme.primary,
-          quality: controlQuality,
-          minHeight: useDense ? 30.0 : 34.0,
-          padding: EdgeInsets.symmetric(
-            horizontal: useDense ? d.sm : d.md,
-            vertical: useDense ? 4 : 6,
-          ),
-          semanticLabel: label,
-          semanticsInMutuallyExclusiveGroup: variant == AppChipVariant.choice,
-          child: content,
-        );
-      } else {
-        final effectiveTap = enabled ? (onPressed ?? onDeleted) : null;
-        glassChip = GlassButton.custom(
-          onTap: effectiveTap ?? () {},
-          enabled: effectiveTap != null,
-          shape: const LiquidRoundedSuperellipse(borderRadius: 100),
-          quality: controlQuality,
-          stretch: 0.25,
-          label: label,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: useDense ? d.sm : d.md,
-              vertical: useDense ? 5 : 7,
+      final VoidCallback? effectiveTap = switch (variant) {
+        AppChipVariant.choice || AppChipVariant.filter =>
+          enabled ? () => onSelected?.call(!selected) : null,
+        AppChipVariant.action || AppChipVariant.input =>
+          enabled ? (onPressed ?? onDeleted) : null,
+      };
+
+      Widget glassChip = Semantics(
+        button: true,
+        selected: isSelected,
+        enabled: enabled,
+        label: label,
+        child: AppLiquidGlass(
+          role: AppLiquidGlassRole.control,
+          isCapsule: true,
+          fill: isSelected ? fill : null,
+          border: pillBorder,
+          glow: enabled,
+          child: Material(
+            type: MaterialType.transparency,
+            shape: const StadiumBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: effectiveTap,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: useDense ? 32.0 : 36.0,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: useDense ? d.sm : d.md,
+                    vertical: useDense ? 4 : 6,
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: fgColor, size: d.iconSm),
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(
+                        color: fgColor,
+                        fontWeight: isSelected ? FontWeight.w600 : null,
+                      ),
+                      child: content,
+                    ),
+                  ),
+                ),
+              ),
             ),
-            child: content,
           ),
-        );
-      }
+        ),
+      );
 
       if (tooltip != null && tooltip!.isNotEmpty) {
         glassChip = Tooltip(message: tooltip!, child: glassChip);

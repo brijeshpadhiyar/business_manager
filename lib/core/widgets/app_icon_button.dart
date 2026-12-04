@@ -57,6 +57,8 @@ final class AppIconButton extends StatelessWidget {
             padding: padding,
             style: IconButton.styleFrom(
               backgroundColor: liquid ? Colors.transparent : tokens.glassFill,
+              elevation: liquid ? 0 : 2,
+              shadowColor: tokens.cardShadow,
               side: liquid
                   ? BorderSide.none
                   : BorderSide(color: tokens.glassBorder, width: 0.9),
@@ -77,8 +79,7 @@ final class AppIconButton extends StatelessWidget {
       button = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         oval: true,
-        fill: tokens.glassFill,
-        isScrollable: Scrollable.maybeOf(context) != null,
+        border: Border.all(color: tokens.glassBorder),
         glow: true,
         child: button,
       );

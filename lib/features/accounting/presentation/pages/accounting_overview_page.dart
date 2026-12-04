@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/router/route_settle.dart';
@@ -359,10 +360,10 @@ final class _AccountingOverviewViewState
           onPressed: _openRecordPayment,
           backgroundColor: liquid ? Colors.transparent : null,
           foregroundColor: liquid ? colorScheme.onPrimaryContainer : null,
-          elevation: liquid ? 0 : null,
-          highlightElevation: liquid ? 0 : null,
-          hoverElevation: liquid ? 0 : null,
-          focusElevation: liquid ? 0 : null,
+          elevation: 0,
+          highlightElevation: 0,
+          hoverElevation: 0,
+          focusElevation: 0,
           shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
           materialTapTargetSize: d.isCompact
               ? MaterialTapTargetSize.shrinkWrap
@@ -374,14 +375,22 @@ final class _AccountingOverviewViewState
           label: Text(l10n.accountingRecordPaymentAction),
         );
         if (liquid) {
-          final isLight = Theme.of(context).brightness == Brightness.light;
+          final style = context.surfaceTokens.surfaceStyle;
           recordFab = AppLiquidGlass(
             role: AppLiquidGlassRole.control,
             borderRadius: d.radiusLgBorder.topLeft.x,
             fill: colorScheme.primaryContainer.withValues(alpha: 0.78),
-            shadows: isLight ? AppShadows.of(context).md : const [],
-            glow: true,
-            stretch: true,
+            shadows: AppShadows.of(context).surfaceChrome(style),
+            child: recordFab,
+          );
+        } else {
+          recordFab = DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: d.radiusLgBorder,
+              boxShadow: AppShadows.of(
+                context,
+              ).surfaceChrome(context.surfaceTokens.surfaceStyle),
+            ),
             child: recordFab,
           );
         }

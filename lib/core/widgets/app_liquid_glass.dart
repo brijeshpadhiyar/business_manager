@@ -1,24 +1,20 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
+import 'package:g1455/g1455.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One piece of iOS-style Liquid Glass (refraction, frost, glint, rim and
-/// inner shadow), drawn by `liquid_glass_widgets`.
+/// One piece of iOS-style Liquid Glass (single-pass backdrop refraction,
+/// high-transparency optics, specular rim, and touch ripple) powered by
+/// `g1455` (`GlassHost` + `GlassSurface` + `GlassAbove`).
 ///
-/// Callers use it when `AppGlassQuality.enableLiquidShader` is `true`;
-/// otherwise they keep their `BackdropFilter` or solid surface.
-///
-/// Rendering paths:
-/// - `AdaptiveGlass` automatically runs full multi-pass Impeller refraction at
-///   [GlassQuality.premium] on Android/iOS/macOS and calibrated fragment
-///   shaders (`LightweightLiquidGlass`) on Windows, Linux, and Web.
-/// - Standalone surfaces default to `ownLayer: true` (or `grouped: true` inside
-///   a local [AdaptiveLiquidGlassLayer]) so long lists and dense screens never
-///   hit the 16-shape `LiquidGlassBlendGroup` ceiling.
-/// - Glass inside glass sets [InheritedLiquidGlass.avoidsRefraction] so nested
-///   controls draw a clean vibrancy tint instead of double-refracting.
+/// - Chrome (`chrome`) and overlays (`overlay`) are lifted via [GlassAbove] so
+///   they cleanly refract cards scrolling underneath them.
+/// - Nested controls inside an outer glass panel ([isOnGlass]) use a clean
+///   translucent stadium/rounded vibrancy tint and hairline border with zero
+///   double-refraction or circular distortion artifacts.
 final class AppLiquidGlass extends StatelessWidget {
   const AppLiquidGlass({
     super.key,
@@ -26,6 +22,7 @@ final class AppLiquidGlass extends StatelessWidget {
     this.role = AppLiquidGlassRole.card,
     this.borderRadius = 0,
     this.fill,
+    this.border,
     this.shadows = const [],
     this.ownLayer = true,
     this.grouped = false,
@@ -34,6 +31,7 @@ final class AppLiquidGlass extends StatelessWidget {
     this.glow = false,
     this.stretch = false,
     this.oval = false,
+    this.isCapsule = false,
     this.isScrollable = false,
     this.forceStandard = false,
   });
@@ -41,52 +39,45 @@ final class AppLiquidGlass extends StatelessWidget {
   final Widget child;
   final AppLiquidGlassRole role;
 
-  /// Corner radius of the squircle. `0` draws a plain rectangle (full-width
-  /// bars and sidebars).
+  /// Corner radius in logical pixels. `0` draws sharp corners (full-width bars).
   final double borderRadius;
 
-  /// Surface token colour (such as `glassFill`). It is thinned with
-  /// [AppGlassQuality.liquidFill] so the refraction stays visible.
+  /// Optional custom semantic fill (e.g., primary/destructive CTAs or nested
+  /// chips). Left `null` on standalone cards/chrome so `g1455`'s high-clarity
+  /// `GlassFinish.tint` shines cleanly without double-tinting.
   final Color? fill;
+
+  /// Optional border override when nested inside another glass surface.
+  final BoxBorder? border;
   final List<BoxShadow> shadows;
-
-  /// Whether this surface owns its compositing layer. Defaults to `true` unless
-  /// [grouped] is explicitly `true` inside a local [AdaptiveLiquidGlassLayer].
   final bool ownLayer;
-
-  /// Set `true` only inside a small local [AdaptiveLiquidGlassLayer] (max 16
-  /// shapes) to blend sibling glass elements.
   final bool grouped;
   final bool useBackdropGroup;
 
-  /// Kept for BackdropFilter compatibility on non-Liquid surface styles.
+  /// Kept for BackdropFilter compatibility on Modern Frosted Glass chrome.
   final BackdropKey? backdropKey;
-
-  /// Soft light that follows the finger, like iOS glass buttons.
   final bool glow;
-
-  /// Enables interactive touch responsiveness on controls.
   final bool stretch;
 
-  /// Draws an oval/circle instead of a squircle (round icon buttons).
+  /// Draws a true circle (`CircleBorder` / `BoxShape.circle`) for equal-sized
+  /// circular icon buttons.
   final bool oval;
 
-  /// `true` when this surface sits inside a scrolling list/view, routing
-  /// cards and controls to scroll-safe [GlassQuality.standard].
-  final bool isScrollable;
+  /// Draws a pill/stadium capsule (`kGlassCapsule` / `BorderRadius.circular(999)`
+  /// with `BoxShape.rectangle`) for horizontal pills such as chips and pill CTAs.
+  final bool isCapsule;
 
-  /// Forces lightweight [GlassQuality.standard] shader rendering (for example
-  /// pinned headers directly below a collapsing toolbar).
+  /// Retained for caller metadata. All Liquid Glass surfaces run full optical
+  /// `GlassSurface` without fallback degradation.
+  final bool isScrollable;
   final bool forceStandard;
 
   /// `true` when [context] already sits on Liquid Glass (inside a card,
-  /// sheet or dialog). Glass is not stacked on glass, so nested controls use a
-  /// clean vibrancy fill.
+  /// sheet, or dialog) so nested controls avoid stacking refraction.
   static bool isOnGlass(BuildContext context) =>
       _AppLiquidGlassMarker.isInside(context);
 
-  /// `true` when a control at [context] should draw its own Liquid Glass
-  /// shader (either standalone or via vibrancy inside a card).
+  /// `true` when a standalone control should draw its own `g1455` glass surface.
   static bool controlUsesGlass(BuildContext context) =>
       AppGlassQuality.resolve(context).enableLiquidContent &&
       !isOnGlass(context);
@@ -94,140 +85,150 @@ final class AppLiquidGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quality = AppGlassQuality.resolve(context);
+    final tokens = context.surfaceTokens;
     final insideGlass = _AppLiquidGlassMarker.isInside(context);
 
-    final LiquidShape shape = oval
-        ? const LiquidOval()
-        : borderRadius <= 0
-        ? const LiquidRoundedRectangle(borderRadius: 0)
-        : LiquidRoundedSuperellipse(borderRadius: borderRadius);
+    final bool capsuleShape = isCapsule;
+    final bool circleShape = oval && !capsuleShape;
+
+    final BorderRadius g1455Radius = (capsuleShape || circleShape)
+        ? kGlassCapsule
+        : (borderRadius <= 0
+              ? BorderRadius.zero
+              : BorderRadius.circular(borderRadius));
+    final BorderRadius? boxRadius = circleShape
+        ? null
+        : (capsuleShape
+              ? BorderRadius.circular(999)
+              : (borderRadius <= 0
+                    ? BorderRadius.zero
+                    : BorderRadius.circular(borderRadius)));
 
     if (insideGlass) {
-      final radius = oval
-          ? null
-          : BorderRadius.circular(borderRadius <= 0 ? 0 : borderRadius);
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final isControl = role == AppLiquidGlassRole.control;
+      final Color fallbackColor =
+          fill ??
+          (isControl
+              ? tokens.inputGlassFill
+              : AppGlassQuality.liquidFill(tokens.glassFill, role));
+      final BoxBorder? resolvedBorder =
+          border ??
+          (isControl || role == AppLiquidGlassRole.card
+              ? Border.all(
+                  color: tokens.glassBorder.withValues(alpha: 0.78),
+                  width: 0.9,
+                )
+              : null);
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: fill,
-          borderRadius: radius,
-          shape: oval ? BoxShape.circle : BoxShape.rectangle,
+          color: fill == null && isControl ? null : fallbackColor,
+          gradient: fill == null && isControl
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(
+                      Colors.white.withValues(alpha: isDark ? 0.08 : 0.24),
+                      tokens.inputGlassFill,
+                    ),
+                    tokens.inputGlassFill,
+                  ],
+                )
+              : null,
+          borderRadius: boxRadius,
+          border: resolvedBorder,
+          shape: circleShape ? BoxShape.circle : BoxShape.rectangle,
         ),
         child: child,
       );
     }
 
     final accent = Theme.of(context).colorScheme.primary;
-    final baseSettings = quality.liquidSettings(role, accentTint: accent);
-    final effectiveShadows =
-        quality.brightness == Brightness.light &&
-            !isScrollable &&
-            !forceStandard &&
-            (role == AppLiquidGlassRole.overlay ||
-                (role == AppLiquidGlassRole.chrome && ownLayer))
+    final sharpEdges = !capsuleShape && !circleShape && borderRadius <= 0;
+    final baseFinish = quality.finishFor(
+      role,
+      accentTint: accent,
+      sharpEdges: sharpEdges,
+    );
+    final GlassFinish effectiveFinish = fill == null
+        ? baseFinish
+        : GlassFinish(
+            name: baseFinish.name,
+            blurSigmaLogical: baseFinish.blurSigmaLogical,
+            tint: Color.alphaBlend(
+              fill!.withValues(alpha: (fill!.a * 0.38).clamp(0.12, 0.45)),
+              baseFinish.tint,
+            ),
+            rim: baseFinish.rim,
+            optics: baseFinish.optics,
+          );
+
+    final appShadows = AppShadows.of(context);
+    final List<BoxShadow> calibratedShadows = shadows.isNotEmpty
         ? shadows
-        : const <BoxShadow>[];
-    final settings = effectiveShadows.isEmpty
-        ? baseSettings
-        : baseSettings.copyWith(shadow: effectiveShadows);
-    final widgetQuality = quality.glassQualityFor(
-      role: role,
-      isScrollable: isScrollable,
-      forceStandard: forceStandard,
+        : switch (role) {
+            AppLiquidGlassRole.overlay => appShadows.surfaceOverlay(
+              tokens.surfaceStyle,
+            ),
+            AppLiquidGlassRole.chrome => appShadows.surfaceChrome(
+              tokens.surfaceStyle,
+              floating: ownLayer,
+            ),
+            AppLiquidGlassRole.card => appShadows.surfaceCard(
+              tokens.surfaceStyle,
+            ),
+            AppLiquidGlassRole.control => appShadows.surfaceControl(
+              tokens.surfaceStyle,
+            ),
+          };
+
+    final Widget markedChild = _AppLiquidGlassMarker(child: child);
+
+    final Widget decoratedChild = (sharpEdges && border != null)
+        ? DecoratedBox(
+            decoration: BoxDecoration(border: border),
+            position: DecorationPosition.foreground,
+            child: markedChild,
+          )
+        : markedChild;
+
+    Widget surface = GlassSurface(
+      borderRadius: g1455Radius,
+      finish: effectiveFinish,
+      child: decoratedChild,
     );
 
-    Widget content = child;
-    if (fill != null) {
-      content = DecoratedBox(
+    if (role == AppLiquidGlassRole.overlay) {
+      surface = GlassAbove(lift: kGlassModalLift, child: surface);
+    } else if (role == AppLiquidGlassRole.chrome) {
+      surface = GlassAbove(lift: 1, child: surface);
+    }
+
+    if (calibratedShadows.isNotEmpty) {
+      surface = DecoratedBox(
         decoration: BoxDecoration(
-          color: AppGlassQuality.liquidFill(fill!, role),
+          borderRadius: boxRadius,
+          shape: circleShape ? BoxShape.circle : BoxShape.rectangle,
+          boxShadow: calibratedShadows,
         ),
-        child: content,
-      );
-    }
-    if (glow && widgetQuality == GlassQuality.premium) {
-      content = GlassGlow(
-        glowColor: quality.brightness == Brightness.dark
-            ? Colors.white.withValues(alpha: 0.12)
-            : Colors.white.withValues(alpha: 0.30),
-        child: content,
+        child: surface,
       );
     }
 
-    // Propagate both our own marker and liquid_glass_widgets's native
-    // avoidsRefraction flag so nested Glass* controls use _VibrancyFill
-    // instead of double-refracting.
-    content = _AppLiquidGlassMarker(
-      child: GlassIsolationScope(
-        isolated: false,
-        defaultQuality: widgetQuality,
-        child: InheritedLiquidGlass(
-          settings: settings,
-          quality: widgetQuality,
-          isBlurProvidedByAncestor: true,
-          avoidsRefraction: role != AppLiquidGlassRole.control,
-          child: content,
-        ),
-      ),
-    );
-
-    final bool effectiveOwnLayer =
-        (grouped || widgetQuality == GlassQuality.standard) ? false : ownLayer;
-
-    final Widget glass = AdaptiveGlass(
-      shape: shape,
-      settings: settings,
-      quality: widgetQuality,
-      useOwnLayer: effectiveOwnLayer,
-      allowElevation:
-          role == AppLiquidGlassRole.control ||
-          role == AppLiquidGlassRole.overlay,
-      glowIntensity: glow ? 0.65 : 0.0,
-      isInteractive: glow || stretch,
-      clipBehavior: Clip.antiAlias,
-      child: content,
-    );
-
-    if (useBackdropGroup) {
-      return GlassBackdropGroup(child: glass);
-    }
-    return glass;
+    return surface;
   }
 }
 
-/// Screen-level Liquid Glass theme & quality scope.
-///
-/// Provides [GlassTheme] + [InheritedLiquidGlass] for the screen without
-/// forcing all scrolling list cards into a single 16-shape
-/// [LiquidGlassBlendGroup].
+/// Screen-level scope retained for compatibility with [AppGlassBackdrop]
+/// (app-wide optics are provided by root [GlassHost]).
 final class AppLiquidGlassScope extends StatelessWidget {
   const AppLiquidGlassScope({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final quality = AppGlassQuality.resolve(context);
-    if (!quality.enableLiquidShader) return child;
-    final accent = Theme.of(context).colorScheme.primary;
-    final settings = quality.liquidSettings(
-      AppLiquidGlassRole.card,
-      accentTint: accent,
-    );
-    final widgetQuality = quality.glassQuality;
-    return GlassIsolationScope(
-      isolated: false,
-      defaultQuality: widgetQuality,
-      child: InheritedLiquidGlass(
-        settings: settings,
-        quality: widgetQuality,
-        isBlurProvidedByAncestor: false,
-        avoidsRefraction: false,
-        hasExplicitSettings: true,
-        hasExplicitQuality: true,
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
 /// Marks a subtree as already sitting on Liquid Glass.
@@ -241,12 +242,12 @@ final class _AppLiquidGlassMarker extends InheritedWidget {
   bool updateShouldNotify(_AppLiquidGlassMarker oldWidget) => false;
 }
 
-/// Glass for bars, sidebars, sheets, dialogs and toasts: everything that
-/// floats over content instead of scrolling with it.
+/// Glass shell for bars, sidebars, sheets, dialogs, pickers, and toasts:
+/// everything floating above page content.
 ///
-/// With Liquid Glass on, it draws [AppLiquidGlass] through `liquid_glass_widgets`
-/// (`AdaptiveGlass`) so content passing underneath is refracted. Otherwise it
-/// draws the frosted `BackdropFilter` + tinted fill used by Modern Glass.
+/// With `Liquid Glass` active, renders via `g1455` (`GlassSurface` +
+/// `GlassAbove`) through [AppLiquidGlass]. Under `Modern Frosted Glass`,
+/// renders a clipped frosted `BackdropFilter` + calibrated shadow layer.
 final class AppChromeGlass extends StatelessWidget {
   const AppChromeGlass({
     super.key,
@@ -267,39 +268,45 @@ final class AppChromeGlass extends StatelessWidget {
   final Color fill;
   final AppLiquidGlassRole role;
 
-  /// Only used by the BackdropFilter path; Liquid Glass draws its own rim.
+  /// Border drawn in Modern Frosted Glass; `g1455` draws its specular rim.
   final BoxBorder? border;
   final BorderRadius? borderRadius;
   final List<BoxShadow> shadows;
 
-  /// Shares one backdrop copy with the other chrome of the same screen.
+  /// Shares one backdrop copy with sibling BackdropFilter chrome in Modern Glass.
   final BackdropKey? backdropKey;
 
-  /// `false` turns the blur off (for example a hidden sidebar).
+  /// `false` turns blur off (for example a hidden sidebar).
   final bool enabled;
 
-  /// `true` when page content can scroll or sit underneath (pinned sliver
-  /// headers, sheets, dialogs, toasts).
+  /// `true` when page content scrolls or sits underneath.
   final bool floatsOverContent;
 
-  /// Frame-by-frame switch for the BackdropFilter path only.
+  /// Frame-by-frame switch for the Modern Glass BackdropFilter path only.
   final bool blurActive;
-
-  /// Forces scroll-safe [GlassQuality.standard] shader rendering.
   final bool forceStandard;
 
   @override
   Widget build(BuildContext context) {
     final quality = AppGlassQuality.resolve(context);
+    final tokens = context.surfaceTokens;
+    final resolvedShadows = shadows.isNotEmpty
+        ? shadows
+        : (role == AppLiquidGlassRole.overlay
+              ? AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle)
+              : AppShadows.of(
+                  context,
+                ).surfaceChrome(tokens.surfaceStyle, floating: floatsOverContent));
+
     if (quality.enableLiquidShader && enabled) {
       return AppLiquidGlass(
         role: role,
-        ownLayer: !forceStandard,
-        forceStandard: forceStandard,
+        ownLayer: floatsOverContent,
         backdropKey: backdropKey,
         borderRadius: borderRadius?.topLeft.x ?? 0,
         fill: fill,
-        shadows: shadows,
+        border: border,
+        shadows: resolvedShadows,
         child: child,
       );
     }
@@ -312,91 +319,26 @@ final class AppChromeGlass extends StatelessWidget {
       ),
       child: child,
     );
-    // Sheets and dialogs: blurring while they slide in re-samples the whole
-    // backdrop every frame. Show the frosted fill while the route animates
-    // and switch the blur on once it has settled (one frame later).
-    final route = role == AppLiquidGlassRole.overlay
-        ? ModalRoute.of(context)
-        : null;
-    if (route != null && route.animation != null) {
-      return _RouteStatusBuilder(
-        animation: route.animation!,
-        builder: (context, settled) =>
-            _buildFrosted(quality, decorated, blurActive && settled),
-      );
-    }
-    return _buildFrosted(quality, decorated, blurActive);
-  }
 
-  Widget _buildFrosted(
-    AppGlassQuality quality,
-    Widget decorated,
-    bool blurActive,
-  ) {
     final filtered = BackdropFilter(
       filter: ImageFilter.blur(
         sigmaX: quality.chromeBlurSigma,
         sigmaY: quality.chromeBlurSigma,
       ),
-      enabled:
-          enabled &&
-          floatsOverContent &&
-          blurActive &&
-          quality.enableBackdropBlur,
+      enabled: enabled && floatsOverContent && blurActive,
       backdropGroupKey: backdropKey,
       child: decorated,
     );
     final Widget clipped = borderRadius == null
         ? ClipRect(child: filtered)
         : ClipRRect(borderRadius: borderRadius!, child: filtered);
-    if (shadows.isEmpty) return clipped;
+    if (resolvedShadows.isEmpty) return clipped;
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: borderRadius, boxShadow: shadows),
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: resolvedShadows,
+      ),
       child: clipped,
     );
   }
-}
-
-/// Rebuilds only when [animation] starts or stops (not on every tick), with
-/// `settled == true` while it rests at its end.
-final class _RouteStatusBuilder extends StatefulWidget {
-  const _RouteStatusBuilder({required this.animation, required this.builder});
-
-  final Animation<double> animation;
-  final Widget Function(BuildContext context, bool settled) builder;
-
-  @override
-  State<_RouteStatusBuilder> createState() => _RouteStatusBuilderState();
-}
-
-final class _RouteStatusBuilderState extends State<_RouteStatusBuilder> {
-  bool get _settled => widget.animation.status == AnimationStatus.completed;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.animation.addStatusListener(_onStatus);
-  }
-
-  @override
-  void didUpdateWidget(_RouteStatusBuilder oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.animation != widget.animation) {
-      oldWidget.animation.removeStatusListener(_onStatus);
-      widget.animation.addStatusListener(_onStatus);
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.animation.removeStatusListener(_onStatus);
-    super.dispose();
-  }
-
-  void _onStatus(AnimationStatus _) {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(context, _settled);
 }

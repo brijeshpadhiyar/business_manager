@@ -9,9 +9,7 @@ import 'package:business_manager/core/localization/locale_cubit.dart';
 import 'package:business_manager/core/localization/locale_state.dart';
 import 'package:business_manager/core/router/app_router.dart';
 import 'package:business_manager/core/services/app_message_service.dart';
-import 'package:business_manager/core/services/glass_frame_monitor.dart';
 import 'package:business_manager/core/theme/density_cubit.dart';
-import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/navigation_sidebar_cubit.dart';
 import 'package:business_manager/core/theme/theme_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
@@ -31,10 +29,9 @@ import 'package:business_manager/features/sync/presentation/widgets/first_login_
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:g1455/g1455.dart';
 import 'package:go_router/go_router.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 
 final class BusinessManagerApp extends StatefulWidget {
@@ -50,6 +47,7 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
     with WidgetsBindingObserver {
   late GoRouter _router;
   bool _mergeDialogOpen = false;
+  final ShadowFilter _glassShadowFilter = ShadowFilter();
 
   @override
   void initState() {
@@ -103,9 +101,6 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
           BlocProvider<LocaleCubit>.value(value: getIt<LocaleCubit>()),
           BlocProvider<ThemeCubit>.value(value: getIt<ThemeCubit>()),
           BlocProvider<DensityCubit>.value(value: getIt<DensityCubit>()),
-          BlocProvider<GlassPerformanceCubit>(
-            create: (_) => GlassPerformanceCubit(getIt<SharedPreferences>()),
-          ),
           if (getIt.isRegistered<NavigationSidebarCubit>())
             BlocProvider<NavigationSidebarCubit>.value(
               value: getIt<NavigationSidebarCubit>(),
@@ -246,41 +241,41 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                                     systemNavigationBarDividerColor:
                                         Colors.transparent,
                                   );
-                          final glassCubit = context
-                              .watch<GlassPerformanceCubit>();
-                          final effectiveTier = glassCubit.state
-                              .effectiveTierFor(themeState.surfaceStyle);
-                          return GlassFrameMonitor(
-                            cubit: glassCubit,
-                            glassEnabled: themeState.surfaceStyle.isGlass,
-                            allowAutoDowngrade:
-                                themeState.surfaceStyle !=
-                                AppSurfaceStyle.liquidAurora,
-                            child: LiquidGlassWidgets.wrap(
-                              adaptiveQuality: false,
-                              brightnessResolver: Theme.maybeBrightnessOf,
-                              theme: AppGlassQuality.buildRootTheme(
-                                preset: themeState.preset,
-                                surfaceStyle: themeState.surfaceStyle,
-                                tier: effectiveTier,
-                              ),
-                              child: AppGlassTierScope(
-                                tier: effectiveTier,
-                                child: AnnotatedRegion<SystemUiOverlayStyle>(
-                                  value: overlayStyle,
-                                  child: MediaQuery.withClampedTextScaling(
-                                    minScaleFactor: isCompact ? 0.9 : 1.0,
-                                    maxScaleFactor: isCompact ? 1.25 : 1.5,
-                                    child: ToastificationWrapper(
-                                      child: AppLockGate(
-                                        onNavigateDeepLink: (routePath) =>
-                                            _router.push(routePath),
-                                        child: GuideSpotlightHost(
-                                          router: _router,
-                                          child:
-                                              child ?? const SizedBox.shrink(),
-                                        ),
-                                      ),
+                          final isLiquid =
+                              themeState.surfaceStyle ==
+                              AppSurfaceStyle.liquidAurora;
+                          return GlassHost(
+                            appearance: brightness,
+                            backdrop: palette.canvasFor(brightness),
+                            richBackdrop: isLiquid,
+                            shadowFilter: isLiquid ? _glassShadowFilter : null,
+                            adaptive: isLiquid ? const GlassAdaptive() : null,
+                            dropMotion: GlassDropMotion.none,
+                            press: GlassPress.none,
+                            ripple: null,
+                            tier: AppGlassQuality.hostTierFor(
+                              themeState.surfaceStyle,
+                            ),
+                            resolution: AppGlassQuality.hostResolutionFor(
+                              themeState.surfaceStyle,
+                            ),
+                            finish: AppGlassQuality.rootFinishFor(
+                              brightness: brightness,
+                              preset: themeState.preset,
+                              surfaceStyle: themeState.surfaceStyle,
+                            ),
+                            child: AnnotatedRegion<SystemUiOverlayStyle>(
+                              value: overlayStyle,
+                              child: MediaQuery.withClampedTextScaling(
+                                minScaleFactor: isCompact ? 0.9 : 1.0,
+                                maxScaleFactor: isCompact ? 1.25 : 1.5,
+                                child: ToastificationWrapper(
+                                  child: AppLockGate(
+                                    onNavigateDeepLink: (routePath) =>
+                                        _router.push(routePath),
+                                    child: GuideSpotlightHost(
+                                      router: _router,
+                                      child: child ?? const SizedBox.shrink(),
                                     ),
                                   ),
                                 ),

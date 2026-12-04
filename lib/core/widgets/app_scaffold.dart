@@ -12,6 +12,7 @@ import 'package:business_manager/core/widgets/app_glass_backdrop.dart';
 import 'package:business_manager/core/widgets/responsive_navigation.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:go_router/go_router.dart';
+import 'package:g1455/g1455.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -162,10 +163,10 @@ final class AppScaffold extends StatelessWidget {
       onPressed: action.onPressed,
       backgroundColor: liquid ? Colors.transparent : null,
       foregroundColor: liquid ? colorScheme.onPrimaryContainer : null,
-      elevation: liquid ? 0 : null,
-      highlightElevation: liquid ? 0 : null,
-      hoverElevation: liquid ? 0 : null,
-      focusElevation: liquid ? 0 : null,
+      elevation: 0,
+      highlightElevation: 0,
+      hoverElevation: 0,
+      focusElevation: 0,
       shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
       materialTapTargetSize: d.isCompact
           ? MaterialTapTargetSize.shrinkWrap
@@ -177,14 +178,22 @@ final class AppScaffold extends StatelessWidget {
       label: Text(action.label),
     );
     if (liquid) {
-      final isLight = Theme.of(context).brightness == Brightness.light;
+      final style = context.surfaceTokens.surfaceStyle;
       fab = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         borderRadius: d.radiusLgBorder.topLeft.x,
         fill: colorScheme.primaryContainer.withValues(alpha: 0.78),
-        shadows: isLight ? AppShadows.of(context).md : const [],
-        glow: true,
-        stretch: true,
+        shadows: AppShadows.of(context).surfaceChrome(style),
+        child: fab,
+      );
+    } else {
+      fab = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: d.radiusLgBorder,
+          boxShadow: AppShadows.of(
+            context,
+          ).surfaceChrome(context.surfaceTokens.surfaceStyle),
+        ),
         child: fab,
       );
     }
@@ -278,8 +287,11 @@ PreferredSizeWidget _buildGlassAppBar(
     title: titleWidget ?? (title != null ? Text(title) : null),
     actions: actions,
     flexibleSpace: AppChromeGlass(
-      floatsOverContent: false,
+      floatsOverContent: true,
       fill: tokens.navGlassFill,
+      shadows: AppShadows.of(
+        context,
+      ).surfaceChrome(tokens.surfaceStyle, floating: true),
       border: Border(
         bottom: BorderSide(color: tokens.navGlassBorder, width: 0.9),
       ),
@@ -595,6 +607,29 @@ final class _CollapsibleScaffoldLayoutState
             );
           }
 
+          if (AppGlassQuality.resolve(context).enableLiquidShader &&
+              hdr.pinned) {
+            final topPad = !config.embedded && !inPersistentShell
+                ? MediaQuery.paddingOf(context).top
+                : 0.0;
+            scrollView = Stack(
+              children: [
+                scrollView,
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: GlassScrollEdge(
+                      side: GlassScrollEdgeSide.top,
+                      extent: topPad + d.appBarHeight,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+
           return scrollView;
         },
       ),
@@ -644,8 +679,11 @@ final class AppStickyActionBar extends StatelessWidget {
     final tokens = context.surfaceTokens;
     final d = context.density;
     return AppChromeGlass(
-      floatsOverContent: AppGlassQuality.resolve(context).enableLiquidShader,
+      floatsOverContent: true,
       fill: tokens.navGlassFill,
+      shadows: AppShadows.of(
+        context,
+      ).surfaceChrome(tokens.surfaceStyle, floating: true),
       border: Border(top: BorderSide(color: tokens.navGlassBorder, width: 0.9)),
       child: SafeArea(
         top: false,
