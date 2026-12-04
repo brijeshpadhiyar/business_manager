@@ -77,8 +77,7 @@ final class AppIconButton extends StatelessWidget {
       button = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         oval: true,
-        fill: tokens.glassFill,
-        isScrollable: Scrollable.maybeOf(context) != null,
+        border: Border.all(color: tokens.glassBorder),
         glow: true,
         child: button,
       );

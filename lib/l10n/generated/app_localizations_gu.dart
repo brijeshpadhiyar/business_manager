@@ -4424,50 +4424,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'દરેક સુસંગત સિસ્ટમ પર તમામ સ્ક્રીન, કાર્ડ અને કંટ્રોલ્સ પર હાઇ-રિઝોલ્યુશન રિફ્રેક્ટિવ iOS જેવો લિક્વિડ ગ્લાસ';
-
-  @override
-  String get appearanceSurfaceClassicSolid => 'ક્લાસિક સોલિડ';
-
-  @override
-  String get appearanceSurfaceClassicSolidDesc =>
-      'સ્પષ્ટ સોલિડ કાર્ડ્સ અને સોફ્ટ એલિવેશન';
-
-  @override
-  String get appearanceGlassQualityTitle => 'ગ્લાસ ગુણવત્તા';
-
-  @override
-  String get appearanceGlassQualityAuto => 'ઓટો (ભલામણ કરેલ)';
-
-  @override
-  String get appearanceGlassQualityAutoDesc =>
-      'લિક્વિડ ગ્લાસને હાઇ રિઝોલ્યુશન પર ચલાવે છે અને ફ્રોસ્ટેડ મોડને સ્ક્રોલિંગ મુજબ સંતુલિત કરે છે';
-
-  @override
-  String get appearanceGlassQualityHigh => 'ઉચ્ચ';
-
-  @override
-  String get appearanceGlassQualityHighDesc =>
-      'દરેક સ્ક્રીન, કાર્ડ, લિસ્ટ અને કંટ્રોલ પર હાઇ-રિઝોલ્યુશન લિક્વિડ ગ્લાસ અને પૂરો બ્લર';
-
-  @override
-  String get appearanceGlassQualityBalanced => 'સંતુલિત';
-
-  @override
-  String get appearanceGlassQualityBalancedDesc =>
-      'સરળ પર્ફોર્મન્સ માટે સપાટીઓ અને બાર પર હળવો લિક્વિડ ગ્લાસ શેડર';
-
-  @override
-  String get appearanceGlassQualityPerformance => 'પર્ફોર્મન્સ';
-
-  @override
-  String get appearanceGlassQualityPerformanceDesc =>
-      'બ્લર વગર ગ્લાસ દેખાવ. સૌથી સરળ સ્ક્રોલ અને વધુ બેટરી';
-
-  @override
-  String appearanceGlassQualityAutoNow(String level) {
-    return 'હાલમાં: $level';
-  }
+      'તમામ સ્ક્રીન, કાર્ડ અને કંટ્રોલ્સ પર હાઇ-રિઝોલ્યુશન રિફ્રેક્ટિવ iOS જેવો લિક્વિડ ગ્લાસ';
 
   @override
   String get appearanceColorPresetTitle => 'રંગ થીમ (Color Theme)';

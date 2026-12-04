@@ -1,16 +1,13 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
-import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mesh/mesh.dart';
 
 /// Adaptive app canvas behind transparent Scaffolds:
-/// - `Classic Solid`: calm static vertical gradient.
-/// - `Modern Frosted Glass`: clean neutral dark/light canvas (no colored blobs).
-/// - `Liquid Glass`: subtle single-hue [OMeshGradient] wash (on supported
-///   platforms) with soft single-hue fallback, plus the screen's shared
-///   [AppLiquidGlassScope] layer.
+/// - `Modern Frosted Glass`: clean frosted gradient canvas with soft depth.
+/// - `Liquid Glass`: rich static [OMeshGradient] wash rendered once inside a
+///   [RepaintBoundary] so refractive `g1455` glass panels remain crisp at 120Hz.
 ///
 /// The canvas is always **static**: it is painted once inside a
 /// [RepaintBoundary] and then reused as a cached layer. An animated canvas
@@ -30,7 +27,6 @@ final class AppGlassBackdrop extends StatelessWidget {
     final quality = AppGlassQuality.resolve(context);
     final palette = context.themePresetPalette;
     final brightness = Theme.of(context).brightness;
-    final isGlass = quality.style != AppSurfaceStyle.classicSolid;
 
     final baseGradient = DecoratedBox(
       decoration: BoxDecoration(
@@ -97,7 +93,7 @@ final class AppGlassBackdrop extends StatelessWidget {
           ),
         ],
       );
-    } else if (isGlass && hasAnyOrb) {
+    } else if (hasAnyOrb) {
       canvas = Stack(
         fit: StackFit.expand,
         children: [

@@ -62,8 +62,6 @@ abstract final class AppSelectStyle {
     return AppLiquidGlass(
       role: AppLiquidGlassRole.control,
       borderRadius: context.density.radiusMdBorder.topLeft.x,
-      fill: context.surfaceTokens.inputGlassFill,
-      isScrollable: Scrollable.maybeOf(context) != null,
       child: child,
     );
   }

@@ -1,4 +1,3 @@
-import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
@@ -121,8 +120,6 @@ final class AppTextField extends StatelessWidget {
     return AppLiquidGlass(
       role: AppLiquidGlassRole.control,
       borderRadius: context.density.radiusMdBorder.topLeft.x,
-      fill: context.surfaceTokens.inputGlassFill,
-      isScrollable: Scrollable.maybeOf(context) != null,
       child: field,
     );
   }

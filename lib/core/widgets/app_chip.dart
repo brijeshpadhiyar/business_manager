@@ -151,7 +151,6 @@ final class AppChip extends StatelessWidget {
         ],
       );
 
-      final isScrollable = Scrollable.maybeOf(context) != null;
       final tokens = context.surfaceTokens;
       final bool isSelected =
           (variant == AppChipVariant.choice ||
@@ -163,8 +162,18 @@ final class AppChip extends StatelessWidget {
       final Color fill = !enabled
           ? colorScheme.onSurface.withValues(alpha: 0.08)
           : (isSelected
-                ? colorScheme.primaryContainer.withValues(alpha: 0.78)
+                ? colorScheme.primaryContainer.withValues(
+                    alpha: colorScheme.brightness == Brightness.dark
+                        ? 0.48
+                        : 0.62,
+                  )
                 : tokens.inputGlassFill);
+      final BoxBorder pillBorder = Border.all(
+        color: isSelected
+            ? colorScheme.primary.withValues(alpha: 0.50)
+            : tokens.glassBorder,
+        width: isSelected ? 1.1 : 0.9,
+      );
       final VoidCallback? effectiveTap = switch (variant) {
         AppChipVariant.choice || AppChipVariant.filter =>
           enabled ? () => onSelected?.call(!selected) : null,
@@ -179,10 +188,10 @@ final class AppChip extends StatelessWidget {
         label: label,
         child: AppLiquidGlass(
           role: AppLiquidGlassRole.control,
-          oval: true,
-          fill: fill,
-          isScrollable: isScrollable,
-          glow: enabled && !isScrollable,
+          isCapsule: true,
+          fill: isSelected ? fill : null,
+          border: pillBorder,
+          glow: enabled,
           child: Material(
             type: MaterialType.transparency,
             shape: const StadiumBorder(),

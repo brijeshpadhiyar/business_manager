@@ -12,6 +12,7 @@ import 'package:business_manager/core/widgets/app_glass_backdrop.dart';
 import 'package:business_manager/core/widgets/responsive_navigation.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:go_router/go_router.dart';
+import 'package:g1455/g1455.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -278,7 +279,7 @@ PreferredSizeWidget _buildGlassAppBar(
     title: titleWidget ?? (title != null ? Text(title) : null),
     actions: actions,
     flexibleSpace: AppChromeGlass(
-      floatsOverContent: false,
+      floatsOverContent: true,
       fill: tokens.navGlassFill,
       border: Border(
         bottom: BorderSide(color: tokens.navGlassBorder, width: 0.9),
@@ -592,6 +593,29 @@ final class _CollapsibleScaffoldLayoutState
             scrollView = RefreshIndicator(
               onRefresh: config.onRefresh!,
               child: scrollView,
+            );
+          }
+
+          if (AppGlassQuality.resolve(context).enableLiquidShader &&
+              hdr.pinned) {
+            final topPad = !config.embedded && !inPersistentShell
+                ? MediaQuery.paddingOf(context).top
+                : 0.0;
+            scrollView = Stack(
+              children: [
+                scrollView,
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: GlassScrollEdge(
+                      side: GlassScrollEdgeSide.top,
+                      extent: topPad + d.appBarHeight,
+                    ),
+                  ),
+                ),
+              ],
             );
           }
 

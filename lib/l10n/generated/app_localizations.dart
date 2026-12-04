@@ -8033,80 +8033,8 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceSurfaceLiquidAuroraDesc.
   ///
   /// In en, this message translates to:
-  /// **'High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls on every compatible system'**
+  /// **'High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls'**
   String get appearanceSurfaceLiquidAuroraDesc;
-
-  /// No description provided for @appearanceSurfaceClassicSolid.
-  ///
-  /// In en, this message translates to:
-  /// **'Classic Solid'**
-  String get appearanceSurfaceClassicSolid;
-
-  /// No description provided for @appearanceSurfaceClassicSolidDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'High-contrast opaque cards with soft elevation'**
-  String get appearanceSurfaceClassicSolidDesc;
-
-  /// No description provided for @appearanceGlassQualityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Glass quality'**
-  String get appearanceGlassQualityTitle;
-
-  /// No description provided for @appearanceGlassQualityAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto (recommended)'**
-  String get appearanceGlassQualityAuto;
-
-  /// No description provided for @appearanceGlassQualityAutoDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Runs Liquid Glass at high resolution across screens and controls, and tunes frosted mode for smooth scrolling'**
-  String get appearanceGlassQualityAutoDesc;
-
-  /// No description provided for @appearanceGlassQualityHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High'**
-  String get appearanceGlassQualityHigh;
-
-  /// No description provided for @appearanceGlassQualityHighDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'High-resolution Liquid Glass and full blur across every screen, card, list and control'**
-  String get appearanceGlassQualityHighDesc;
-
-  /// No description provided for @appearanceGlassQualityBalanced.
-  ///
-  /// In en, this message translates to:
-  /// **'Balanced'**
-  String get appearanceGlassQualityBalanced;
-
-  /// No description provided for @appearanceGlassQualityBalancedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Lightweight Liquid Glass shader across surfaces and bars for smooth performance'**
-  String get appearanceGlassQualityBalancedDesc;
-
-  /// No description provided for @appearanceGlassQualityPerformance.
-  ///
-  /// In en, this message translates to:
-  /// **'Performance'**
-  String get appearanceGlassQualityPerformance;
-
-  /// No description provided for @appearanceGlassQualityPerformanceDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Glass look without blur. Smoothest scrolling and longest battery'**
-  String get appearanceGlassQualityPerformanceDesc;
-
-  /// No description provided for @appearanceGlassQualityAutoNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Now using: {level}'**
-  String appearanceGlassQualityAutoNow(String level);
 
   /// No description provided for @appearanceColorPresetTitle.
   ///

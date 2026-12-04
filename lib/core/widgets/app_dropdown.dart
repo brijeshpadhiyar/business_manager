@@ -89,8 +89,6 @@ final class AppDropdown<T> extends StatelessWidget {
     return AppLiquidGlass(
       role: AppLiquidGlassRole.control,
       borderRadius: context.density.radiusMdBorder.topLeft.x,
-      fill: context.surfaceTokens.inputGlassFill,
-      isScrollable: Scrollable.maybeOf(context) != null,
       child: dropdown,
     );
   }

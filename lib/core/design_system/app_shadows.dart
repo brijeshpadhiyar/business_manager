@@ -2,16 +2,13 @@ import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Soft, layered elevation tokens calibrated across themes and surface styles.
+/// Soft, multi-layer optical elevation tokens calibrated across Light and Dark
+/// themes for both **Modern Frosted Glass** and **Liquid Glass**.
 ///
-/// Light mode pairs a tight contact shadow with a soft Slate 900 ambient wash.
-/// Dark mode and Liquid Glass suppress muddy black drop shadows on resting/list
-/// cards—relying instead on luminous hairline rims—and reserve ultra-soft
-/// low-alpha ambient depth strictly for floating chrome and overlays.
-///
-/// Usage: `boxShadow: AppShadows.of(context).sm`
-/// Surface-calibrated usage:
-/// `boxShadow: AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle)`
+/// Light mode pairs a crisp Slate 900 contact shadow with a wide ambient wash.
+/// Dark mode pairs cool Slate 950 (`0xFF020617`) ambient separation with
+/// luminous hairline rims, while `g1455`'s root `ShadowFilter` keeps captured
+/// glass refractions completely crisp without shadow smearing.
 @immutable
 final class AppShadows {
   const AppShadows._({
@@ -25,25 +22,25 @@ final class AppShadows {
     required this.isDark,
   });
 
-  /// Chips, inputs, small controls.
+  /// Chips, inputs, pills, and compact controls.
   final List<BoxShadow> xs;
 
-  /// Resting cards and list tiles (empty in Dark mode to prevent smudging).
+  /// Resting cards, list rows, and table containers.
   final List<BoxShadow> sm;
 
-  /// Raised cards, menus, floating chrome.
+  /// Focal/hero cards, navigation capsules, side rails, and sticky bars.
   final List<BoxShadow> md;
 
-  /// Dialogs, bottom sheets, floating navigation.
+  /// Popups, bottom sheets, menus, and floating action buttons.
   final List<BoxShadow> lg;
 
-  /// Modals and command palettes.
+  /// Modal dialogs, search palettes, and spotlight overlays.
   final List<BoxShadow> xl;
 
   /// Keyboard focus ring (3px Indigo halo).
   final List<BoxShadow> focus;
 
-  /// Coloured glow for primary CTA and focal KPI banners — use sparingly.
+  /// Coloured glow for primary CTAs and focal highlights.
   final List<BoxShadow> brandGlow;
 
   final bool isDark;
@@ -54,45 +51,24 @@ final class AppShadows {
   static AppShadows forBrightness(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 
-  /// Calibrated shadow for content cards (`Classic Solid` / `Modern Glass` /
-  /// `Liquid Glass`). Scrollable feed cards stay shadow-free under Liquid Glass
-  /// and in Dark mode so lists remain crystal-clear during 120Hz scrolling.
+  /// Calibrated elevation for interactive controls, pills, and chips.
+  List<BoxShadow> surfaceControl(AppSurfaceStyle style) => xs;
+
+  /// Calibrated elevation for cards across both glass themes.
   List<BoxShadow> surfaceCard(
     AppSurfaceStyle style, {
     bool elevated = false,
     bool isScrollable = false,
-  }) {
-    if (isScrollable || isDark) {
-      return const <BoxShadow>[];
-    }
-    if (style == AppSurfaceStyle.liquidAurora) {
-      return elevated ? xs : const <BoxShadow>[];
-    }
-    return elevated ? md : sm;
-  }
+  }) => elevated ? md : sm;
 
-  /// Calibrated shadow for floating navigation chrome (app bar, bottom capsule,
-  /// side rail, sticky action bar, FAB).
+  /// Calibrated elevation for floating or docked navigation chrome.
   List<BoxShadow> surfaceChrome(
     AppSurfaceStyle style, {
     bool floating = true,
-  }) {
-    if (!floating) return const <BoxShadow>[];
-    if (isDark) {
-      return style == AppSurfaceStyle.liquidAurora
-          ? md
-          : const <BoxShadow>[];
-    }
-    return style == AppSurfaceStyle.liquidAurora ? sm : md;
-  }
+  }) => floating ? md : xs;
 
-  /// Calibrated shadow for lifted overlays (dialogs, sheets, menus, toasts).
-  List<BoxShadow> surfaceOverlay(AppSurfaceStyle style) {
-    if (isDark) {
-      return style == AppSurfaceStyle.liquidAurora ? md : lg;
-    }
-    return style == AppSurfaceStyle.liquidAurora ? lg : xl;
-  }
+  /// Calibrated elevation for lifted overlays (dialogs, sheets, menus, toasts).
+  List<BoxShadow> surfaceOverlay(AppSurfaceStyle style) => xl;
 
   static List<BoxShadow> _pair(
     Color ink, {
@@ -123,53 +99,53 @@ final class AppShadows {
     isDark: false,
     xs: [
       BoxShadow(
-        color: AppColors.shadowInk.withValues(alpha: 0.045),
+        color: AppColors.shadowInk.withValues(alpha: 0.055),
         offset: const Offset(0, 1),
-        blurRadius: 2,
+        blurRadius: 3,
       ),
     ],
     sm: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 1),
-      b1: 3,
-      a1: 0.065,
+      o1: const Offset(0, 2),
+      b1: 5,
+      a1: 0.07,
       o2: const Offset(0, 1),
       b2: 2,
       s2: -1,
-      a2: 0.045,
+      a2: 0.05,
     ),
     md: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 4),
-      b1: 8,
+      o1: const Offset(0, 6),
+      b1: 12,
       s1: -1,
-      a1: 0.075,
+      a1: 0.09,
       o2: const Offset(0, 2),
       b2: 4,
       s2: -2,
-      a2: 0.05,
+      a2: 0.055,
     ),
     lg: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 10),
-      b1: 18,
+      o1: const Offset(0, 12),
+      b1: 22,
       s1: -3,
-      a1: 0.09,
+      a1: 0.11,
       o2: const Offset(0, 4),
       b2: 8,
       s2: -4,
-      a2: 0.06,
+      a2: 0.07,
     ),
     xl: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 18),
-      b1: 28,
+      o1: const Offset(0, 20),
+      b1: 32,
       s1: -6,
-      a1: 0.11,
+      a1: 0.13,
       o2: const Offset(0, 8),
-      b2: 12,
+      b2: 14,
       s2: -6,
-      a2: 0.07,
+      a2: 0.08,
     ),
     focus: [
       BoxShadow(
@@ -179,50 +155,65 @@ final class AppShadows {
     ],
     brandGlow: [
       BoxShadow(
-        color: AppColors.indigo600.withValues(alpha: 0.22),
+        color: AppColors.indigo600.withValues(alpha: 0.24),
         offset: const Offset(0, 8),
         blurRadius: 22,
       ),
     ],
   );
 
+  static const Color _darkInk = Color(0xFF020617);
+
   static final AppShadows dark = AppShadows._(
     isDark: true,
-    // Dark cards & controls rely on luminous hairline borders rather than dark
-    // black smudges, keeping scroll surfaces clean and crisp.
-    xs: const <BoxShadow>[],
-    sm: const <BoxShadow>[],
-    md: _pair(
-      Colors.black,
-      o1: const Offset(0, 4),
-      b1: 10,
-      s1: -2,
-      a1: 0.16,
+    xs: [
+      BoxShadow(
+        color: _darkInk.withValues(alpha: 0.22),
+        offset: const Offset(0, 1),
+        blurRadius: 3,
+      ),
+    ],
+    sm: _pair(
+      _darkInk,
+      o1: const Offset(0, 2),
+      b1: 6,
+      s1: -1,
+      a1: 0.26,
       o2: const Offset(0, 1),
       b2: 3,
-      a2: 0.10,
+      a2: 0.16,
+    ),
+    md: _pair(
+      _darkInk,
+      o1: const Offset(0, 6),
+      b1: 14,
+      s1: -2,
+      a1: 0.30,
+      o2: const Offset(0, 2),
+      b2: 5,
+      a2: 0.18,
     ),
     lg: _pair(
-      Colors.black,
-      o1: const Offset(0, 10),
-      b1: 20,
+      _darkInk,
+      o1: const Offset(0, 12),
+      b1: 24,
       s1: -4,
-      a1: 0.22,
+      a1: 0.36,
       o2: const Offset(0, 4),
-      b2: 8,
-      s2: -4,
-      a2: 0.14,
+      b2: 10,
+      s2: -2,
+      a2: 0.22,
     ),
     xl: _pair(
-      Colors.black,
-      o1: const Offset(0, 16),
-      b1: 28,
+      _darkInk,
+      o1: const Offset(0, 20),
+      b1: 32,
       s1: -6,
-      a1: 0.28,
-      o2: const Offset(0, 6),
-      b2: 12,
-      s2: -6,
-      a2: 0.16,
+      a1: 0.42,
+      o2: const Offset(0, 8),
+      b2: 14,
+      s2: -4,
+      a2: 0.24,
     ),
     focus: [
       BoxShadow(
@@ -232,9 +223,9 @@ final class AppShadows {
     ],
     brandGlow: [
       BoxShadow(
-        color: AppColors.indigo500.withValues(alpha: 0.24),
-        offset: const Offset(0, 6),
-        blurRadius: 18,
+        color: AppColors.indigo500.withValues(alpha: 0.26),
+        offset: const Offset(0, 8),
+        blurRadius: 20,
       ),
     ],
   );

@@ -1,6 +1,5 @@
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
-import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
@@ -26,11 +25,12 @@ Widget _app(
   theme: AppTheme.light(surfaceStyle: style),
   darkTheme: AppTheme.dark(surfaceStyle: style),
   builder: (context, child) => GlassHost(
-    tier: AppGlassQuality.hostTierFor(
-      surfaceStyle: style,
-      tier: AppGlassTierScope.of(context),
-    ),
+    tier: AppGlassQuality.hostTierFor(style),
+    resolution: AppGlassQuality.hostResolutionFor(style),
     shadowFilter: style == AppSurfaceStyle.liquidAurora ? ShadowFilter() : null,
+    adaptive: style == AppSurfaceStyle.liquidAurora ? const GlassAdaptive() : null,
+    dropMotion: const GlassDropMotion(),
+    press: const GlassPress(),
     child: child!,
   ),
   home: home,
@@ -62,130 +62,40 @@ Widget _navShell({
 }
 
 void main() {
-  tearDown(() => AppGlassQuality.debugLiquidShaderOverride = null);
-
-  group('Liquid Glass quality policy (g1455)', () {
-    testWidgets('stays off under the test binding unless forced', (
-      tester,
-    ) async {
-      AppGlassQuality? quality;
-      await tester.pumpWidget(
-        _app(
+  group('Liquid Glass optical surfaces (g1455)', () {
+    testWidgets(
+      'is always High quality in Liquid Glass and never on for Modern Glass',
+      (tester) async {
+        for (final style in [
+          AppSurfaceStyle.modernGlass,
           AppSurfaceStyle.liquidAurora,
-          Builder(
-            builder: (context) {
-              quality = AppGlassQuality.resolve(context);
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-      expect(quality!.enableLiquidShader, isFalse);
-      expect(quality!.enableBackdropBlur, isTrue);
-    });
-
-    testWidgets('is never on for Classic Solid or Modern Glass', (
-      tester,
-    ) async {
-      AppGlassQuality.debugLiquidShaderOverride = true;
-      for (final style in [
-        AppSurfaceStyle.classicSolid,
-        AppSurfaceStyle.modernGlass,
-      ]) {
-        AppGlassQuality? quality;
-        await tester.pumpWidget(
-          _app(
-            style,
-            Builder(
-              builder: (context) {
-                quality = AppGlassQuality.resolve(context);
-                return const SizedBox();
-              },
+        ]) {
+          AppGlassQuality? quality;
+          await tester.pumpWidget(
+            _app(
+              style,
+              Builder(
+                key: ValueKey(style),
+                builder: (context) {
+                  quality = AppGlassQuality.resolve(context);
+                  return const SizedBox();
+                },
+              ),
             ),
-          ),
-        );
-        expect(quality!.enableLiquidShader, isFalse, reason: style.name);
-      }
-    });
-
-    test(
-      'g1455 finishes scale blur cleanly across roles and brightnesses',
-      () {
-        for (final brightness in [Brightness.light, Brightness.dark]) {
-          final quality = AppGlassQuality(
-            style: AppSurfaceStyle.liquidAurora,
-            enableBackdropBlur: true,
-            enableLiquidShader: true,
-            enableMeshCanvas: false,
-            chromeBlurSigma: 12,
-            cardBlurSigma: 12,
-            brightness: brightness,
           );
-          final card = quality.finishFor(AppLiquidGlassRole.card);
-          final chrome = quality.finishFor(AppLiquidGlassRole.chrome);
-          final overlay = quality.finishFor(AppLiquidGlassRole.overlay);
-          expect(chrome.blurSigmaLogical, greaterThan(card.blurSigmaLogical));
+          await tester.pumpAndSettle();
           expect(
-            overlay.blurSigmaLogical,
-            greaterThan(chrome.blurSigmaLogical),
-          );
-          expect(overlay.name, GlassFinish.frosted.name);
-          expect(
-            card.name,
-            brightness == Brightness.dark
-                ? GlassFinish.regularDark.name
-                : GlassFinish.regularLight.name,
+            quality!.enableLiquidShader,
+            style == AppSurfaceStyle.liquidAurora,
+            reason: style.name,
           );
         }
       },
     );
 
-    test('readability fill is thinner than the token so glass shows', () {
-      const base = Color(0xF0FFFFFF);
-      for (final role in AppLiquidGlassRole.values) {
-        final fill = AppGlassQuality.liquidFill(base, role);
-        expect(fill.a, lessThan(base.a), reason: role.name);
-        expect(fill.a, greaterThan(0), reason: role.name);
-      }
-    });
-  });
-
-  group('Liquid Glass surfaces (g1455)', () {
     testWidgets(
-      'focal cards render through GlassSurface when Liquid Glass is on',
+      'cards render uniformly through GlassSurface with zero scroll fallbacks',
       (tester) async {
-        AppGlassQuality.debugLiquidShaderOverride = true;
-        await tester.pumpWidget(
-          _app(
-            AppSurfaceStyle.liquidAurora,
-            AppGlassBackdrop(
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                body: Column(
-                  children: [
-                    AppCard(onTap: () {}, child: const Text('Glass card')),
-                    const AppCard(
-                      glassStyle: AppGlassStyle.full,
-                      child: Text('Hero card'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-
-        expect(find.text('Glass card'), findsOneWidget);
-        expect(find.text('Hero card'), findsOneWidget);
-        expect(find.byType(GlassSurface), findsNWidgets(2));
-      },
-    );
-
-    testWidgets(
-      'scrolling list rows use capture-free translucent panels with zero dark drop shadows',
-      (tester) async {
-        AppGlassQuality.debugLiquidShaderOverride = true;
         await tester.pumpWidget(
           _app(
             AppSurfaceStyle.liquidAurora,
@@ -194,7 +104,7 @@ void main() {
               child: Scaffold(
                 backgroundColor: Colors.transparent,
                 body: ListView.builder(
-                  itemCount: 30,
+                  itemCount: 12,
                   itemBuilder: (_, i) => i.isEven
                       ? AppCard.listItem(child: Text('Row $i'))
                       : AppCard(child: Text('Row $i')),
@@ -206,36 +116,13 @@ void main() {
         await tester.pump();
 
         expect(find.text('Row 0'), findsOneWidget);
-        expect(find.byType(GlassSurface), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'standalone list item uses scroll-safe panel with zero GlassSurface readback',
-      (tester) async {
-        AppGlassQuality.debugLiquidShaderOverride = true;
-        await tester.pumpWidget(
-          _app(
-            AppSurfaceStyle.liquidAurora,
-            const AppGlassBackdrop(
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                body: AppCard.listItem(child: Text('Row')),
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-
-        expect(find.text('Row'), findsOneWidget);
-        expect(find.byType(GlassSurface), findsNothing);
+        expect(find.byType(GlassSurface), findsWidgets);
       },
     );
 
     testWidgets('glass inside glass avoids stacking GlassSurface', (
       tester,
     ) async {
-      AppGlassQuality.debugLiquidShaderOverride = true;
       await tester.pumpWidget(
         _app(
           AppSurfaceStyle.liquidAurora,
@@ -253,8 +140,66 @@ void main() {
       expect(find.byType(GlassSurface), findsOneWidget);
     });
 
+    testWidgets(
+      'pill AppChip inside AppCard never renders a circular shape behind text',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            AppSurfaceStyle.liquidAurora,
+            themeMode: ThemeMode.dark,
+            AppGlassBackdrop(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: AppCard(
+                  child: Row(
+                    children: [
+                      AppChip(
+                        label: 'With Design(s)',
+                        selected: true,
+                        onSelected: (_) {},
+                      ),
+                      const SizedBox(width: 8),
+                      AppChip(
+                        label: 'Colour-Only (No Design)',
+                        selected: false,
+                        onSelected: (_) {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final chipGlass = tester
+            .widgetList<AppLiquidGlass>(
+              find.descendant(
+                of: find.byType(AppChip),
+                matching: find.byType(AppLiquidGlass),
+              ),
+            )
+            .toList();
+        expect(chipGlass, hasLength(2));
+        expect(chipGlass.every((w) => w.isCapsule && !w.oval), isTrue);
+
+        final decoratedBoxes = tester.widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AppChip),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        for (final box in decoratedBoxes) {
+          final dec = box.decoration;
+          if (dec is BoxDecoration) {
+            expect(dec.shape, isNot(BoxShape.circle));
+          }
+        }
+      },
+    );
+
     testWidgets('controls render through g1455 when enabled', (tester) async {
-      AppGlassQuality.debugLiquidShaderOverride = true;
       await tester.pumpWidget(
         _app(
           AppSurfaceStyle.liquidAurora,
@@ -290,7 +235,6 @@ void main() {
     testWidgets('overlays lift via GlassAbove without overflow', (
       tester,
     ) async {
-      AppGlassQuality.debugLiquidShaderOverride = true;
       await tester.pumpWidget(
         _app(
           AppSurfaceStyle.liquidAurora,
@@ -313,42 +257,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Classic Solid draws no glass at all', (tester) async {
+    testWidgets('collapsible Liquid Glass scaffold renders soft GlassScrollEdge', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
-          AppSurfaceStyle.classicSolid,
-          const AppGlassBackdrop(
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              body: AppCard(child: Text('Solid')),
-            ),
+          AppSurfaceStyle.liquidAurora,
+          const AppScaffold(
+            title: 'Lots',
+            scrollMode: AppScrollMode.collapsible,
+            slivers: [
+              SliverToBoxAdapter(child: AppCard(child: Text('Lot 1'))),
+            ],
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
 
-      expect(find.byType(GlassSurface), findsNothing);
-      expect(find.byType(GlassAbove), findsNothing);
-      expect(
-        tester
-            .widgetList<BackdropFilter>(find.byType(BackdropFilter))
-            .where((f) => f.enabled),
-        isEmpty,
-      );
+      expect(find.byType(GlassScrollEdge), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
-  group('Floating Liquid Glass tab bar & responsive viewports', () {
-    for (final liquid in [true, false]) {
+  group('Floating tab bar & responsive viewports', () {
+    for (final style in [
+      AppSurfaceStyle.liquidAurora,
+      AppSurfaceStyle.modernGlass,
+    ]) {
       testWidgets(
-        'keeps every tab and More tappable (Liquid Glass ${liquid ? 'on' : 'off'})',
+        'keeps every tab and More tappable (${style.name})',
         (tester) async {
-          AppGlassQuality.debugLiquidShaderOverride = liquid;
           final selected = <int>[];
           var moreTaps = 0;
           await tester.pumpWidget(
             _navShell(
-              style: AppSurfaceStyle.liquidAurora,
+              style: style,
               onSelect: selected.add,
               onMore: () => moreTaps++,
             ),
@@ -364,7 +307,9 @@ void main() {
               of: find.byType(StitchFlowBottomNav),
               matching: find.byType(GlassSurface),
             ),
-            liquid ? findsOneWidget : findsNothing,
+            style == AppSurfaceStyle.liquidAurora
+                ? findsOneWidget
+                : findsNothing,
           );
 
           await tester.tap(find.text('Workers'));
@@ -386,7 +331,6 @@ void main() {
       testWidgets(
         'renders AppDataTable + AppCollapsibleFilters without overflow at ${size.width.toInt()}x${size.height.toInt()}',
         (tester) async {
-          AppGlassQuality.debugLiquidShaderOverride = true;
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1.0;
           addTearDown(() {

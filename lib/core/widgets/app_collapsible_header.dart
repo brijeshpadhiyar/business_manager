@@ -182,20 +182,12 @@ final class AppCollapsibleHeader {
           return RepaintBoundary(
             child: AppChromeGlass(
               backdropKey: backdropKey,
-              // Content only scrolls under a pinned header once it is fully
-              // collapsed; before that keep lightweight standard glass so
-              // expanding/collapsing stays 120Hz smooth with zero dark smear.
-              blurActive: collapseT >= 0.99,
-              forceStandard: collapseT < 0.99,
-              fill: Color.lerp(
-                tokens.navGlassFill.withValues(alpha: 0.65),
-                tokens.navGlassFill,
-                collapseT,
-              )!,
+              blurActive: true,
+              fill: tokens.navGlassFill,
               border: Border(
                 bottom: BorderSide(
                   color: tokens.navGlassBorder.withValues(
-                    alpha: 0.35 + (0.65 * collapseT),
+                    alpha: 0.45 + (0.55 * collapseT),
                   ),
                   width: 0.9,
                 ),
@@ -313,7 +305,6 @@ final class AppPinnedSliverHeader extends SliverPersistentHeaderDelegate {
       return AppChromeGlass(
         role: AppLiquidGlassRole.chrome,
         backdropKey: backdropKey,
-        forceStandard: true,
         fill: tokens.navGlassFill,
         border: Border(
           bottom: BorderSide(color: tokens.navGlassBorder, width: 0.8),

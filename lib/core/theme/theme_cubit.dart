@@ -4,8 +4,8 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Manages and locally persists the user's selected theme mode
-/// (`System Default`, `Light`, `Dark`), surface style (`Modern Glass`,
-/// `Liquid Aurora`, `Classic Solid`), and color preset.
+/// (`System Default`, `Light`, `Dark`), surface style (`Modern Frosted Glass`,
+/// `Liquid Glass`), and color preset.
 @lazySingleton
 final class ThemeCubit extends Cubit<ThemeState> {
   ThemeCubit(this._prefs)

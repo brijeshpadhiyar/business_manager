@@ -184,25 +184,29 @@ final class AppButton extends StatelessWidget {
     };
 
     if (liquid) {
+      final bool hasSemanticFill =
+          variant == AppButtonVariant.primary ||
+          variant == AppButtonVariant.destructive ||
+          variant == AppButtonVariant.secondary;
       final fill = switch (variant) {
         AppButtonVariant.primary =>
           effectiveOnPressed != null
-              ? colorScheme.primary.withValues(alpha: 0.82)
+              ? colorScheme.primary.withValues(alpha: 0.72)
               : colorScheme.onSurface.withValues(alpha: 0.14),
         AppButtonVariant.secondary => colorScheme.secondaryContainer.withValues(
-          alpha: isDark ? 0.72 : 0.82,
+          alpha: isDark ? 0.44 : 0.56,
         ),
         AppButtonVariant.destructive =>
           effectiveOnPressed != null
-              ? colorScheme.error.withValues(alpha: 0.82)
+              ? colorScheme.error.withValues(alpha: 0.72)
               : colorScheme.onSurface.withValues(alpha: 0.14),
-        AppButtonVariant.outlined || AppButtonVariant.text => tokens.glassFill,
+        AppButtonVariant.outlined || AppButtonVariant.text => null,
       };
       button = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         borderRadius: d.radiusMdBorder.topLeft.x,
-        fill: fill,
-        isScrollable: Scrollable.maybeOf(context) != null,
+        fill: hasSemanticFill ? fill : null,
+        border: Border.all(color: tokens.glassBorder),
         glow: true,
         stretch: true,
         child: button,
