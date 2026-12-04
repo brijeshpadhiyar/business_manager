@@ -1,9 +1,12 @@
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:business_manager/core/widgets/app_loader.dart';
 import 'package:business_manager/core/widgets/app_text.dart';
 import 'package:business_manager/core/widgets/selection/app_select_types.dart';
@@ -38,17 +41,57 @@ abstract final class AppSelectStyle {
       MediaQuery.sizeOf(context).height * 0.8;
 
   static InputDecoration fieldDecoration({
+    required BuildContext context,
     required String label,
     String? hint,
     String? errorText,
     required bool enabled,
   }) {
+    final liquid = AppLiquidGlass.controlUsesGlass(context);
     return InputDecoration(
       labelText: label,
       hintText: hint,
       errorText: errorText,
       enabled: enabled,
+      fillColor: liquid ? Colors.transparent : null,
     );
+  }
+
+  static Widget wrapField(BuildContext context, Widget child) {
+    if (!AppLiquidGlass.controlUsesGlass(context)) return child;
+    return AppLiquidGlass(
+      role: AppLiquidGlassRole.control,
+      borderRadius: context.density.radiusMdBorder.topLeft.x,
+      fill: context.surfaceTokens.inputGlassFill,
+      isScrollable: Scrollable.maybeOf(context) != null,
+      child: child,
+    );
+  }
+
+  static Widget Function(BuildContext, Widget) popupContainerBuilder(
+    AppSelectPresentation resolved,
+  ) {
+    return (context, popupWidget) {
+      if (!AppGlassQuality.resolve(context).enableLiquidShader) {
+        return popupWidget;
+      }
+      final tokens = context.surfaceTokens;
+      final d = context.density;
+      final radius = switch (resolved) {
+        AppSelectPresentation.bottomSheet => BorderRadius.vertical(
+          top: Radius.circular(d.radiusXl),
+        ),
+        AppSelectPresentation.dialog => d.radiusXlBorder,
+        _ => d.radiusLgBorder,
+      };
+      return AppChromeGlass(
+        role: AppLiquidGlassRole.overlay,
+        fill: tokens.dialogGlassFill,
+        borderRadius: radius,
+        shadows: AppShadows.of(context).lg,
+        child: popupWidget,
+      );
+    };
   }
 
   static TextFieldProps searchField(BuildContext context) {
@@ -71,12 +114,13 @@ abstract final class AppSelectStyle {
   static MenuProps menu(BuildContext context) {
     final tokens = context.surfaceTokens;
     final d = context.density;
+    final liquid = AppGlassQuality.resolve(context).enableLiquidShader;
     return MenuProps(
-      backgroundColor: tokens.glassFillStrong,
-      elevation: 3,
+      backgroundColor: liquid ? Colors.transparent : tokens.glassFillStrong,
+      elevation: liquid ? 0 : 3,
       shape: RoundedRectangleBorder(
         borderRadius: d.radiusLgBorder,
-        side: BorderSide(color: tokens.glassBorder),
+        side: liquid ? BorderSide.none : BorderSide(color: tokens.glassBorder),
       ),
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.only(top: d.xs),
@@ -86,9 +130,10 @@ abstract final class AppSelectStyle {
   static ModalBottomSheetProps sheet(BuildContext context) {
     final tokens = context.surfaceTokens;
     final d = context.density;
+    final liquid = AppGlassQuality.resolve(context).enableLiquidShader;
     return ModalBottomSheetProps(
-      backgroundColor: tokens.dialogGlassFill,
-      showDragHandle: true,
+      backgroundColor: liquid ? Colors.transparent : tokens.dialogGlassFill,
+      showDragHandle: !liquid,
       useSafeArea: true,
       isScrollControlled: true,
       clipBehavior: Clip.antiAlias,
@@ -101,12 +146,13 @@ abstract final class AppSelectStyle {
   static DialogProps dialog(BuildContext context) {
     final tokens = context.surfaceTokens;
     final d = context.density;
+    final liquid = AppGlassQuality.resolve(context).enableLiquidShader;
     return DialogProps(
-      backgroundColor: tokens.dialogGlassFill,
+      backgroundColor: liquid ? Colors.transparent : tokens.dialogGlassFill,
       barrierDismissible: true,
       shape: RoundedRectangleBorder(
         borderRadius: d.radiusXlBorder,
-        side: BorderSide(color: tokens.glassBorder),
+        side: liquid ? BorderSide.none : BorderSide(color: tokens.glassBorder),
       ),
       clipBehavior: Clip.antiAlias,
     );

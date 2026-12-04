@@ -1,8 +1,10 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/design_system/app_typography.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
@@ -234,8 +236,9 @@ final class _KeyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final liquid = AppLiquidGlass.controlUsesGlass(context);
     final bg = onDarkBackground
-        ? AppColors.onHero.withValues(alpha: enabled ? 0.12 : 0.05)
+        ? AppColors.onHero.withValues(alpha: enabled ? 0.14 : 0.05)
         : colorScheme.surfaceContainerHighest.withValues(
             alpha: enabled ? 0.75 : 0.35,
           );
@@ -243,17 +246,26 @@ final class _KeyButton extends StatelessWidget {
         ? AppColors.onHero.withValues(alpha: 0.18)
         : colorScheme.outlineVariant;
 
-    return Material(
-      color: bg,
+    final button = Material(
+      color: liquid ? Colors.transparent : bg,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.lgBorder,
-        side: BorderSide(color: border),
+        side: liquid ? BorderSide.none : BorderSide(color: border),
       ),
       child: InkWell(
         borderRadius: AppRadius.lgBorder,
         onTap: enabled ? onTap : null,
         child: Center(child: child),
       ),
+    );
+    if (!liquid) return button;
+    return AppLiquidGlass(
+      role: AppLiquidGlassRole.control,
+      borderRadius: AppRadius.lg,
+      fill: bg,
+      glow: enabled,
+      stretch: enabled,
+      child: button,
     );
   }
 }

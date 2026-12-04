@@ -1,4 +1,5 @@
 import 'package:business_manager/core/config/app_config.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_scroll_behavior.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
 import 'package:business_manager/core/design_system/app_theme_presets.dart';
@@ -31,6 +32,7 @@ import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
@@ -246,23 +248,38 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                                   );
                           final glassCubit = context
                               .watch<GlassPerformanceCubit>();
+                          final effectiveTier = glassCubit.state
+                              .effectiveTierFor(themeState.surfaceStyle);
                           return GlassFrameMonitor(
                             cubit: glassCubit,
                             glassEnabled: themeState.surfaceStyle.isGlass,
-                            child: AppGlassTierScope(
-                              tier: glassCubit.state.effectiveTier,
-                              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                                value: overlayStyle,
-                                child: MediaQuery.withClampedTextScaling(
-                                  minScaleFactor: isCompact ? 0.9 : 1.0,
-                                  maxScaleFactor: isCompact ? 1.25 : 1.5,
-                                  child: ToastificationWrapper(
-                                    child: AppLockGate(
-                                      onNavigateDeepLink: (routePath) =>
-                                          _router.push(routePath),
-                                      child: GuideSpotlightHost(
-                                        router: _router,
-                                        child: child ?? const SizedBox.shrink(),
+                            allowAutoDowngrade:
+                                themeState.surfaceStyle !=
+                                AppSurfaceStyle.liquidAurora,
+                            child: LiquidGlassWidgets.wrap(
+                              adaptiveQuality: false,
+                              brightnessResolver: Theme.maybeBrightnessOf,
+                              theme: AppGlassQuality.buildRootTheme(
+                                preset: themeState.preset,
+                                surfaceStyle: themeState.surfaceStyle,
+                                tier: effectiveTier,
+                              ),
+                              child: AppGlassTierScope(
+                                tier: effectiveTier,
+                                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                                  value: overlayStyle,
+                                  child: MediaQuery.withClampedTextScaling(
+                                    minScaleFactor: isCompact ? 0.9 : 1.0,
+                                    maxScaleFactor: isCompact ? 1.25 : 1.5,
+                                    child: ToastificationWrapper(
+                                      child: AppLockGate(
+                                        onNavigateDeepLink: (routePath) =>
+                                            _router.push(routePath),
+                                        child: GuideSpotlightHost(
+                                          router: _router,
+                                          child:
+                                              child ?? const SizedBox.shrink(),
+                                        ),
                                       ),
                                     ),
                                   ),

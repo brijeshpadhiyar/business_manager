@@ -1,7 +1,10 @@
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
@@ -20,8 +23,9 @@ enum AppChipVariant {
   input,
 }
 
-/// The single chip used across the app. Wraps Material 3 chips with the app
-/// radius, sizing and icon conventions.
+/// The single chip used across the app. Uses [GlassToggle.button] and
+/// [GlassButton.custom] from `liquid_glass_widgets` when Liquid Glass is
+/// active, and Material 3 chips for Modern Frosted Glass / Classic Solid.
 final class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -110,9 +114,99 @@ final class AppChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = context.density;
     final useDense = dense || d.isCompact;
+    final quality = AppGlassQuality.resolve(context);
     final leading =
         avatar ?? (icon != null ? Icon(icon, size: d.iconSm) : null);
     final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+
+    if (quality.enableLiquidContent) {
+      final colorScheme = Theme.of(context).colorScheme;
+      final themeText = Theme.of(context).textTheme.labelMedium;
+      final showCheck = (showCheckmark ?? true) && selected;
+      final content = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (leading != null) ...[leading, SizedBox(width: d.xs)],
+          if (leading == null &&
+              showCheck &&
+              (variant == AppChipVariant.choice ||
+                  variant == AppChipVariant.filter)) ...[
+            Icon(AppIcons.confirm, size: d.iconSm),
+            SizedBox(width: d.xs),
+          ],
+          Flexible(
+            child: DefaultTextStyle.merge(
+              style: themeText,
+              child: text,
+            ),
+          ),
+          if (variant == AppChipVariant.input && onDeleted != null) ...[
+            SizedBox(width: d.xs),
+            GestureDetector(
+              onTap: enabled ? onDeleted : null,
+              child: Icon(AppIcons.close, size: d.iconSm),
+            ),
+          ],
+        ],
+      );
+
+      final controlQuality = quality.glassQualityFor(
+        role: AppLiquidGlassRole.control,
+        isScrollable: Scrollable.maybeOf(context) != null,
+      );
+      Widget glassChip;
+      if (variant == AppChipVariant.choice ||
+          variant == AppChipVariant.filter) {
+        glassChip = GlassToggle.button(
+          value: selected,
+          onChanged: enabled ? (onSelected ?? (_) {}) : null,
+          activeColor: colorScheme.primary,
+          quality: controlQuality,
+          minHeight: useDense ? 30.0 : 34.0,
+          padding: EdgeInsets.symmetric(
+            horizontal: useDense ? d.sm : d.md,
+            vertical: useDense ? 4 : 6,
+          ),
+          semanticLabel: label,
+          semanticsInMutuallyExclusiveGroup: variant == AppChipVariant.choice,
+          child: content,
+        );
+      } else {
+        final effectiveTap = enabled ? (onPressed ?? onDeleted) : null;
+        glassChip = GlassButton.custom(
+          onTap: effectiveTap ?? () {},
+          enabled: effectiveTap != null,
+          shape: const LiquidRoundedSuperellipse(borderRadius: 100),
+          quality: controlQuality,
+          stretch: 0.25,
+          label: label,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: useDense ? d.sm : d.md,
+              vertical: useDense ? 5 : 7,
+            ),
+            child: content,
+          ),
+        );
+      }
+
+      if (tooltip != null && tooltip!.isNotEmpty) {
+        glassChip = Tooltip(message: tooltip!, child: glassChip);
+      }
+      if (variant == AppChipVariant.choice ||
+          variant == AppChipVariant.filter) {
+        return SingleMotionBuilder(
+          value: selected ? 1.03 : 1.0,
+          from: selected ? 1.03 : 1.0,
+          motion: AppMotion.spring(context, AppMotion.snappySpring),
+          builder: (context, scale, child) =>
+              Transform.scale(scale: scale, child: child),
+          child: glassChip,
+        );
+      }
+      return glassChip;
+    }
+
     const shape = RoundedRectangleBorder(borderRadius: AppRadius.fullBorder);
     final padding = EdgeInsets.symmetric(horizontal: d.xs);
     final density = useDense ? VisualDensity.compact : null;

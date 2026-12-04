@@ -4435,7 +4435,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'iOS-style glass that bends light at its edges. Full effect on iPhone, Android and Mac; a close lookalike on Windows and web';
+      'High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls on every compatible system';
 
   @override
   String get appearanceSurfaceClassicSolid => 'Classic Solid';
@@ -4452,21 +4452,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceGlassQualityAutoDesc =>
-      'Picks the best level for this device, and lowers it if scrolling starts to stutter';
+      'Runs Liquid Glass at high resolution across screens and controls, and tunes frosted mode for smooth scrolling';
 
   @override
   String get appearanceGlassQualityHigh => 'High';
 
   @override
   String get appearanceGlassQualityHighDesc =>
-      'Full blur and Liquid Glass on cards, bars and buttons. Best on fast phones';
+      'High-resolution Liquid Glass and full blur across every screen, card, list and control';
 
   @override
   String get appearanceGlassQualityBalanced => 'Balanced';
 
   @override
   String get appearanceGlassQualityBalancedDesc =>
-      'Lighter blur on bars only. Smooth on most phones';
+      'Lightweight Liquid Glass shader across surfaces and bars for smooth performance';
 
   @override
   String get appearanceGlassQualityPerformance => 'Performance';

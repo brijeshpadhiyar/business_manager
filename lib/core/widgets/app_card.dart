@@ -66,7 +66,7 @@ final class AppCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// List rows get their own repaint layer (scrolling moves cached pixels
-  /// instead of repainting each row) and never draw a Liquid Glass shape.
+  /// instead of repainting each row) and use Liquid Glass when enabled.
   final bool _isListItem;
 
   @override
@@ -89,7 +89,8 @@ final class AppCard extends StatelessWidget {
         enablePressScale: enablePressScale,
         backdropKey: backdropKey,
         isolateRepaintBoundary: _isListItem,
-        allowLiquidShape: !_isListItem,
+        allowLiquidShape: true,
+        isListItem: _isListItem,
         child: child,
       );
       if (semanticLabel != null || onTap != null) {

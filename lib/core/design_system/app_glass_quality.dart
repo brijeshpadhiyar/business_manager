@@ -1,9 +1,10 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_theme_presets.dart';
 import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:flutter/foundation.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a piece of Liquid Glass sits. Each role gets its own amount of frost
@@ -26,11 +27,13 @@ enum AppLiquidGlassRole {
 /// Resolved adaptive rendering capabilities for StitchFlow's 3-tier glass
 /// quality policy (`Classic Solid`, `Modern Glass`, `Liquid Glass`).
 ///
-/// Automatically scales blur sigmas and shader usage based on:
+/// Automatically resolves shader usage and quality tiers from:
 /// - Selected [AppSurfaceStyle]
-/// - [UiDensityMode.compact] (preserves 120Hz crispness in Compact ERP mode)
+/// - [AppGlassTier] (`High` -> [GlassQuality.premium], `Balanced` ->
+///   [GlassQuality.standard], `Performance` -> [GlassQuality.minimal])
+/// - [UiDensityMode.compact] (trims excessive frost in Compact ERP mode)
 /// - Platform reduced-motion and high-contrast accessibility settings
-/// - Widget tests (always use the plain BackdropFilter path)
+/// - Widget tests (use BackdropFilter fallback unless overridden)
 @immutable
 final class AppGlassQuality {
   const AppGlassQuality({
@@ -49,10 +52,8 @@ final class AppGlassQuality {
   final AppSurfaceStyle style;
   final bool enableBackdropBlur;
 
-  /// `true` when surfaces should render iOS-style Liquid Glass through
-  /// `liquid_glass_renderer`. The package picks full refraction on Impeller +
-  /// Flutter GPU (iOS, Android, macOS) and its `FakeGlass` lookalike (frost,
-  /// glint, rim, inner shadow, no refraction) everywhere else.
+  /// `true` when surfaces and widgets render through `liquid_glass_widgets`
+  /// shaders (`AdaptiveGlass` / `Glass*` widgets) across all platforms.
   final bool enableLiquidShader;
 
   /// `true` when the backdrop paints the (static) Liquid mesh wash. It is
@@ -66,9 +67,46 @@ final class AppGlassQuality {
   /// Glass quality tier in effect (Settings → Appearance → Glass quality).
   final AppGlassTier tier;
 
-  /// `true` when cards and controls (not only chrome and overlays) draw a
-  /// Liquid Glass shader shape. Off on the Balanced tier.
+  /// `true` when cards, list rows, and controls also draw Liquid Glass shader
+  /// shapes (not only chrome and overlays).
   final bool enableLiquidContent;
+
+  /// Maps the active tier to `liquid_glass_widgets`'s [GlassQuality].
+  /// High/Auto -> [GlassQuality.premium], Balanced -> [GlassQuality.standard],
+  /// Performance (or non-Liquid styles) -> [GlassQuality.minimal].
+  GlassQuality get glassQuality {
+    if (!enableLiquidShader) return GlassQuality.minimal;
+    return switch (tier) {
+      AppGlassTier.high => GlassQuality.premium,
+      AppGlassTier.balanced => GlassQuality.standard,
+      AppGlassTier.performance => GlassQuality.minimal,
+    };
+  }
+
+  /// Resolves the scroll-safe [GlassQuality] for a specific widget role.
+  ///
+  /// Scrolling content cards and controls use [GlassQuality.standard]
+  /// (`LightweightLiquidGlass`) so lists stay 60/120Hz smooth with zero
+  /// backdrop-capture shadow artifacts, while floating chrome, overlays, and
+  /// static hero surfaces run at [GlassQuality.premium].
+  GlassQuality glassQualityFor({
+    required AppLiquidGlassRole role,
+    bool isScrollable = false,
+    bool forceStandard = false,
+  }) {
+    if (!enableLiquidShader || tier == AppGlassTier.performance) {
+      return GlassQuality.minimal;
+    }
+    if (tier == AppGlassTier.balanced || forceStandard) {
+      return GlassQuality.standard;
+    }
+    if (isScrollable &&
+        (role == AppLiquidGlassRole.card ||
+            role == AppLiquidGlassRole.control)) {
+      return GlassQuality.standard;
+    }
+    return GlassQuality.premium;
+  }
 
   /// Forces [enableLiquidShader] on or off for the Liquid Glass style, so
   /// widget tests can cover the Liquid Glass layout. `null` = automatic.
@@ -131,7 +169,7 @@ final class AppGlassQuality {
       style: style,
       enableBackdropBlur: tier != AppGlassTier.performance,
       enableLiquidShader: liquid,
-      enableLiquidContent: liquid && tier == AppGlassTier.high,
+      enableLiquidContent: liquid,
       enableMeshCanvas: isAurora && canRunShaders && !isCompact,
       chromeBlurSigma: sigma,
       // Balanced keeps blur only on chrome; hero cards use the frosted fill.
@@ -142,47 +180,129 @@ final class AppGlassQuality {
     );
   }
 
-  /// Liquid Glass settings for [role], fitted to Apple's iOS 27 regular glass.
-  ///
-  /// `tintAmount` is Apple's Liquid Glass slider (0 = clear, 1 = tinted): bars
-  /// and sheets sit over busy content, so they get more frost than cards.
-  /// Compact density trims the frost a little so dense ERP screens stay crisp.
-  LiquidGlassSettings liquidSettings(AppLiquidGlassRole role) {
-    final tintAmount = switch (role) {
-      AppLiquidGlassRole.card => 0.25,
-      AppLiquidGlassRole.control => 0.15,
-      AppLiquidGlassRole.chrome => 0.55,
-      AppLiquidGlassRole.overlay => 0.8,
+  /// Liquid Glass settings for [role], tuned for crisp, luminous refraction
+  /// without heavy dark rim shading or drop-shadow muddying.
+  LiquidGlassSettings liquidSettings(
+    AppLiquidGlassRole role, {
+    Color? accentTint,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final base = isDark
+        ? LiquidGlassSettings.ios27Dark
+        : LiquidGlassSettings.ios27Light;
+
+    final double frostScale = switch (role) {
+      AppLiquidGlassRole.control => 0.55,
+      AppLiquidGlassRole.card => 0.75,
+      AppLiquidGlassRole.chrome => 0.95,
+      AppLiquidGlassRole.overlay => 1.10,
     };
-    return LiquidGlassSettings.ios27Regular(
-      brightness: brightness,
-      tintAmount: isCompact ? tintAmount * 0.8 : tintAmount,
+    final double blurScale = switch (role) {
+      AppLiquidGlassRole.control => 0.85,
+      AppLiquidGlassRole.card => 1.0,
+      AppLiquidGlassRole.chrome => 1.20,
+      AppLiquidGlassRole.overlay => 1.40,
+    };
+    final double densityFactor = isCompact ? 0.85 : 1.0;
+
+    final Color neutralGlass = isDark
+        ? const Color(0x18FFFFFF)
+        : const Color(0x66FFFFFF);
+    final Color tintedGlassColor = accentTint == null
+        ? neutralGlass
+        : Color.alphaBlend(
+            accentTint.withValues(alpha: isDark ? 0.08 : 0.05),
+            neutralGlass,
+          );
+
+    return base.copyWith(
+      glassColor: tintedGlassColor,
+      frostOpacity: (base.frostOpacity * frostScale * densityFactor).clamp(
+        0.12,
+        0.78,
+      ),
+      frostClamp: isDark ? -0.10 : 0.22,
+      blur: (base.blur * blurScale * densityFactor).clamp(0.4, 20.0),
+      rimShade: 0.0,
+      rimShadeEnds: 0.0,
+      bodyShade: 0.0,
+      edgeAbsorption: 0.01,
+      rimLight: isDark ? 0.85 : 0.95,
+      shadowElevation: 0.0,
+      shadow: const <BoxShadow>[],
+      chromaticAberration: role == AppLiquidGlassRole.control
+          ? 0.015
+          : (role == AppLiquidGlassRole.overlay ? 0.02 : 0.01),
     );
   }
 
-  /// Per-shape colour of the glass, tinted lightly with the theme preset's
-  /// primary colour so every preset colours its glass.
-  LiquidGlassAppearance liquidAppearance(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    return LiquidGlassAppearance.ios27Regular(
-      brightness: brightness,
-      tint: accent.withValues(
-        alpha: brightness == Brightness.dark ? 0.06 : 0.04,
+  /// Builds the root [GlassThemeData] for `LiquidGlassWidgets.wrap(...)`.
+  static GlassThemeData buildRootTheme({
+    required AppThemePreset preset,
+    required AppSurfaceStyle surfaceStyle,
+    required AppGlassTier tier,
+  }) {
+    if (surfaceStyle != AppSurfaceStyle.liquidAurora ||
+        tier == AppGlassTier.performance) {
+      return const GlassThemeData.minimal();
+    }
+
+    final quality = switch (tier) {
+      AppGlassTier.high => GlassQuality.premium,
+      AppGlassTier.balanced => GlassQuality.standard,
+      AppGlassTier.performance => GlassQuality.minimal,
+    };
+
+    final palette = AppPresetPalette.of(preset);
+    final lightTint = Color.alphaBlend(
+      palette.primaryLight.withValues(alpha: 0.05),
+      const Color(0x66FFFFFF),
+    );
+    final darkTint = Color.alphaBlend(
+      palette.primaryDark.withValues(alpha: 0.08),
+      const Color(0x18FFFFFF),
+    );
+
+    return GlassThemeData(
+      style: GlassStyle.ios27,
+      light: GlassThemeVariant.ios27Light.copyWith(
+        quality: quality,
+        settings: GlassThemeSettings.ios27Light.copyWith(
+          glassColor: lightTint,
+          frostClamp: 0.22,
+          rimShade: 0.0,
+          rimShadeEnds: 0.0,
+          bodyShade: 0.0,
+          edgeAbsorption: 0.01,
+          rimLight: 0.95,
+          shadowElevation: 0.0,
+          shadow: const <BoxShadow>[],
+        ),
+      ),
+      dark: GlassThemeVariant.ios27Dark.copyWith(
+        quality: quality,
+        settings: GlassThemeSettings.ios27Dark.copyWith(
+          glassColor: darkTint,
+          frostClamp: -0.10,
+          rimShade: 0.0,
+          rimShadeEnds: 0.0,
+          bodyShade: 0.0,
+          edgeAbsorption: 0.01,
+          rimLight: 0.85,
+          shadowElevation: 0.0,
+          shadow: const <BoxShadow>[],
+        ),
       ),
     );
   }
 
   /// Readability fill painted on top of the glass, under the content.
-  ///
-  /// The shader already frosts and tints, so the opaque token fills used by
-  /// the BackdropFilter path would hide the refraction. This keeps part of
-  /// [base] so text contrast stays close to the other surface styles.
   static Color liquidFill(Color base, AppLiquidGlassRole role) {
     final keep = switch (role) {
-      AppLiquidGlassRole.card => 0.38,
-      AppLiquidGlassRole.control => 0.30,
-      AppLiquidGlassRole.chrome => 0.45,
-      AppLiquidGlassRole.overlay => 0.60,
+      AppLiquidGlassRole.card => 0.14,
+      AppLiquidGlassRole.control => 0.16,
+      AppLiquidGlassRole.chrome => 0.28,
+      AppLiquidGlassRole.overlay => 0.44,
     };
     return base.withValues(alpha: base.a * keep);
   }

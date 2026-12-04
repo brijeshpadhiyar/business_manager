@@ -14,7 +14,7 @@ import 'package:business_manager/features/notifications/domain/services/local_no
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
 import 'package:business_manager/features/sync/presentation/bloc/sync_cubit.dart';
 import 'package:flutter/widgets.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Shared application startup sequence across all flavors and platforms.
@@ -29,11 +29,10 @@ Future<void> bootstrap(AppConfig config) async {
 
   IstDateTimeHelper.initialize();
 
-  // Warm up the Liquid Glass shaders and GPU pipeline in the background so
-  // the first glass on screen is real glass instead of a FakeGlass frame.
-  // Not awaited: startup must never wait on it.
+  // Preload Liquid Glass shaders into memory so the very first Liquid Glass
+  // frame renders at full resolution with zero placeholder/white flash.
   if (!isFlutterTestEnv) {
-    unawaited(LiquidGlass.precache().catchError((Object _) {}));
+    await LiquidGlassWidgets.initialize();
   }
 
   // Initialize Supabase non-blockingly when cloud credentials are configured.

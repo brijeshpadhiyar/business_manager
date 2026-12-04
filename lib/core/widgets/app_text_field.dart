@@ -1,3 +1,7 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +73,8 @@ final class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    final liquid = AppLiquidGlass.controlUsesGlass(context);
+    final field = TextFormField(
       key: fieldKey,
       controller: controller,
       focusNode: focusNode,
@@ -106,10 +111,19 @@ final class AppTextField extends StatelessWidget {
         helperText: helperText,
         errorText: errorText,
         suffixText: suffixText,
+        fillColor: liquid ? Colors.transparent : null,
         counterText: showCounter ? null : '',
         prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
         suffixIcon: suffixIcon,
       ),
+    );
+    if (!liquid) return field;
+    return AppLiquidGlass(
+      role: AppLiquidGlassRole.control,
+      borderRadius: context.density.radiusMdBorder.topLeft.x,
+      fill: context.surfaceTokens.inputGlassFill,
+      isScrollable: Scrollable.maybeOf(context) != null,
+      child: field,
     );
   }
 }

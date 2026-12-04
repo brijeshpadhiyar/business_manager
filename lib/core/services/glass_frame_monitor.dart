@@ -57,6 +57,7 @@ final class GlassFrameMonitor extends StatefulWidget {
     super.key,
     required this.cubit,
     required this.glassEnabled,
+    this.allowAutoDowngrade = true,
     required this.child,
   });
 
@@ -64,6 +65,10 @@ final class GlassFrameMonitor extends StatefulWidget {
 
   /// `false` for Classic Solid: there is no glass work to lower.
   final bool glassEnabled;
+
+  /// `false` when Liquid Glass is active so Auto keeps high-resolution
+  /// Liquid Glass enabled unless the user picks Balanced or Performance.
+  final bool allowAutoDowngrade;
   final Widget child;
 
   @override
@@ -78,7 +83,9 @@ final class _GlassFrameMonitorState extends State<GlassFrameMonitor> {
   bool _listening = false;
 
   bool get _shouldListen {
-    if (kDebugMode || !widget.glassEnabled) return false;
+    if (kDebugMode || !widget.glassEnabled || !widget.allowAutoDowngrade) {
+      return false;
+    }
     final state = widget.cubit.state;
     return state.preference == AppGlassPerformance.auto &&
         state.autoTier != AppGlassTier.performance;

@@ -48,6 +48,7 @@ final class AppGlassSurface extends StatelessWidget {
     this.isolateRepaintBoundary,
     this.backdropKey,
     this.allowLiquidShape = true,
+    this.isListItem = false,
   });
 
   final Widget child;
@@ -65,8 +66,11 @@ final class AppGlassSurface extends StatelessWidget {
   final BackdropKey? backdropKey;
 
   /// `false` forces the cheap painted-glass path in Liquid Glass mode, even
-  /// outside a scroll view. [AppCard.listItem] passes `false`.
+  /// outside a scroll view.
   final bool allowLiquidShape;
+
+  /// `true` for dense list cards so they always use the scroll-safe shader.
+  final bool isListItem;
 
   @override
   Widget build(BuildContext context) {
@@ -78,9 +82,8 @@ final class AppGlassSurface extends StatelessWidget {
     final quality = AppGlassQuality.resolve(context);
     final isFull = glassStyle == AppGlassStyle.full;
     final useRepaintBoundary = isolateRepaintBoundary ?? false;
-    final useLiquidShape =
-        quality.enableLiquidContent &&
-        (isFull || (allowLiquidShape && Scrollable.maybeOf(context) == null));
+    final isScrollable = isListItem || Scrollable.maybeOf(context) != null;
+    final useLiquidShape = quality.enableLiquidContent && allowLiquidShape;
 
     final useRealBlur =
         isFull &&
@@ -141,8 +144,9 @@ final class AppGlassSurface extends StatelessWidget {
           role: AppLiquidGlassRole.card,
           borderRadius: resolvedRadius.topLeft.x,
           fill: gradient == null ? resolvedColor : null,
-          shadows: elevated ? (isFull ? shadows.md : shadows.sm) : const [],
-          glow: onTap != null,
+          shadows: const [],
+          isScrollable: isScrollable,
+          glow: onTap != null && !isScrollable,
           child: DecoratedBox(
             decoration: BoxDecoration(gradient: gradient?.withOpacity(0.55)),
             position: DecorationPosition.background,

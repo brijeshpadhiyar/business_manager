@@ -5,6 +5,7 @@ import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,18 +113,77 @@ void main() {
       expect(q.cardBlurSigma, 0);
     });
 
-    testWidgets('Balanced Liquid keeps the shader for chrome only', (
-      tester,
-    ) async {
-      AppGlassQuality.debugLiquidShaderOverride = true;
-      final q = await resolveAt(
-        tester,
-        AppSurfaceStyle.liquidAurora,
-        AppGlassTier.balanced,
-      );
-      expect(q.enableLiquidShader, isTrue);
-      expect(q.enableLiquidContent, isFalse);
-    });
+    testWidgets(
+      'Balanced Liquid keeps liquid shader content at standard quality',
+      (tester) async {
+        AppGlassQuality.debugLiquidShaderOverride = true;
+        final q = await resolveAt(
+          tester,
+          AppSurfaceStyle.liquidAurora,
+          AppGlassTier.balanced,
+        );
+        expect(q.enableLiquidShader, isTrue);
+        expect(q.enableLiquidContent, isTrue);
+        expect(q.glassQuality, GlassQuality.standard);
+        expect(
+          q.glassQualityFor(role: AppLiquidGlassRole.card, isScrollable: true),
+          GlassQuality.standard,
+        );
+      },
+    );
+
+    testWidgets(
+      'High Liquid uses premium on chrome/static cards and standard on scrollable cards',
+      (tester) async {
+        AppGlassQuality.debugLiquidShaderOverride = true;
+        final q = await resolveAt(
+          tester,
+          AppSurfaceStyle.liquidAurora,
+          AppGlassTier.high,
+        );
+        expect(
+          q.glassQualityFor(role: AppLiquidGlassRole.chrome),
+          GlassQuality.premium,
+        );
+        expect(
+          q.glassQualityFor(role: AppLiquidGlassRole.overlay),
+          GlassQuality.premium,
+        );
+        expect(
+          q.glassQualityFor(role: AppLiquidGlassRole.card, isScrollable: false),
+          GlassQuality.premium,
+        );
+        expect(
+          q.glassQualityFor(role: AppLiquidGlassRole.card, isScrollable: true),
+          GlassQuality.standard,
+        );
+      },
+    );
+
+    testWidgets(
+      'Auto in Liquid Glass stays at high tier without silent downgrade',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final cubit = GlassPerformanceCubit(
+          prefs,
+          deviceTier: AppGlassTier.balanced,
+        );
+        expect(
+          cubit.state.effectiveTierFor(AppSurfaceStyle.liquidAurora),
+          AppGlassTier.high,
+        );
+        expect(
+          cubit.state.effectiveTierFor(AppSurfaceStyle.modernGlass),
+          AppGlassTier.balanced,
+        );
+        await cubit.setPreference(AppGlassPerformance.balanced);
+        expect(
+          cubit.state.effectiveTierFor(AppSurfaceStyle.liquidAurora),
+          AppGlassTier.balanced,
+        );
+      },
+    );
 
     testWidgets('Performance turns off every blur and shader', (tester) async {
       AppGlassQuality.debugLiquidShaderOverride = true;

@@ -1,6 +1,8 @@
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/widgets/app_breadcrumb_bar.dart';
@@ -153,9 +155,18 @@ final class AppScaffold extends StatelessWidget {
     final action = primaryAction;
     if (action == null || !_isCompact(context)) return null;
     final d = context.density;
+    final liquid = AppGlassQuality.resolve(context).enableLiquidContent;
+    final colorScheme = Theme.of(context).colorScheme;
     Widget fab = FloatingActionButton.extended(
       heroTag: null,
       onPressed: action.onPressed,
+      backgroundColor: liquid ? Colors.transparent : null,
+      foregroundColor: liquid ? colorScheme.onPrimaryContainer : null,
+      elevation: liquid ? 0 : null,
+      highlightElevation: liquid ? 0 : null,
+      hoverElevation: liquid ? 0 : null,
+      focusElevation: liquid ? 0 : null,
+      shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
       materialTapTargetSize: d.isCompact
           ? MaterialTapTargetSize.shrinkWrap
           : MaterialTapTargetSize.padded,
@@ -165,6 +176,18 @@ final class AppScaffold extends StatelessWidget {
       icon: Icon(action.icon, size: d.iconMd),
       label: Text(action.label),
     );
+    if (liquid) {
+      final isLight = Theme.of(context).brightness == Brightness.light;
+      fab = AppLiquidGlass(
+        role: AppLiquidGlassRole.control,
+        borderRadius: d.radiusLgBorder.topLeft.x,
+        fill: colorScheme.primaryContainer.withValues(alpha: 0.78),
+        shadows: isLight ? AppShadows.of(context).md : const [],
+        glow: true,
+        stretch: true,
+        child: fab,
+      );
+    }
     if (action.guideTargetId != null) {
       fab = GuideTarget(id: action.guideTargetId!, child: fab);
     }
@@ -621,7 +644,7 @@ final class AppStickyActionBar extends StatelessWidget {
     final tokens = context.surfaceTokens;
     final d = context.density;
     return AppChromeGlass(
-      floatsOverContent: false,
+      floatsOverContent: AppGlassQuality.resolve(context).enableLiquidShader,
       fill: tokens.navGlassFill,
       border: Border(top: BorderSide(color: tokens.navGlassBorder, width: 0.9)),
       child: SafeArea(

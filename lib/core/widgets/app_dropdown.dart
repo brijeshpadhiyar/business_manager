@@ -1,5 +1,7 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Type-safe Material 3 dropdown field with synchronized controlled value,
@@ -35,8 +37,9 @@ final class AppDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final safeValue = value != null && items.contains(value) ? value : null;
+    final liquid = AppLiquidGlass.controlUsesGlass(context);
 
-    return DropdownButtonFormField<T>(
+    final dropdown = DropdownButtonFormField<T>(
       key: fieldKey ?? ValueKey<Object?>((safeValue, items.length)),
       initialValue: safeValue,
       isExpanded: true,
@@ -54,6 +57,7 @@ final class AppDropdown<T> extends StatelessWidget {
         hintText: hint,
         errorText: errorText,
         enabled: enabled,
+        fillColor: liquid ? Colors.transparent : null,
       ),
       selectedItemBuilder: (context) => items
           .map(
@@ -80,6 +84,14 @@ final class AppDropdown<T> extends StatelessWidget {
             ),
           )
           .toList(),
+    );
+    if (!liquid) return dropdown;
+    return AppLiquidGlass(
+      role: AppLiquidGlassRole.control,
+      borderRadius: context.density.radiusMdBorder.topLeft.x,
+      fill: context.surfaceTokens.inputGlassFill,
+      isScrollable: Scrollable.maybeOf(context) != null,
+      child: dropdown,
     );
   }
 }

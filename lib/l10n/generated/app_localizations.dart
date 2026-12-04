@@ -8033,7 +8033,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceSurfaceLiquidAuroraDesc.
   ///
   /// In en, this message translates to:
-  /// **'iOS-style glass that bends light at its edges. Full effect on iPhone, Android and Mac; a close lookalike on Windows and web'**
+  /// **'High-resolution refractive iOS-style Liquid Glass across all screens, cards and controls on every compatible system'**
   String get appearanceSurfaceLiquidAuroraDesc;
 
   /// No description provided for @appearanceSurfaceClassicSolid.
@@ -8063,7 +8063,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceGlassQualityAutoDesc.
   ///
   /// In en, this message translates to:
-  /// **'Picks the best level for this device, and lowers it if scrolling starts to stutter'**
+  /// **'Runs Liquid Glass at high resolution across screens and controls, and tunes frosted mode for smooth scrolling'**
   String get appearanceGlassQualityAutoDesc;
 
   /// No description provided for @appearanceGlassQualityHigh.
@@ -8075,7 +8075,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceGlassQualityHighDesc.
   ///
   /// In en, this message translates to:
-  /// **'Full blur and Liquid Glass on cards, bars and buttons. Best on fast phones'**
+  /// **'High-resolution Liquid Glass and full blur across every screen, card, list and control'**
   String get appearanceGlassQualityHighDesc;
 
   /// No description provided for @appearanceGlassQualityBalanced.
@@ -8087,7 +8087,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceGlassQualityBalancedDesc.
   ///
   /// In en, this message translates to:
-  /// **'Lighter blur on bars only. Smooth on most phones'**
+  /// **'Lightweight Liquid Glass shader across surfaces and bars for smooth performance'**
   String get appearanceGlassQualityBalancedDesc;
 
   /// No description provided for @appearanceGlassQualityPerformance.

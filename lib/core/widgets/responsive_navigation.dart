@@ -212,7 +212,7 @@ final class StitchFlowBottomNav extends StatelessWidget {
           role: AppLiquidGlassRole.chrome,
           borderRadius: barHeight / 2,
           fill: tokens.navGlassFill,
-          shadows: AppShadows.of(context).md,
+          shadows: isDark ? const [] : AppShadows.of(context).md,
           glow: true,
           stretch: true,
           child: SizedBox(

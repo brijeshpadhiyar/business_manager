@@ -1,3 +1,5 @@
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -351,23 +353,45 @@ final class _AccountingOverviewViewState
         }
 
         final d = context.density;
+        final liquid = AppGlassQuality.resolve(context).enableLiquidContent;
+        final colorScheme = Theme.of(context).colorScheme;
+        Widget recordFab = FloatingActionButton.extended(
+          onPressed: _openRecordPayment,
+          backgroundColor: liquid ? Colors.transparent : null,
+          foregroundColor: liquid ? colorScheme.onPrimaryContainer : null,
+          elevation: liquid ? 0 : null,
+          highlightElevation: liquid ? 0 : null,
+          hoverElevation: liquid ? 0 : null,
+          focusElevation: liquid ? 0 : null,
+          shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
+          materialTapTargetSize: d.isCompact
+              ? MaterialTapTargetSize.shrinkWrap
+              : MaterialTapTargetSize.padded,
+          extendedPadding: d.isCompact
+              ? EdgeInsets.symmetric(horizontal: d.md, vertical: d.xs)
+              : null,
+          icon: Icon(AppIcons.payment, size: d.iconMd),
+          label: Text(l10n.accountingRecordPaymentAction),
+        );
+        if (liquid) {
+          final isLight = Theme.of(context).brightness == Brightness.light;
+          recordFab = AppLiquidGlass(
+            role: AppLiquidGlassRole.control,
+            borderRadius: d.radiusLgBorder.topLeft.x,
+            fill: colorScheme.primaryContainer.withValues(alpha: 0.78),
+            shadows: isLight ? AppShadows.of(context).md : const [],
+            glow: true,
+            stretch: true,
+            child: recordFab,
+          );
+        }
         return AppScaffold(
           scrollMode: AppScrollMode.collapsible,
           contentWidth: AppContentWidth.wide,
           onRefresh: () => context.read<AccountingOverviewCubit>().load(),
           floatingActionButton: GuideTarget(
             id: GuideTargetId.accountingRecordPaymentAction,
-            child: FloatingActionButton.extended(
-              onPressed: _openRecordPayment,
-              materialTapTargetSize: d.isCompact
-                  ? MaterialTapTargetSize.shrinkWrap
-                  : MaterialTapTargetSize.padded,
-              extendedPadding: d.isCompact
-                  ? EdgeInsets.symmetric(horizontal: d.md, vertical: d.xs)
-                  : null,
-              icon: Icon(AppIcons.payment, size: d.iconMd),
-              label: Text(l10n.accountingRecordPaymentAction),
-            ),
+            child: recordFab,
           ),
           header: AppCollapsibleHeader(
             title: l10n.accountingHeading,

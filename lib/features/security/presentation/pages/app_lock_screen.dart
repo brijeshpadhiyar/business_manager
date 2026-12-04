@@ -1,5 +1,6 @@
 import 'package:business_manager/core/config/app_identity.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -120,6 +121,29 @@ final class _AppLockScreenState extends State<AppLockScreen> {
         final pinLen = state.settings.pinLength;
         final canEnterPin = !state.isVerifying && !state.isLockedOut;
 
+        final liquid = AppGlassQuality.resolve(context).enableLiquidContent;
+        final brandBadge = Container(
+          width: 68,
+          height: 68,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: liquid
+              ? null
+              : BoxDecoration(
+                  color: AppColors.onHero.withValues(alpha: 0.14),
+                  borderRadius: AppRadius.xlBorder,
+                  border: Border.all(
+                    color: AppColors.onHero.withValues(alpha: 0.25),
+                  ),
+                ),
+          child: Image.asset(
+            AppIdentity.symbolPngAsset,
+            cacheWidth: 192,
+            cacheHeight: 192,
+            errorBuilder: (_, _, _) =>
+                const Icon(AppIcons.lock, color: AppColors.onHero, size: 32),
+          ),
+        );
+
         return PopScope(
           canPop: false,
           child: Scaffold(
@@ -139,28 +163,14 @@ final class _AppLockScreenState extends State<AppLockScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           // StitchFlow Brand Symbol
-                          Container(
-                            width: 68,
-                            height: 68,
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: AppColors.onHero.withValues(alpha: 0.14),
-                              borderRadius: AppRadius.xlBorder,
-                              border: Border.all(
-                                color: AppColors.onHero.withValues(alpha: 0.25),
-                              ),
-                            ),
-                            child: Image.asset(
-                              AppIdentity.symbolPngAsset,
-                              cacheWidth: 192,
-                              cacheHeight: 192,
-                              errorBuilder: (_, _, _) => const Icon(
-                                AppIcons.lock,
-                                color: AppColors.onHero,
-                                size: 32,
-                              ),
-                            ),
-                          ),
+                          liquid
+                              ? AppLiquidGlass(
+                                  role: AppLiquidGlassRole.control,
+                                  borderRadius: AppRadius.xl,
+                                  fill: AppColors.onHero.withValues(alpha: 0.20),
+                                  child: brandBadge,
+                                )
+                              : brandBadge,
                           const SizedBox(height: AppSpacing.md),
                           Text(
                             l10n.securityLockScreenTitle,

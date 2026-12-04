@@ -117,34 +117,38 @@ final class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
   Widget build(BuildContext context) {
     final resolved = AppSelectStyle.resolve(context, widget.presentation);
 
-    return DropdownSearch<T>.multiSelection(
-      key: _key,
-      items: _find,
-      selectedItems: widget.values,
-      compareFn: _compare,
-      itemAsString: widget.itemLabelBuilder,
-      enabled: _canEdit,
-      onSelected: widget.onChanged,
-      validator: widget.validator,
-      autoValidateMode:
-          widget.autovalidateMode ??
-          (widget.validator != null
-              ? AutovalidateMode.onUserInteraction
-              : null),
-      decoratorProps: DropDownDecoratorProps(
-        decoration: AppSelectStyle.fieldDecoration(
-          label: widget.label,
-          hint: widget.hint,
-          errorText: widget.errorText,
-          enabled: widget.enabled,
+    return AppSelectStyle.wrapField(
+      context,
+      DropdownSearch<T>.multiSelection(
+        key: _key,
+        items: _find,
+        selectedItems: widget.values,
+        compareFn: _compare,
+        itemAsString: widget.itemLabelBuilder,
+        enabled: _canEdit,
+        onSelected: widget.onChanged,
+        validator: widget.validator,
+        autoValidateMode:
+            widget.autovalidateMode ??
+            (widget.validator != null
+                ? AutovalidateMode.onUserInteraction
+                : null),
+        decoratorProps: DropDownDecoratorProps(
+          decoration: AppSelectStyle.fieldDecoration(
+            context: context,
+            label: widget.label,
+            hint: widget.hint,
+            errorText: widget.errorText,
+            enabled: widget.enabled,
+          ),
         ),
+        dropdownBuilder: (context, selected) => _SelectedChips<T>(
+          selected: selected,
+          labelOf: widget.itemLabelBuilder,
+          onRemove: _canEdit ? _remove : null,
+        ),
+        popupProps: _popupProps(context, resolved),
       ),
-      dropdownBuilder: (context, selected) => _SelectedChips<T>(
-        selected: selected,
-        labelOf: widget.itemLabelBuilder,
-        onRemove: _canEdit ? _remove : null,
-      ),
-      popupProps: _popupProps(context, resolved),
     );
   }
 
@@ -218,10 +222,13 @@ final class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
     bool disabledFn(T item) => !(widget.itemEnabled?.call(item) ?? true);
     final title = AppSelectStyle.title(widget.label, resolved);
 
+    final containerBuilder = AppSelectStyle.popupContainerBuilder(resolved);
+
     return switch (resolved) {
       AppSelectPresentation.bottomSheet =>
         MultiSelectionPopupProps<T>.modalBottomSheet(
           modalBottomSheetProps: AppSelectStyle.sheet(context),
+          containerBuilder: containerBuilder,
           title: title,
           showSearchBox: _showSearch,
           searchFieldProps: search,
@@ -241,6 +248,7 @@ final class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
         ),
       AppSelectPresentation.dialog => MultiSelectionPopupProps<T>.dialog(
         dialogProps: AppSelectStyle.dialog(context),
+        containerBuilder: containerBuilder,
         title: title,
         showSearchBox: _showSearch,
         searchFieldProps: search,
@@ -260,6 +268,7 @@ final class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
       ),
       _ => MultiSelectionPopupProps<T>.menu(
         menuProps: AppSelectStyle.menu(context),
+        containerBuilder: containerBuilder,
         fit: FlexFit.loose,
         showSearchBox: _showSearch,
         searchFieldProps: search,

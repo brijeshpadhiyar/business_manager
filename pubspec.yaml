@@ -70,7 +70,7 @@ dependencies:
   calendar_date_picker2: ^4.0.0
 
   # Next-Gen glass & spring motion
-  liquid_glass_renderer: ^1.0.0-dev.3
+  liquid_glass_widgets: ^1.25.2
   mesh: ^0.5.3
   motor: ^1.1.0
 

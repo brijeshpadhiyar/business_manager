@@ -4424,7 +4424,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'કિનારીએ પ્રકાશ વાળતો iOS જેવો ગ્લાસ. iPhone, Android અને Mac પર પૂરો દેખાવ; Windows અને વેબ પર તેના જેવો જ દેખાવ';
+      'દરેક સુસંગત સિસ્ટમ પર તમામ સ્ક્રીન, કાર્ડ અને કંટ્રોલ્સ પર હાઇ-રિઝોલ્યુશન રિફ્રેક્ટિવ iOS જેવો લિક્વિડ ગ્લાસ';
 
   @override
   String get appearanceSurfaceClassicSolid => 'ક્લાસિક સોલિડ';
@@ -4441,21 +4441,21 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get appearanceGlassQualityAutoDesc =>
-      'આ ફોન માટે શ્રેષ્ઠ સ્તર પસંદ કરે છે, અને સ્ક્રોલ અટકે તો તેને ઓછું કરે છે';
+      'લિક્વિડ ગ્લાસને હાઇ રિઝોલ્યુશન પર ચલાવે છે અને ફ્રોસ્ટેડ મોડને સ્ક્રોલિંગ મુજબ સંતુલિત કરે છે';
 
   @override
   String get appearanceGlassQualityHigh => 'ઉચ્ચ';
 
   @override
   String get appearanceGlassQualityHighDesc =>
-      'કાર્ડ, બાર અને બટન પર પૂરો બ્લર અને લિક્વિડ ગ્લાસ. ઝડપી ફોન માટે શ્રેષ્ઠ';
+      'દરેક સ્ક્રીન, કાર્ડ, લિસ્ટ અને કંટ્રોલ પર હાઇ-રિઝોલ્યુશન લિક્વિડ ગ્લાસ અને પૂરો બ્લર';
 
   @override
   String get appearanceGlassQualityBalanced => 'સંતુલિત';
 
   @override
   String get appearanceGlassQualityBalancedDesc =>
-      'ફક્ત બાર પર હળવો બ્લર. મોટાભાગના ફોન પર સરળ';
+      'સરળ પર્ફોર્મન્સ માટે સપાટીઓ અને બાર પર હળવો લિક્વિડ ગ્લાસ શેડર';
 
   @override
   String get appearanceGlassQualityPerformance => 'પર્ફોર્મન્સ';

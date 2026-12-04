@@ -43,11 +43,11 @@ final class AppButton extends StatelessWidget {
     final d = context.density;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveOnPressed = isLoading ? null : onPressed;
-    // Secondary and outlined buttons become Liquid Glass; primary and
-    // destructive stay solid colour, like iOS "prominent" glass buttons.
+    // All solid/outlined button variants become Liquid Glass when enabled
+    // (text buttons stay borderless). Inside a glass card/sheet, controls keep
+    // their clean tinted fill without stacking glass on glass.
     final liquid =
-        (variant == AppButtonVariant.secondary ||
-            variant == AppButtonVariant.outlined) &&
+        variant != AppButtonVariant.text &&
         AppLiquidGlass.controlUsesGlass(context);
 
     final Widget leadingWidget;
@@ -114,7 +114,9 @@ final class AppButton extends StatelessWidget {
           minimumSize: minSize,
           padding: padding,
           shape: shape,
-          elevation: 2,
+          backgroundColor: liquid ? Colors.transparent : null,
+          foregroundColor: liquid ? colorScheme.onPrimary : null,
+          elevation: liquid ? 0 : 2,
           shadowColor: colorScheme.primary.withValues(alpha: 0.28),
           tapTargetSize: tapTarget,
         ),
@@ -162,7 +164,8 @@ final class AppButton extends StatelessWidget {
           padding: padding,
           shape: shape,
           tapTargetSize: tapTarget,
-          backgroundColor: colorScheme.error,
+          elevation: liquid ? 0 : null,
+          backgroundColor: liquid ? Colors.transparent : colorScheme.error,
           foregroundColor: colorScheme.onError,
         ),
         child: content,
@@ -181,14 +184,25 @@ final class AppButton extends StatelessWidget {
     };
 
     if (liquid) {
+      final fill = switch (variant) {
+        AppButtonVariant.primary =>
+          effectiveOnPressed != null
+              ? colorScheme.primary.withValues(alpha: 0.82)
+              : colorScheme.onSurface.withValues(alpha: 0.14),
+        AppButtonVariant.secondary => colorScheme.secondaryContainer.withValues(
+          alpha: isDark ? 0.72 : 0.82,
+        ),
+        AppButtonVariant.destructive =>
+          effectiveOnPressed != null
+              ? colorScheme.error.withValues(alpha: 0.82)
+              : colorScheme.onSurface.withValues(alpha: 0.14),
+        AppButtonVariant.outlined || AppButtonVariant.text => tokens.glassFill,
+      };
       button = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         borderRadius: d.radiusMdBorder.topLeft.x,
-        fill: variant == AppButtonVariant.secondary
-            ? colorScheme.secondaryContainer.withValues(
-                alpha: isDark ? 0.72 : 0.82,
-              )
-            : tokens.glassFill,
+        fill: fill,
+        isScrollable: Scrollable.maybeOf(context) != null,
         glow: true,
         stretch: true,
         child: button,

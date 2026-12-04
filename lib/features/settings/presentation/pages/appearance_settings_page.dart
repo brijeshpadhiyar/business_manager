@@ -332,6 +332,68 @@ final class AppearanceSettingsPage extends StatelessWidget {
               ),
             ),
           ),
+          const AppGap.sm(),
+          AppMotionEntrance(
+            index: 6,
+            child: SizedBox(
+              height: 152,
+              child: ListView(
+                primary: false,
+                children: [
+                  AppCard.listItem(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: d.md,
+                      vertical: d.sm,
+                    ),
+                    child: AppListTile.text(
+                      dense: true,
+                      title: l10n.dashboardTotalLotsLabel,
+                      subtitle: '${l10n.statusGood}: 120 ${l10n.piecesUnit}',
+                      leading: Icon(AppIcons.lot, size: d.iconMd),
+                      trailing: const AppStatusBadge(
+                        label: '18',
+                        tone: AppStatusTone.good,
+                      ),
+                    ),
+                  ),
+                  const AppGap.xs(),
+                  AppCard.listItem(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: d.md,
+                      vertical: d.sm,
+                    ),
+                    child: AppListTile.text(
+                      dense: true,
+                      title: l10n.stockAvailableGoodLabel,
+                      subtitle: '${l10n.statusPending}: 45 ${l10n.piecesUnit}',
+                      leading: Icon(AppIcons.successOutline, size: d.iconMd),
+                      trailing: AppStatusBadge(
+                        label: '120 ${l10n.piecesUnit}',
+                        tone: AppStatusTone.pending,
+                      ),
+                    ),
+                  ),
+                  const AppGap.xs(),
+                  AppCard.listItem(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: d.md,
+                      vertical: d.sm,
+                    ),
+                    child: AppListTile.text(
+                      dense: true,
+                      title: l10n.accountingEarnedLabourLabel,
+                      subtitle: MoneyFormatter.formatPaise(125000),
+                      leading: Icon(AppIcons.work, size: d.iconMd),
+                      trailing: AppStatusBadge(
+                        label: MoneyFormatter.formatPaise(125000),
+                        tone: AppStatusTone.info,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -362,10 +424,10 @@ final class _GlassQualitySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = _maybeCubit(context);
     if (cubit == null) return const SizedBox.shrink();
-    final isGlass = context.select<ThemeCubit, bool>(
-      (c) => c.state.surfaceStyle.isGlass,
+    final surfaceStyle = context.select<ThemeCubit, AppSurfaceStyle>(
+      (c) => c.state.surfaceStyle,
     );
-    if (!isGlass) return const SizedBox.shrink();
+    if (!surfaceStyle.isGlass) return const SizedBox.shrink();
     final l10n = context.l10n;
 
     return Padding(
@@ -383,7 +445,10 @@ final class _GlassQualitySection extends StatelessWidget {
                   level: AppHeadingLevel.h3,
                   subtitle: state.preference == AppGlassPerformance.auto
                       ? l10n.appearanceGlassQualityAutoNow(
-                          _tierLabel(context, state.autoTier),
+                          _tierLabel(
+                            context,
+                            state.effectiveTierFor(surfaceStyle),
+                          ),
                         )
                       : null,
                 ),

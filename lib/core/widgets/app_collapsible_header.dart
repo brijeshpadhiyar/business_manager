@@ -1,6 +1,7 @@
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/widgets/app_icon_button.dart';
 import 'package:business_manager/core/widgets/app_status_badge.dart';
@@ -182,10 +183,12 @@ final class AppCollapsibleHeader {
             child: AppChromeGlass(
               backdropKey: backdropKey,
               // Content only scrolls under a pinned header once it is fully
-              // collapsed; before that the blur would show only the canvas.
+              // collapsed; before that keep lightweight standard glass so
+              // expanding/collapsing stays 120Hz smooth with zero dark smear.
               blurActive: collapseT >= 0.99,
+              forceStandard: collapseT < 0.99,
               fill: Color.lerp(
-                tokens.navGlassFill.withValues(alpha: 0.55),
+                tokens.navGlassFill.withValues(alpha: 0.65),
                 tokens.navGlassFill,
                 collapseT,
               )!,
@@ -287,9 +290,41 @@ final class AppPinnedSliverHeader extends SliverPersistentHeaderDelegate {
   ) {
     final tokens = context.surfaceTokens;
     final d = context.density;
-    // Lightweight frosted surface (zero stacked BackdropFilter directly beneath
-    // AppCollapsibleHeader) so 120Hz scrolling never executes two overlapping
-    // full-width Gaussian blur passes per frame.
+    final quality = AppGlassQuality.resolve(context);
+    final inner = Align(
+      alignment: Alignment.center,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: AppContentWidth.standard.effectiveMaxWidth(
+            isCompact: d.isCompact,
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: d.lg,
+            vertical: d.isCompact ? d.xxs : d.xs,
+          ),
+          child: child,
+        ),
+      ),
+    );
+
+    if (quality.enableLiquidShader) {
+      return AppChromeGlass(
+        role: AppLiquidGlassRole.chrome,
+        backdropKey: backdropKey,
+        forceStandard: true,
+        fill: tokens.navGlassFill,
+        border: Border(
+          bottom: BorderSide(color: tokens.navGlassBorder, width: 0.8),
+        ),
+        child: inner,
+      );
+    }
+
+    // Lightweight frosted surface for Modern Glass (zero stacked
+    // BackdropFilter directly beneath AppCollapsibleHeader) so 120Hz scrolling
+    // never executes two overlapping full-width Gaussian blur passes per frame.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.navGlassFill.withValues(
@@ -299,23 +334,7 @@ final class AppPinnedSliverHeader extends SliverPersistentHeaderDelegate {
           bottom: BorderSide(color: tokens.navGlassBorder, width: 0.8),
         ),
       ),
-      child: Align(
-        alignment: Alignment.center,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: AppContentWidth.standard.effectiveMaxWidth(
-              isCompact: d.isCompact,
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: d.lg,
-              vertical: d.isCompact ? d.xxs : d.xs,
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      child: inner,
     );
   }
 

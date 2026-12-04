@@ -121,36 +121,42 @@ final class AppSelect<T> extends StatelessWidget {
     Widget buildDropdown({
       FormFieldState<T>? fieldState,
     }) {
-      return DropdownSearch<T>(
-        key: ValueKey<Object?>((label, _isAsync, items?.length)),
-        items: _find,
-        selectedItem: value,
-        compareFn: _compare,
-        itemAsString: itemLabelBuilder,
-        enabled: enabled && onChanged != null,
-        onSelected: (v) {
-          fieldState?.didChange(v);
-          onChanged?.call(v);
-        },
-        validator: fieldState == null ? validator : null,
-        autoValidateMode: fieldState == null
-            ? (autovalidateMode ??
-                  (validator != null ? AutovalidateMode.onUserInteraction : null))
-            : null,
-        decoratorProps: DropDownDecoratorProps(
-          decoration: AppSelectStyle.fieldDecoration(
-            label: label,
-            hint: hint,
-            errorText: fieldState?.errorText ?? errorText,
-            enabled: enabled,
+      return AppSelectStyle.wrapField(
+        context,
+        DropdownSearch<T>(
+          key: ValueKey<Object?>((label, _isAsync, items?.length)),
+          items: _find,
+          selectedItem: value,
+          compareFn: _compare,
+          itemAsString: itemLabelBuilder,
+          enabled: enabled && onChanged != null,
+          onSelected: (v) {
+            fieldState?.didChange(v);
+            onChanged?.call(v);
+          },
+          validator: fieldState == null ? validator : null,
+          autoValidateMode: fieldState == null
+              ? (autovalidateMode ??
+                    (validator != null
+                        ? AutovalidateMode.onUserInteraction
+                        : null))
+              : null,
+          decoratorProps: DropDownDecoratorProps(
+            decoration: AppSelectStyle.fieldDecoration(
+              context: context,
+              label: label,
+              hint: hint,
+              errorText: fieldState?.errorText ?? errorText,
+              enabled: enabled,
+            ),
           ),
-        ),
-        suffixProps: DropdownSuffixProps(
-          clearButtonProps: ClearButtonProps(
-            isVisible: clearable && value != null && enabled,
+          suffixProps: DropdownSuffixProps(
+            clearButtonProps: ClearButtonProps(
+              isVisible: clearable && value != null && enabled,
+            ),
           ),
+          popupProps: popup,
         ),
-        popupProps: popup,
       );
     }
 
@@ -187,9 +193,12 @@ final class AppSelect<T> extends StatelessWidget {
     bool disabledFn(T item) => !(itemEnabled?.call(item) ?? true);
     final title = AppSelectStyle.title(label, resolved);
 
+    final containerBuilder = AppSelectStyle.popupContainerBuilder(resolved);
+
     return switch (resolved) {
       AppSelectPresentation.bottomSheet => PopupProps<T>.modalBottomSheet(
         modalBottomSheetProps: AppSelectStyle.sheet(context),
+        containerBuilder: containerBuilder,
         title: title,
         showSearchBox: _showSearch,
         searchFieldProps: search,
@@ -207,6 +216,7 @@ final class AppSelect<T> extends StatelessWidget {
       ),
       AppSelectPresentation.dialog => PopupProps<T>.dialog(
         dialogProps: AppSelectStyle.dialog(context),
+        containerBuilder: containerBuilder,
         title: title,
         showSearchBox: _showSearch,
         searchFieldProps: search,
@@ -224,6 +234,7 @@ final class AppSelect<T> extends StatelessWidget {
       ),
       _ => PopupProps<T>.menu(
         menuProps: AppSelectStyle.menu(context),
+        containerBuilder: containerBuilder,
         fit: FlexFit.loose,
         showSearchBox: _showSearch,
         searchFieldProps: search,

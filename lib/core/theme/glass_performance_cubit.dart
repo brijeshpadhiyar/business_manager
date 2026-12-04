@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -75,6 +76,17 @@ final class GlassPerformanceState {
     AppGlassPerformance.balanced => AppGlassTier.balanced,
     AppGlassPerformance.performance => AppGlassTier.performance,
   };
+
+  /// Effective tier for [style]. When Liquid Glass is enabled, `Auto` runs at
+  /// high resolution ([AppGlassTier.high]) across compatible systems unless the
+  /// user explicitly selects Balanced or Performance.
+  AppGlassTier effectiveTierFor(AppSurfaceStyle style) {
+    if (style == AppSurfaceStyle.liquidAurora &&
+        preference == AppGlassPerformance.auto) {
+      return AppGlassTier.high;
+    }
+    return effectiveTier;
+  }
 
   GlassPerformanceState copyWith({
     AppGlassPerformance? preference,
