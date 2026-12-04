@@ -5,7 +5,10 @@ enum NotificationCategory {
   dailySummary(1003, 'sf_daily_summary'),
   backupReminder(1004, 'sf_backup_reminder'),
   businessAlerts(1005, 'sf_business_alerts'),
-  partyReceivable(1006, 'sf_party_receivable');
+  partyReceivable(1006, 'sf_party_receivable'),
+  defectSpike(1007, 'sf_defect_spike'),
+  cashLow(1008, 'sf_cash_low'),
+  staleSync(1009, 'sf_stale_sync');
 
   const NotificationCategory(this.notificationId, this.channelId);
 

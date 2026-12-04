@@ -138,6 +138,8 @@ abstract final class AppIcons {
   static const IconData getStarted = Icons.rocket_launch_rounded;
   static const IconData training = Icons.school_rounded;
   static const IconData spotlight = Icons.auto_awesome_rounded;
+  static const IconData aiCopilot = Icons.smart_toy_rounded;
+  static const IconData insights = Icons.insights_rounded;
   static const IconData voiceOn = Icons.volume_up_rounded;
   static const IconData voiceOff = Icons.volume_off_rounded;
   static const IconData replay = Icons.replay_rounded;

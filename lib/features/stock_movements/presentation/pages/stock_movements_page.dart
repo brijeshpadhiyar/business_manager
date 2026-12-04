@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -17,7 +18,6 @@ import 'package:business_manager/features/stock_movements/domain/repositories/st
 import 'package:business_manager/features/stock_movements/presentation/bloc/stock_movements_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -112,7 +112,7 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _openIssue({String? designColourId}) async {
-    await context.push<bool>(
+    await pushThenSettle<bool>(context, 
       RoutePaths.stockIssue(designColourId: designColourId),
     );
     if (mounted) {
@@ -121,21 +121,21 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _openReturnPicker() async {
-    await context.push(RoutePaths.stockReturnPicker);
+    await pushThenSettle(context, RoutePaths.stockReturnPicker);
     if (mounted) {
       await _reload();
     }
   }
 
   Future<void> _openReturn(String issueId) async {
-    await context.push<bool>(RoutePaths.stockReturn(issueId));
+    await pushThenSettle<bool>(context, RoutePaths.stockReturn(issueId));
     if (mounted) {
       await _reload();
     }
   }
 
   Future<void> _openRepair() async {
-    final saved = await context.push<bool>(RoutePaths.stockRepair);
+    final saved = await pushThenSettle<bool>(context, RoutePaths.stockRepair);
     if (saved == true && mounted) {
       await _reload();
     }

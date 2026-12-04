@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
@@ -71,7 +72,7 @@ final class _ProductionHistoryDashboardView extends StatelessWidget {
                   icon: AppIcons.qcInspect,
                   tooltip: l10n.navInspectionQueue,
                   onPressed: () async {
-                    await context.push(RoutePaths.inspectionQueue);
+                    await pushThenSettle(context, RoutePaths.inspectionQueue);
                     if (context.mounted) await cubit.load();
                   },
                 ),
@@ -142,7 +143,7 @@ final class _ProductionHistoryDashboardView extends StatelessWidget {
                   '${l10n.navInspectionQueue} (${data.pendingReturnsCount + data.openRejectionsCount})',
               icon: AppIcons.qcInspect,
               onPressed: () async {
-                await context.push(RoutePaths.inspectionQueue);
+                await pushThenSettle(context, RoutePaths.inspectionQueue);
                 if (context.mounted) await cubit.load();
               },
             ),

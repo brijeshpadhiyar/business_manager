@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -13,6 +14,7 @@ import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/cashbook/domain/calculators/cashbook_smart_calculator.dart';
 import 'package:business_manager/features/cashbook/domain/entities/cashbook_entities.dart';
 import 'package:business_manager/features/cashbook/presentation/bloc/cashbook_cubit.dart';
 import 'package:business_manager/features/cashbook/presentation/widgets/cashbook_opening_balance_dialog.dart';
@@ -20,7 +22,6 @@ import 'package:business_manager/features/cashbook/presentation/widgets/expense_
 import 'package:business_manager/features/reports/domain/entities/report_filter.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// `/cashbook` — Unified Cash & Bank Book + Workshop Expenses Hub.
@@ -30,7 +31,14 @@ final class CashbookPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CashbookCubit>(
-      create: (_) => getIt<CashbookCubit>()..load(),
+      // Load after the page has slid in.
+      create: (ctx) {
+        final cubit = getIt<CashbookCubit>();
+        waitForRouteSettled(ctx).then((_) {
+          if (!cubit.isClosed) cubit.load();
+        });
+        return cubit;
+      },
       child: const _CashbookView(),
     );
   }
@@ -40,14 +48,14 @@ final class _CashbookView extends StatelessWidget {
   const _CashbookView();
 
   Future<void> _openCreateExpense(BuildContext context) async {
-    final saved = await context.push<bool>(RoutePaths.expenseCreate);
+    final saved = await pushThenSettle<bool>(context, RoutePaths.expenseCreate);
     if (saved == true && context.mounted) {
       await context.read<CashbookCubit>().load();
     }
   }
 
   Future<void> _openCreateTransfer(BuildContext context) async {
-    final saved = await context.push<bool>(RoutePaths.cashbookTransferCreate);
+    final saved = await pushThenSettle<bool>(context, RoutePaths.cashbookTransferCreate);
     if (saved == true && context.mounted) {
       await context.read<CashbookCubit>().load();
     }
@@ -400,7 +408,43 @@ final class _CashbookView extends StatelessWidget {
             ],
           ),
           slivers: [
-            if (state.status == CashbookStatus.loading && summary == null)
+            if (summary != null)
+              Builder(
+                builder: (context) {
+                  final dueCats = const CashbookSmartCalculator()
+                      .detectDueRecurringCategories(
+                        expenses: summary.expenses
+                            .map((e) => e.expense)
+                            .toList(),
+                        nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+                      );
+                  if (dueCats.isEmpty) {
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  }
+                  return SliverPadding(
+                    padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          for (final cat in dueCats)
+                            AppStatusBadge(
+                              label: l10n.smartRecurringExpenseReminder(
+                                DomainLabelLocalizer.expenseCategory(l10n, cat),
+                              ),
+                              tone: AppStatusTone.pending,
+                              icon: AppIcons.tip,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            if ((state.status == CashbookStatus.initial ||
+                    state.status == CashbookStatus.loading) &&
+                summary == null)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: d.screenAll,

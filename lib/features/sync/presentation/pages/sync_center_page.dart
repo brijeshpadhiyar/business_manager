@@ -199,6 +199,18 @@ final class SyncCenterPage extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (state.pendingOutboxCount > 0 &&
+                              (state.lastSyncedAtUtcMillis == null ||
+                                  (IstDateTimeHelper.nowUtcMillis() -
+                                          state.lastSyncedAtUtcMillis!) >=
+                                      48 * 3600000)) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            AppStatusBadge(
+                              label: l10n.smartSyncAgedWarning,
+                              tone: AppStatusTone.pending,
+                              icon: AppIcons.warning,
+                            ),
+                          ],
                           if (state.unresolvedConflictCount > 0) ...[
                             const SizedBox(height: AppSpacing.md),
                             AppStatusBadge(

@@ -28,6 +28,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/business_setup_fixture.dart';
 
 void main() {
   const now = 1795324800000;
@@ -353,6 +354,7 @@ void main() {
       await configureDependencies(config);
       await getIt.unregister<AppDatabase>();
       getIt.registerSingleton<AppDatabase>(testDb);
+      await markBusinessConfigured(testDb);
     });
 
     tearDown(() async {

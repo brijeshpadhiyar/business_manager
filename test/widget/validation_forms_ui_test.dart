@@ -113,22 +113,19 @@ void main() {
       await tester.pumpAndSettle();
 
       // Name error automatically clears upon correction!
-      expect(
-        find.text('This field cannot contain only spaces.'),
-        findsNothing,
-      );
+      expect(find.text('This field cannot contain only spaces.'), findsNothing);
       expect(
         find.text('Enter a valid 10-digit mobile number.'),
         findsOneWidget,
       );
 
       // Valid formatted Indian mobile clears error immediately!
-      await tester.enterText(find.byType(TextFormField).at(1), '+91 98765-43210');
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Enter a valid 10-digit mobile number.'),
-        findsNothing,
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        '+91 98765-43210',
       );
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a valid 10-digit mobile number.'), findsNothing);
       expect(tester.takeException(), isNull);
 
       // 2. Gujarati Dark Glass theme check (zero overflow & accessible error colors)
@@ -148,10 +145,7 @@ void main() {
       await tester.tap(find.text('સાચવો'));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('માન્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો.'),
-        findsOneWidget,
-      );
+      expect(find.text('માન્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -171,11 +165,8 @@ void main() {
       // dropdown, not a text field).
       await tester.enterText(find.byType(TextFormField).at(2), '5432109876');
       final save = find.byKey(const Key('business-profile-save'));
-      await tester.scrollUntilVisible(
-        save,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();
       await tester.tap(save);
@@ -216,10 +207,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Enter a valid amount greater than 0.'),
-        findsOneWidget,
-      );
+      expect(find.text('Enter a valid amount greater than 0.'), findsOneWidget);
 
       // 3 decimal places rejected (never silently rounded!)
       await tester.enterText(amountField, '100.999');
@@ -282,9 +270,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        wrapPage(
-          RateFormPage(workerId: worker.id, initialProcessId: proc.id),
-        ),
+        wrapPage(RateFormPage(workerId: worker.id, initialProcessId: proc.id)),
       );
       await tester.pumpAndSettle();
 
@@ -325,10 +311,7 @@ void main() {
       // Empty submission shows required prompt
       await tester.tap(find.text('Verify Recovery Key'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Enter your 8-character Recovery Key.'),
-        findsOneWidget,
-      );
+      expect(find.text('Enter your 8-character Recovery Key.'), findsOneWidget);
 
       // Invalid format shows invalid error inline
       await tester.enterText(find.byType(TextFormField).first, 'BAD!');

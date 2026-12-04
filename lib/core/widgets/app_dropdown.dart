@@ -1,3 +1,5 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Type-safe Material 3 dropdown field with synchronized controlled value,
@@ -38,6 +40,9 @@ final class AppDropdown<T> extends StatelessWidget {
       key: fieldKey ?? ValueKey<Object?>((safeValue, items.length)),
       initialValue: safeValue,
       isExpanded: true,
+      // Same glass fill as menus and popups (solid in Classic).
+      dropdownColor: context.surfaceTokens.glassFillStrong,
+      borderRadius: context.density.radiusMdBorder,
       validator: validator,
       // Live validation once the user changes the selection.
       autovalidateMode:

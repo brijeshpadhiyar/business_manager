@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -32,7 +33,15 @@ final class LotDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<LotDetailCubit>(
-      create: (_) => getIt<LotDetailCubit>()..loadLot(lotId),
+      // Load after the page has slid in, so the loaded tree never swaps in
+      // mid-transition.
+      create: (ctx) {
+        final cubit = getIt<LotDetailCubit>();
+        waitForRouteSettled(ctx).then((_) {
+          if (!cubit.isClosed) cubit.loadLot(lotId);
+        });
+        return cubit;
+      },
       child: _LotDetailView(lotId: lotId, embedded: embedded),
     );
   }
@@ -237,6 +246,36 @@ final class _LotDetailView extends StatelessWidget {
                         ),
                       ],
                       const AppGap.md(),
+                      Builder(
+                        builder: (context) {
+                          final balances = context
+                              .read<LotDetailCubit>()
+                              .state
+                              .balancesByColourId
+                              .values;
+                          if (detail.lot.status != LotStatus.active ||
+                              balances.isEmpty ||
+                              !balances.every(
+                                (b) =>
+                                    b.physicalAvailableInHouse == 0 &&
+                                    b.totalPendingWithWorkers == 0 &&
+                                    b.damagedBucket == 0 &&
+                                    b.totalPendingInspection == 0,
+                              )) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: AppStatusBadge(
+                              label: l10n.smartLotReadyToArchiveHint,
+                              tone: AppStatusTone.good,
+                              icon: AppIcons.spotlight,
+                            ),
+                          );
+                        },
+                      ),
                       AppButton(
                         label: context.l10n.lotRoutingHandovers,
                         icon: AppIcons.routeTransfer,

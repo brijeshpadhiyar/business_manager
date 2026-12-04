@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -37,7 +38,7 @@ final class _RateHistoryView extends StatelessWidget {
   final String workerId;
 
   Future<void> _openAddRate(BuildContext context, String? processId) async {
-    await context.push(
+    await pushThenSettle(context, 
       RoutePaths.workerRateCreate(workerId, processId: processId),
     );
     if (context.mounted) {

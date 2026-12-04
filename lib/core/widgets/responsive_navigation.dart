@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:business_manager/core/config/app_identity.dart';
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
@@ -14,6 +12,7 @@ import 'package:business_manager/core/theme/navigation_sidebar_cubit.dart';
 import 'package:business_manager/core/widgets/app_breadcrumb_bar.dart';
 import 'package:business_manager/core/widgets/app_glass_backdrop.dart';
 import 'package:business_manager/core/widgets/app_heading.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -156,69 +155,123 @@ final class StitchFlowBottomNav extends StatelessWidget {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final barHeight = d.navBarHeight;
     final topRadius = BorderRadius.vertical(top: Radius.circular(d.radiusLg));
+    final showMore = showMoreButton && onMorePressed != null;
+    final floating = quality.enableLiquidShader;
+
+    List<Widget> buildItems() => [
+      for (var i = 0; i < destinations.length; i++)
+        Expanded(
+          child: _BottomNavItemTile(
+            label: destinations[i].label,
+            icon: destinations[i].icon,
+            selectedIcon: destinations[i].selectedIcon ?? destinations[i].icon,
+            selected: !moreSelected && selectedIndex == i,
+            showPill: !floating,
+            badgeCount: destinations[i].badgeCount,
+            guideTargetId: destinations[i].guideTargetId,
+            onTap: () {
+              AppHaptics.selection();
+              onDestinationSelected(i);
+            },
+          ),
+        ),
+      if (showMore)
+        Expanded(
+          child: _BottomNavItemTile(
+            label: moreLabel,
+            icon: AppIcons.moreApps,
+            selectedIcon: AppIcons.moreApps,
+            selected: moreSelected,
+            showPill: !floating,
+            badgeCount: moreBadgeCount,
+            onTap: () {
+              AppHaptics.selection();
+              onMorePressed!();
+            },
+          ),
+        ),
+    ];
+
+    if (floating) {
+      // iOS-style floating Liquid Glass capsule with a sliding highlight.
+      final itemCount = destinations.length + (showMore ? 1 : 0);
+      final activeIndex = moreSelected
+          ? itemCount - 1
+          : selectedIndex.clamp(0, itemCount - 1);
+      final colorScheme = Theme.of(context).colorScheme;
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final inset = d.isCompact ? d.xs : d.sm;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          d.md,
+          d.xs,
+          d.md,
+          bottomInset > 0 ? bottomInset : d.sm,
+        ),
+        child: AppLiquidGlass(
+          role: AppLiquidGlassRole.chrome,
+          borderRadius: barHeight / 2,
+          fill: tokens.navGlassFill,
+          shadows: AppShadows.of(context).md,
+          glow: true,
+          stretch: true,
+          child: SizedBox(
+            height: barHeight,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final slot = (constraints.maxWidth - inset * 2) / itemCount;
+                return Stack(
+                  children: [
+                    AnimatedPositioned(
+                      duration: AppMotion.duration(context, AppMotion.normal),
+                      curve: AppMotion.emphasizedCurve,
+                      left: inset + slot * activeIndex,
+                      width: slot,
+                      top: inset,
+                      bottom: inset,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? colorScheme.primary.withValues(alpha: 0.24)
+                              : colorScheme.primaryContainer.withValues(
+                                  alpha: 0.70,
+                                ),
+                          borderRadius: AppRadius.fullBorder,
+                          border: Border.all(
+                            color: Colors.white.withValues(
+                              alpha: isDark ? 0.10 : 0.45,
+                            ),
+                            width: 0.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: inset),
+                      child: Row(children: buildItems()),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    }
 
     return RepaintBoundary(
-      child: ClipRRect(
+      child: AppChromeGlass(
+        floatsOverContent: false,
+        fill: tokens.navGlassFill,
+        border: Border(
+          top: BorderSide(color: tokens.navGlassBorder, width: 1.0),
+        ),
         borderRadius: topRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: quality.chromeBlurSigma,
-            sigmaY: quality.chromeBlurSigma,
-          ),
-          enabled: quality.enableBackdropBlur,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.navGlassFill,
-              borderRadius: topRadius,
-              border: Border(
-                top: BorderSide(color: tokens.navGlassBorder, width: 1.0),
-              ),
-              boxShadow: [
-                for (final sh in AppShadows.of(context).lg)
-                  sh.copyWith(offset: Offset(0, -sh.offset.dy)),
-              ],
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(bottom: bottomInset),
-              child: SizedBox(
-                height: barHeight,
-                child: Row(
-                  children: [
-                    for (var i = 0; i < destinations.length; i++)
-                      Expanded(
-                        child: _BottomNavItemTile(
-                          label: destinations[i].label,
-                          icon: destinations[i].icon,
-                          selectedIcon:
-                              destinations[i].selectedIcon ??
-                              destinations[i].icon,
-                          selected: !moreSelected && selectedIndex == i,
-                          badgeCount: destinations[i].badgeCount,
-                          guideTargetId: destinations[i].guideTargetId,
-                          onTap: () {
-                            AppHaptics.selection();
-                            onDestinationSelected(i);
-                          },
-                        ),
-                      ),
-                    if (showMoreButton && onMorePressed != null)
-                      Expanded(
-                        child: _BottomNavItemTile(
-                          label: moreLabel,
-                          icon: AppIcons.moreApps,
-                          selectedIcon: AppIcons.moreApps,
-                          selected: moreSelected,
-                          badgeCount: moreBadgeCount,
-                          onTap: () {
-                            AppHaptics.selection();
-                            onMorePressed!();
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: SizedBox(
+            height: barHeight,
+            child: Row(children: buildItems()),
           ),
         ),
       ),
@@ -233,6 +286,7 @@ final class _BottomNavItemTile extends StatelessWidget {
     required this.selectedIcon,
     required this.selected,
     required this.onTap,
+    this.showPill = true,
     this.badgeCount,
     this.guideTargetId,
   });
@@ -241,6 +295,9 @@ final class _BottomNavItemTile extends StatelessWidget {
   final IconData icon;
   final IconData selectedIcon;
   final bool selected;
+
+  /// `false` when the floating Liquid Glass bar draws one sliding highlight.
+  final bool showPill;
   final VoidCallback onTap;
   final int? badgeCount;
   final String? guideTargetId;
@@ -252,7 +309,7 @@ final class _BottomNavItemTile extends StatelessWidget {
     final d = context.density;
     final activeColor = colorScheme.primary;
     final iconColor = selected ? activeColor : colorScheme.onSurfaceVariant;
-    final pillColor = selected
+    final pillColor = selected && showPill
         ? (isDark
               ? colorScheme.primary.withValues(alpha: 0.22)
               : colorScheme.primaryContainer.withValues(alpha: 0.85))
@@ -306,7 +363,7 @@ final class _BottomNavItemTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: pillColor,
                     borderRadius: AppRadius.fullBorder,
-                    border: selected
+                    border: selected && showPill
                         ? Border.all(
                             color: activeColor.withValues(alpha: 0.25),
                             width: 0.8,
@@ -376,7 +433,6 @@ final class StitchFlowSideNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = context.density;
     final tokens = context.surfaceTokens;
-    final quality = AppGlassQuality.resolve(context);
     final l10n = AppLocalizations.of(context);
 
     final targetWidth = switch (mode) {
@@ -406,26 +462,16 @@ final class StitchFlowSideNav extends StatelessWidget {
                 maxWidth: isRail
                     ? d.navigationRailWidth
                     : d.desktopSidebarWidth,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: quality.chromeBlurSigma,
-                    sigmaY: quality.chromeBlurSigma,
+                child: AppChromeGlass(
+                  floatsOverContent: false,
+                  enabled: !isHidden,
+                  fill: tokens.navGlassFill,
+                  border: Border(
+                    right: BorderSide(color: tokens.navGlassBorder, width: 0.9),
                   ),
-                  enabled: !isHidden && quality.enableBackdropBlur,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tokens.navGlassFill,
-                      border: Border(
-                        right: BorderSide(
-                          color: tokens.navGlassBorder,
-                          width: 0.9,
-                        ),
-                      ),
-                    ),
-                    child: isRail
-                        ? _buildCompactRailContent(context, d, l10n)
-                        : _buildExpandedContent(context, d, l10n),
-                  ),
+                  child: isRail
+                      ? _buildCompactRailContent(context, d, l10n)
+                      : _buildExpandedContent(context, d, l10n),
                 ),
               ),
             ),
@@ -546,9 +592,8 @@ final class StitchFlowSideNav extends StatelessWidget {
                         searchLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
                     Container(
@@ -689,7 +734,11 @@ final class _SidebarHeaderIconBtn extends StatelessWidget {
         child: SizedBox(
           width: d.isCompact ? 26 : 30,
           height: d.isCompact ? 26 : 30,
-          child: Icon(icon, size: d.iconSm, color: colorScheme.onSurfaceVariant),
+          child: Icon(
+            icon,
+            size: d.iconSm,
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );
@@ -764,7 +813,8 @@ final class _ExpandedNavSectionBlock extends StatelessWidget {
           firstChild: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final item in section.items) _ExpandedNavItemTile(item: item),
+              for (final item in section.items)
+                _ExpandedNavItemTile(item: item),
             ],
           ),
           secondChild: const SizedBox.shrink(),
@@ -869,10 +919,7 @@ final class _ExpandedNavItemTile extends StatelessWidget {
 }
 
 final class _RailNavItemButton extends StatelessWidget {
-  const _RailNavItemButton({
-    required this.item,
-    required this.sectionTitle,
-  });
+  const _RailNavItemButton({required this.item, required this.sectionTitle});
 
   final ResponsiveNavSectionItem item;
   final String sectionTitle;
@@ -1157,7 +1204,6 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
   }) {
     final tokens = context.surfaceTokens;
     final d = context.density;
-    final quality = AppGlassQuality.resolve(context);
     return AppBar(
       toolbarHeight: toolbarHeight ?? d.appBarHeight,
       backgroundColor: Colors.transparent,
@@ -1168,22 +1214,13 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
       leading: leading,
       title: customTitle ?? (showTitle ? _brandTitle(context) : null),
       actions: actionsOverride ?? widget.actions,
-      flexibleSpace: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: quality.chromeBlurSigma,
-            sigmaY: quality.chromeBlurSigma,
-          ),
-          enabled: quality.enableBackdropBlur,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.navGlassFill,
-              border: Border(
-                bottom: BorderSide(color: tokens.navGlassBorder, width: 0.9),
-              ),
-            ),
-          ),
+      flexibleSpace: AppChromeGlass(
+        floatsOverContent: false,
+        fill: tokens.navGlassFill,
+        border: Border(
+          bottom: BorderSide(color: tokens.navGlassBorder, width: 0.9),
         ),
+        child: const SizedBox.expand(),
       ),
     );
   }
@@ -1219,164 +1256,140 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
         final topRadius = BorderRadius.vertical(
           top: Radius.circular(d.radiusXl),
         );
-        final quality = AppGlassQuality.resolve(sheetCtx);
         final maxHeight = MediaQuery.sizeOf(sheetCtx).height * 0.86;
 
         return RepaintBoundary(
-          child: ClipRRect(
-            borderRadius: topRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: quality.chromeBlurSigma,
-                sigmaY: quality.chromeBlurSigma,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: AppChromeGlass(
+              role: AppLiquidGlassRole.overlay,
+              fill: tokens.dialogGlassFill,
+              borderRadius: topRadius,
+              border: Border(
+                top: BorderSide(color: tokens.glassBorder, width: 1.3),
+                left: BorderSide(color: tokens.glassBorder, width: 0.6),
+                right: BorderSide(color: tokens.glassBorder, width: 0.6),
               ),
-              enabled: quality.enableBackdropBlur,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tokens.dialogGlassFill,
-                    borderRadius: topRadius,
-                    border: Border(
-                      top: BorderSide(color: tokens.glassBorder, width: 1.3),
-                      left: BorderSide(color: tokens.glassBorder, width: 0.6),
-                      right: BorderSide(color: tokens.glassBorder, width: 0.6),
-                    ),
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            d.lg,
-                            d.sm,
-                            d.lg,
-                            d.xs,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Center(
-                                child: Container(
-                                  width: d.isCompact ? 32 : 40,
-                                  height: 4,
-                                  margin: EdgeInsets.only(bottom: d.sm),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.onSurfaceVariant
-                                        .withValues(alpha: 0.35),
-                                    borderRadius: AppRadius.fullBorder,
-                                  ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(d.lg, d.sm, d.lg, d.xs),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: d.isCompact ? 32 : 40,
+                              height: 4,
+                              margin: EdgeInsets.only(bottom: d.sm),
+                              decoration: BoxDecoration(
+                                color: colorScheme.onSurfaceVariant.withValues(
+                                  alpha: 0.35,
                                 ),
+                                borderRadius: AppRadius.fullBorder,
                               ),
-                              Row(
-                                children: [
-                                  Icon(
-                                    AppIcons.moreApps,
-                                    size: d.iconMd,
-                                    color: colorScheme.primary,
-                                  ),
-                                  SizedBox(width: d.sm),
-                                  Expanded(
-                                    child: AppHeading(
-                                      sheetTitle,
-                                      level: AppHeadingLevel.h3,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: MaterialLocalizations.of(
-                                      sheetCtx,
-                                    ).closeButtonTooltip,
-                                    icon: Icon(AppIcons.close, size: d.iconMd),
-                                    onPressed: () =>
-                                        Navigator.of(sheetCtx).pop(),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 0.8,
-                          color: tokens.navGlassBorder,
-                        ),
-                        Flexible(
-                          child: ListView(
-                            shrinkWrap: true,
-                            padding: EdgeInsets.fromLTRB(
-                              d.lg,
-                              d.md,
-                              d.lg,
-                              d.lg,
                             ),
+                          ),
+                          Row(
                             children: [
-                              if (widget.mobilePinnedShortcuts.isNotEmpty) ...[
-                                _MoreSheetPinnedStrip(
-                                  title:
-                                      widget.mobilePinnedTitle ??
-                                      l10n?.navPinnedShortcuts ??
-                                      'Quick Access',
-                                  items: widget.mobilePinnedShortcuts,
-                                  onItemTap: (item) {
-                                    Navigator.of(sheetCtx).pop();
-                                    item.onTap();
-                                  },
+                              Icon(
+                                AppIcons.moreApps,
+                                size: d.iconMd,
+                                color: colorScheme.primary,
+                              ),
+                              SizedBox(width: d.sm),
+                              Expanded(
+                                child: AppHeading(
+                                  sheetTitle,
+                                  level: AppHeadingLevel.h3,
                                 ),
-                                SizedBox(height: d.sm),
-                                Divider(
-                                  height: 1,
-                                  thickness: 0.8,
-                                  color: tokens.navGlassBorder,
-                                ),
-                                SizedBox(height: d.sm),
-                              ],
-                              for (var i = 0; i < sections.length; i++) ...[
-                                _MoreSheetSectionGroup(
-                                  section: sections[i],
-                                  onItemTap: (item) {
-                                    Navigator.of(sheetCtx).pop();
-                                    item.onTap();
-                                  },
-                                ),
-                                if (i < sections.length - 1)
-                                  SizedBox(height: d.md),
-                              ],
-                              if (footerActions.isNotEmpty) ...[
-                                SizedBox(height: d.md),
-                                Divider(
-                                  height: 1,
-                                  thickness: 0.8,
-                                  color: tokens.navGlassBorder,
-                                ),
-                                SizedBox(height: d.sm),
-                                for (final action in footerActions)
-                                  ListTile(
-                                    dense: d.isCompact,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: d.radiusMdBorder,
-                                    ),
-                                    leading: Icon(
-                                      action.icon,
-                                      size: d.iconMd,
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                    title: Text(action.label),
-                                    onTap: () {
-                                      Navigator.of(sheetCtx).pop();
-                                      action.onTap();
-                                    },
-                                  ),
-                              ],
+                              ),
+                              IconButton(
+                                tooltip: MaterialLocalizations.of(sheetCtx)
+                                    .closeButtonTooltip,
+                                icon: Icon(AppIcons.close, size: d.iconMd),
+                                onPressed: () => Navigator.of(sheetCtx).pop(),
+                              ),
                             ],
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                    Divider(
+                      height: 1,
+                      thickness: 0.8,
+                      color: tokens.navGlassBorder,
+                    ),
+                    Flexible(
+                      child: ListView(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.fromLTRB(d.lg, d.md, d.lg, d.lg),
+                        children: [
+                          if (widget.mobilePinnedShortcuts.isNotEmpty) ...[
+                            _MoreSheetPinnedStrip(
+                              title:
+                                  widget.mobilePinnedTitle ??
+                                  l10n?.navPinnedShortcuts ??
+                                  'Quick Access',
+                              items: widget.mobilePinnedShortcuts,
+                              onItemTap: (item) {
+                                Navigator.of(sheetCtx).pop();
+                                item.onTap();
+                              },
+                            ),
+                            SizedBox(height: d.sm),
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              color: tokens.navGlassBorder,
+                            ),
+                            SizedBox(height: d.sm),
+                          ],
+                          for (var i = 0; i < sections.length; i++) ...[
+                            _MoreSheetSectionGroup(
+                              section: sections[i],
+                              onItemTap: (item) {
+                                Navigator.of(sheetCtx).pop();
+                                item.onTap();
+                              },
+                            ),
+                            if (i < sections.length - 1) SizedBox(height: d.md),
+                          ],
+                          if (footerActions.isNotEmpty) ...[
+                            SizedBox(height: d.md),
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              color: tokens.navGlassBorder,
+                            ),
+                            SizedBox(height: d.sm),
+                            for (final action in footerActions)
+                              ListTile(
+                                dense: d.isCompact,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: d.radiusMdBorder,
+                                ),
+                                leading: Icon(
+                                  action.icon,
+                                  size: d.iconMd,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                title: Text(action.label),
+                                onTap: () {
+                                  Navigator.of(sheetCtx).pop();
+                                  action.onTap();
+                                },
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1397,7 +1410,11 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
       LogicalKeyboardKey.digit4,
       LogicalKeyboardKey.digit5,
     ];
-    for (var i = 0; i < widget.destinations.length && i < digitKeys.length; i++) {
+    for (
+      var i = 0;
+      i < widget.destinations.length && i < digitKeys.length;
+      i++
+    ) {
       final idx = i;
       map[SingleActivator(digitKeys[i], alt: true)] = () =>
           widget.onDestinationSelected(idx);
@@ -1540,8 +1557,9 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
       // Tablet (600..1023dp): Compact Mini Rail (or hidden) + full grouped
       // overlay Drawer triggered from the top bar.
       if (sizeClass.isMedium) {
-        final tabletMode =
-            mode == SidebarMode.hidden ? SidebarMode.hidden : SidebarMode.compactRail;
+        final tabletMode = mode == SidebarMode.hidden
+            ? SidebarMode.hidden
+            : SidebarMode.compactRail;
         return ResponsiveShellScope(
           sizeClass: sizeClass,
           hasPersistentChrome: true,
@@ -1549,66 +1567,77 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
             child: Scaffold(
               key: _tabletScaffoldKey,
               backgroundColor: Colors.transparent,
+              // Glass like the desktop sidebar, instead of a solid M3 drawer.
               drawer: Drawer(
-                child: SafeArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: d.lg,
-                          vertical: d.md,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(child: _brandTitle(context)),
-                            IconButton(
-                              tooltip: MaterialLocalizations.of(
-                                context,
-                              ).closeButtonTooltip,
-                              icon: Icon(AppIcons.close, size: d.iconMd),
-                              onPressed: () =>
-                                  Navigator.of(context).pop(),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Divider(height: 1),
-                      Expanded(
-                        child: ListView(
-                          padding: EdgeInsets.all(d.sm),
-                          children: [
-                            for (final section in sections) ...[
-                              _ExpandedNavSectionBlock(
-                                section: ResponsiveNavSection(
-                                  id: section.id,
-                                  title: section.title,
-                                  collapsible: false,
-                                  items: [
-                                    for (final item in section.items)
-                                      ResponsiveNavSectionItem(
-                                        id: item.id,
-                                        label: item.label,
-                                        icon: item.icon,
-                                        selectedIcon: item.selectedIcon,
-                                        badgeCount: item.badgeCount,
-                                        isActive: item.isActive,
-                                        onTap: () {
-                                          Navigator.of(context).pop();
-                                          item.onTap();
-                                        },
-                                      ),
-                                  ],
-                                ),
-                                collapsed: false,
-                                onToggle: () {},
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                child: AppChromeGlass(
+                  fill: context.surfaceTokens.navGlassFill,
+                  border: Border(
+                    right: BorderSide(
+                      color: context.surfaceTokens.navGlassBorder,
+                      width: 0.9,
+                    ),
+                  ),
+                  child: SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: d.lg,
+                            vertical: d.md,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(child: _brandTitle(context)),
+                              IconButton(
+                                tooltip: MaterialLocalizations.of(context)
+                                    .closeButtonTooltip,
+                                icon: Icon(AppIcons.close, size: d.iconMd),
+                                onPressed: () => Navigator.of(context).pop(),
                               ),
-                              SizedBox(height: d.sm),
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const Divider(height: 1),
+                        Expanded(
+                          child: ListView(
+                            padding: EdgeInsets.all(d.sm),
+                            children: [
+                              for (final section in sections) ...[
+                                _ExpandedNavSectionBlock(
+                                  section: ResponsiveNavSection(
+                                    id: section.id,
+                                    title: section.title,
+                                    collapsible: false,
+                                    items: [
+                                      for (final item in section.items)
+                                        ResponsiveNavSectionItem(
+                                          id: item.id,
+                                          label: item.label,
+                                          icon: item.icon,
+                                          selectedIcon: item.selectedIcon,
+                                          badgeCount: item.badgeCount,
+                                          isActive: item.isActive,
+                                          onTap: () {
+                                            Navigator.of(context).pop();
+                                            item.onTap();
+                                          },
+                                        ),
+                                    ],
+                                  ),
+                                  collapsed: false,
+                                  onToggle: () {},
+                                ),
+                                SizedBox(height: d.sm),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1663,10 +1692,8 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
       final toggleTip = switch (mode) {
         SidebarMode.expanded =>
           l10n?.navSidebarCollapse ?? 'Collapse to compact rail',
-        SidebarMode.compactRail =>
-          l10n?.navSidebarHide ?? 'Hide sidebar',
-        SidebarMode.hidden =>
-          l10n?.navSidebarShow ?? 'Show sidebar (Ctrl+B)',
+        SidebarMode.compactRail => l10n?.navSidebarHide ?? 'Hide sidebar',
+        SidebarMode.hidden => l10n?.navSidebarShow ?? 'Show sidebar (Ctrl+B)',
       };
 
       return ResponsiveShellScope(
@@ -1691,32 +1718,42 @@ final class _ResponsiveNavigationState extends State<ResponsiveNavigation> {
                     searchTooltip: widget.searchTooltip,
                   ),
                   Expanded(
-                    child: Column(
-                      children: [
-                        if (showTopBar)
-                          _buildGlassAppBar(
-                            context,
-                            showTitle: false,
-                            automaticallyImplyLeading: false,
-                            toolbarHeight: d.isCompact ? 38 : 46,
-                            leading: IconButton(
-                              tooltip: toggleTip,
-                              icon: Icon(
-                                mode == SidebarMode.hidden
-                                    ? AppIcons.menu
-                                    : AppIcons.sidebarToggle,
-                                size: d.iconMd,
+                    child: Builder(
+                      builder: (ctx) {
+                        final topBar = showTopBar
+                            ? _buildGlassAppBar(
+                                ctx,
+                                showTitle: false,
+                                automaticallyImplyLeading: false,
+                                toolbarHeight: d.isCompact ? 38 : 46,
+                                leading: IconButton(
+                                  tooltip: toggleTip,
+                                  icon: Icon(
+                                    mode == SidebarMode.hidden
+                                        ? AppIcons.menu
+                                        : AppIcons.sidebarToggle,
+                                    size: d.iconMd,
+                                  ),
+                                  onPressed: mode == SidebarMode.hidden
+                                      ? onToggleHide
+                                      : onCycleMode,
+                                ),
+                                customTitle: widget.breadcrumbs.isNotEmpty
+                                    ? AppBreadcrumbBar(items: widget.breadcrumbs)
+                                    : null,
+                              )
+                            : null;
+                        return Column(
+                          children: [
+                            if (topBar != null)
+                              SizedBox(
+                                height: topBar.preferredSize.height,
+                                child: topBar,
                               ),
-                              onPressed: mode == SidebarMode.hidden
-                                  ? onToggleHide
-                                  : onCycleMode,
-                            ),
-                            customTitle: widget.breadcrumbs.isNotEmpty
-                                ? AppBreadcrumbBar(items: widget.breadcrumbs)
-                                : null,
-                          ),
-                        Expanded(child: transitionBody),
-                      ],
+                            Expanded(child: transitionBody),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ],

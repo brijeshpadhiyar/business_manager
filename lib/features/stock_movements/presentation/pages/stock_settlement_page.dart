@@ -20,6 +20,7 @@ import 'package:business_manager/features/processes/domain/repositories/process_
 import 'package:business_manager/features/production_history/domain/entities/production_history_entities.dart';
 import 'package:business_manager/features/production_history/domain/repositories/production_history_repository.dart';
 import 'package:business_manager/features/security/presentation/widgets/security_reauth_dialog.dart';
+import 'package:business_manager/features/stock_movements/domain/calculators/smart_issue_recommender.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
 import 'package:business_manager/features/stock_movements/presentation/widgets/stock_settlement_sections.dart';
@@ -369,11 +370,25 @@ final class _StockSettlementPageState extends State<StockSettlementPage> {
       return;
     }
 
+    final anomaly = const SmartIssueRecommender().checkSettlementAnomaly(
+      goodQty: good,
+      damagedQty: damaged,
+      lostQty: lost,
+      shortageQty: shortage,
+    );
+    final warnings = <String>[
+      if (anomaly != null && anomaly.actualPercent != null)
+        l10n.smartSettlementAnomalyBody(
+          anomaly.actualPercent!.toStringAsFixed(1),
+        ),
+    ];
+
     final ok = await AppConfirmChanges.show(
       context,
       title: l10n.confirmStockReturnTitle,
       confirmLabel: l10n.stockConfirmSaveReturnAction,
       isDestructive: lost > 0 || shortage > 0,
+      warnings: warnings,
       rows: [
         ..._returnContextRows(l10n),
         if (good > 0) ConfirmRow(l10n.stockGoodReturnQtyLabel, '$good'),

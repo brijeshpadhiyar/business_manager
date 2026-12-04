@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -11,7 +12,6 @@ import 'package:business_manager/features/workers/presentation/bloc/worker_list_
 import 'package:business_manager/features/workers/presentation/pages/worker_detail_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -73,7 +73,7 @@ final class _WorkerListViewState extends State<_WorkerListView> {
   }
 
   Future<void> _openCreateWorker(BuildContext context) async {
-    await context.push(RoutePaths.workerCreate);
+    await pushThenSettle(context, RoutePaths.workerCreate);
     if (context.mounted) {
       await context.read<WorkerListCubit>().loadWorkers();
     }
@@ -88,7 +88,7 @@ final class _WorkerListViewState extends State<_WorkerListView> {
       setState(() => _selectedWorkerId = worker.id);
       return;
     }
-    await context.push(RoutePaths.workerDetail(worker.id));
+    await pushThenSettle(context, RoutePaths.workerDetail(worker.id));
     if (context.mounted) {
       await context.read<WorkerListCubit>().loadWorkers();
     }
@@ -388,7 +388,7 @@ final class _WorkerListViewState extends State<_WorkerListView> {
               onOpenFullScreen: effectiveSelectedWorker == null
                   ? null
                   : () async {
-                      await context.push(
+                      await pushThenSettle(context, 
                         RoutePaths.workerDetail(effectiveSelectedWorker.id),
                       );
                       if (context.mounted) {

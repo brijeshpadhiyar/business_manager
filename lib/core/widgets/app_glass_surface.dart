@@ -5,6 +5,8 @@ import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_shadows.dart';
+import 'package:business_manager/core/theme/theme_state.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Elevation mode for [AppGlassSurface] and [AppCard].
@@ -22,8 +24,13 @@ enum AppGlassStyle {
 /// - `Classic Solid`: opaque surface with crisp 1px border & layered shadow.
 /// - `Modern Frosted Glass`: clean uniform translucent fill + `BackdropFilter`
 ///   on [AppGlassStyle.full] surfaces (zero blur on [AppGlassStyle.lightweight]).
-/// - `Liquid Aurora Glass`: clean uniform translucent fill + `BackdropFilter`
-///   over the subtle single-hue ambient wash (zero diagonal or edge glare).
+/// - `Liquid Glass`: iOS-style refracting glass through [AppLiquidGlass] on
+///   [AppGlassStyle.full] surfaces and on lightweight surfaces that do not
+///   scroll. Lightweight cards inside a scroll view (list rows, cards on a
+///   scrolling page) use a cheap frosted fill with a painted rim and glint:
+///   the renderer draws at most 16 shapes per layer and re-renders the whole
+///   layer on every scroll frame, so real shapes on every row both drop
+///   glass on busy screens and miss the 120Hz frame budget.
 final class AppGlassSurface extends StatelessWidget {
   const AppGlassSurface({
     super.key,
@@ -40,6 +47,7 @@ final class AppGlassSurface extends StatelessWidget {
     this.enablePressScale = true,
     this.isolateRepaintBoundary,
     this.backdropKey,
+    this.allowLiquidShape = true,
   });
 
   final Widget child;
@@ -56,6 +64,10 @@ final class AppGlassSurface extends StatelessWidget {
   final bool? isolateRepaintBoundary;
   final BackdropKey? backdropKey;
 
+  /// `false` forces the cheap painted-glass path in Liquid Glass mode, even
+  /// outside a scroll view. [AppCard.listItem] passes `false`.
+  final bool allowLiquidShape;
+
   @override
   Widget build(BuildContext context) {
     final d = context.density;
@@ -66,9 +78,15 @@ final class AppGlassSurface extends StatelessWidget {
     final quality = AppGlassQuality.resolve(context);
     final isFull = glassStyle == AppGlassStyle.full;
     final useRepaintBoundary = isolateRepaintBoundary ?? false;
+    final useLiquidShape =
+        quality.enableLiquidContent &&
+        (isFull || (allowLiquidShape && Scrollable.maybeOf(context) == null));
 
     final useRealBlur =
-        isFull && quality.enableBackdropBlur && blurSigma > 0;
+        isFull &&
+        quality.enableBackdropBlur &&
+        quality.cardBlurSigma > 0 &&
+        blurSigma > 0;
     final effectiveSigma = useRealBlur
         ? blurSigma.clamp(0.0, quality.cardBlurSigma).toDouble()
         : 0.0;
@@ -103,22 +121,45 @@ final class AppGlassSurface extends StatelessWidget {
           ? Color.lerp(baseBorderColor, colorScheme.primary, 0.45)!
           : baseBorderColor;
       final List<BoxShadow>? activeShadows = focused
-          ? [...?(elevated ? (isFull ? shadows.md : shadows.sm) : null), ...shadows.focus]
+          ? [
+              ...?(elevated ? (isFull ? shadows.md : shadows.sm) : null),
+              ...shadows.focus,
+            ]
           : (elevated ? (isFull ? shadows.md : shadows.sm) : null);
 
       final BoxDecoration boxDecoration = BoxDecoration(
         color: gradient == null ? resolvedColor : null,
         gradient: gradient,
         borderRadius: resolvedRadius,
-        border: Border.all(
-          color: activeBorder,
-          width: focused ? 1.5 : 1,
-        ),
+        border: Border.all(color: activeBorder, width: focused ? 1.5 : 1),
         boxShadow: activeShadows,
       );
 
       Widget body;
-      if (useRealBlur) {
+      if (useLiquidShape) {
+        body = AppLiquidGlass(
+          role: AppLiquidGlassRole.card,
+          borderRadius: resolvedRadius.topLeft.x,
+          fill: gradient == null ? resolvedColor : null,
+          shadows: elevated ? (isFull ? shadows.md : shadows.sm) : const [],
+          glow: onTap != null,
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: gradient?.withOpacity(0.55)),
+            position: DecorationPosition.background,
+            child: DecoratedBox(
+              // The shader draws its own rim; only hover/focus add a ring.
+              decoration: BoxDecoration(
+                borderRadius: resolvedRadius,
+                border: focused || hovered
+                    ? Border.all(color: activeBorder, width: focused ? 1.5 : 1)
+                    : null,
+              ),
+              position: DecorationPosition.foreground,
+              child: innerMaterial,
+            ),
+          ),
+        );
+      } else if (useRealBlur) {
         body = DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: resolvedRadius,
@@ -139,11 +180,31 @@ final class AppGlassSurface extends StatelessWidget {
             ),
           ),
         );
-      } else {
+      } else if (quality.style == AppSurfaceStyle.liquidAurora) {
+        // Painted Liquid look for scrolling rows: same fill and border as the
+        // frosted path plus a soft top glint, with no shader or backdrop copy.
         body = DecoratedBox(
           decoration: boxDecoration,
-          child: innerMaterial,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: resolvedRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.center,
+                colors: [
+                  Colors.white.withValues(
+                    alpha: quality.brightness == Brightness.dark ? 0.06 : 0.16,
+                  ),
+                  Colors.white.withValues(alpha: 0),
+                ],
+              ),
+            ),
+            child: innerMaterial,
+          ),
         );
+      } else {
+        body = DecoratedBox(decoration: boxDecoration, child: innerMaterial);
       }
 
       if (useRepaintBoundary) {

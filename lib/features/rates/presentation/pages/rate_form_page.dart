@@ -248,10 +248,20 @@ final class _RateFormPageState extends State<RateFormPage> {
       }
       if (!mounted) return;
       autoClose = openRate != null;
+      final procDefaultPaise =
+          _processes.where((p) => p.id == processId).firstOrNull?.defaultRatePaise ??
+          0;
+      final isOutlier =
+          procDefaultPaise > 0 &&
+          (ratePaise > procDefaultPaise * 2 ||
+              (ratePaise > 0 && ratePaise * 2 < procDefaultPaise));
       ok = await AppConfirmChanges.show(
         context,
         title: autoClose ? l10n.ratesAutoCloseTitle : l10n.confirmCreateTitle,
-        warnings: autoClose ? [l10n.ratesAutoCloseMessage] : const [],
+        warnings: [
+          if (autoClose) l10n.ratesAutoCloseMessage,
+          if (isOutlier) l10n.smartRateOutlierWarning,
+        ],
         rows: [
           ConfirmRow(l10n.ratesFilterProcessLabel, processName),
           ConfirmRow(
@@ -375,6 +385,25 @@ final class _RateFormPageState extends State<RateFormPage> {
                           v == null ? l10n.validationRequired : null,
                       onChanged: (p) => _edit(() => _selectedProcessId = p?.id),
                     ),
+                    if (selectedProcess != null &&
+                        selectedProcess.defaultRatePaise > 0) ...[
+                      const AppGap.xs(),
+                      AppStatusBadge(
+                        label: l10n.smartRateBenchmarkHint(
+                          MoneyFormatter.formatPaise(
+                            (selectedProcess.defaultRatePaise * 0.75).round(),
+                          ),
+                          MoneyFormatter.formatPaise(
+                            selectedProcess.defaultRatePaise,
+                          ),
+                          MoneyFormatter.formatPaise(
+                            (selectedProcess.defaultRatePaise * 1.25).round(),
+                          ),
+                        ),
+                        tone: AppStatusTone.info,
+                        icon: AppIcons.spotlight,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     AppTextField(
                       fieldKey: _rateFieldKey,

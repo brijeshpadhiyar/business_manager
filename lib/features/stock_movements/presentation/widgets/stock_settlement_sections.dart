@@ -197,7 +197,7 @@ final class StockSettlementConsequencesCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return AppCard(
-      color: colorScheme.surfaceContainer,
+      color: context.glassTint(colorScheme.surfaceContainer),
       elevated: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

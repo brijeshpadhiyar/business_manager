@@ -4420,11 +4420,11 @@ class AppLocalizationsGu extends AppLocalizations {
       'સ્મૂથ 120Hz લિસ્ટ સાથે પારદર્શક ફ્રોસ્ટેડ ગ્લાસ દેખાવ';
 
   @override
-  String get appearanceSurfaceLiquidAurora => 'લિક્વિડ ઓરોરા ગ્લાસ';
+  String get appearanceSurfaceLiquidAurora => 'લિક્વિડ ગ્લાસ';
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'સોફ્ટ સિંગલ-કલર બેકડ્રોપ અને ક્લિયર ફ્રોસ્ટેડ ગ્લાસ દેખાવ';
+      'કિનારીએ પ્રકાશ વાળતો iOS જેવો ગ્લાસ. iPhone, Android અને Mac પર પૂરો દેખાવ; Windows અને વેબ પર તેના જેવો જ દેખાવ';
 
   @override
   String get appearanceSurfaceClassicSolid => 'ક્લાસિક સોલિડ';
@@ -4432,6 +4432,42 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get appearanceSurfaceClassicSolidDesc =>
       'સ્પષ્ટ સોલિડ કાર્ડ્સ અને સોફ્ટ એલિવેશન';
+
+  @override
+  String get appearanceGlassQualityTitle => 'ગ્લાસ ગુણવત્તા';
+
+  @override
+  String get appearanceGlassQualityAuto => 'ઓટો (ભલામણ કરેલ)';
+
+  @override
+  String get appearanceGlassQualityAutoDesc =>
+      'આ ફોન માટે શ્રેષ્ઠ સ્તર પસંદ કરે છે, અને સ્ક્રોલ અટકે તો તેને ઓછું કરે છે';
+
+  @override
+  String get appearanceGlassQualityHigh => 'ઉચ્ચ';
+
+  @override
+  String get appearanceGlassQualityHighDesc =>
+      'કાર્ડ, બાર અને બટન પર પૂરો બ્લર અને લિક્વિડ ગ્લાસ. ઝડપી ફોન માટે શ્રેષ્ઠ';
+
+  @override
+  String get appearanceGlassQualityBalanced => 'સંતુલિત';
+
+  @override
+  String get appearanceGlassQualityBalancedDesc =>
+      'ફક્ત બાર પર હળવો બ્લર. મોટાભાગના ફોન પર સરળ';
+
+  @override
+  String get appearanceGlassQualityPerformance => 'પર્ફોર્મન્સ';
+
+  @override
+  String get appearanceGlassQualityPerformanceDesc =>
+      'બ્લર વગર ગ્લાસ દેખાવ. સૌથી સરળ સ્ક્રોલ અને વધુ બેટરી';
+
+  @override
+  String appearanceGlassQualityAutoNow(String level) {
+    return 'હાલમાં: $level';
+  }
 
   @override
   String get appearanceColorPresetTitle => 'રંગ થીમ (Color Theme)';
@@ -5557,4 +5593,364 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get businessUpiHint => 'જેમ કે name@bank';
+
+  @override
+  String get smartBriefingHeading => 'આજનું સ્માર્ટ બ્રીફિંગ';
+
+  @override
+  String get smartBriefingAllClear => 'આજે બધા કામ સમયસર ચાલી રહ્યા છે.';
+
+  @override
+  String smartPaceAhead(String percent) {
+    return '7 દિવસની સરેરાશ કરતાં +$percent%';
+  }
+
+  @override
+  String smartPaceBehind(String percent) {
+    return '7 દિવસની સરેરાશ કરતાં -$percent%';
+  }
+
+  @override
+  String smartBriefOverdueIssues(int count, int qty) {
+    return '$count ઇશ્યૂ ($qty પીસ) 3+ દિવસથી બાકી છે';
+  }
+
+  @override
+  String smartBriefPendingQc(int count) {
+    return '$count પીસ QC તપાસ માટે બાકી છે';
+  }
+
+  @override
+  String smartBriefCashShortfall(String amount) {
+    return 'કારીગર પગાર સામે રોકડ + બેંક $amount ઓછી છે';
+  }
+
+  @override
+  String smartBriefWorkerPayables(String amount) {
+    return 'કારીગરોને $amount ચુકવવાના બાકી છે';
+  }
+
+  @override
+  String smartBriefPartyReceivable(String amount) {
+    return 'પાર્ટીઓ પાસેથી $amount ઉઘરાણી બાકી છે';
+  }
+
+  @override
+  String smartBriefDamagedBacklog(int count) {
+    return '$count ડેમેજ પીસ રિપેર માટે બાકી છે';
+  }
+
+  @override
+  String smartBriefReadyDispatch(int count) {
+    return '$count સારા પીસ ડિસ્પેચ માટે તૈયાર છે';
+  }
+
+  @override
+  String smartBriefUnpaidBills(String amount) {
+    return '$amount ખર્ચના બિલ ચુકવવાના બાકી છે';
+  }
+
+  @override
+  String get uxSearchShortcuts => 'સ્માર્ટ શોર્ટકટ';
+
+  @override
+  String get uxSearchParties => 'પાર્ટીઓ';
+
+  @override
+  String get uxSearchColours => 'ડિઝાઇન અને કલર';
+
+  @override
+  String get smartIntentIssue => 'સ્ટોક ઇશ્યૂ ખોલો';
+
+  @override
+  String get smartIntentReceive => 'કામ પરત મેળવો';
+
+  @override
+  String get smartIntentPayment => 'કારીગર ચુકવણી નોંધો';
+
+  @override
+  String get smartIntentQc => 'QC તપાસ કતાર ખોલો';
+
+  @override
+  String get smartIntentDispatch => 'નવું ડિસ્પેચ ચલણ બનાવો';
+
+  @override
+  String get smartIntentExpense => 'વર્કશોપ ખર્ચ નોંધો';
+
+  @override
+  String get smartIntentParties => 'પાર્ટી અને ખાતું ખોલો';
+
+  @override
+  String get smartIntentCashbook => 'કેશબુક ખોલો';
+
+  @override
+  String get smartIntentReports => 'બિઝનેસ રિપોર્ટ્સ ખોલો';
+
+  @override
+  String get smartIntentSync => 'ક્લાઉડ સિંક સેન્ટર ખોલો';
+
+  @override
+  String get smartIntentBackup => 'બેકઅપ અને રિસ્ટોર ખોલો';
+
+  @override
+  String get smartIntentAskAi => 'StitchFlow AI ને પૂછો';
+
+  @override
+  String get smartWorkerRecommendedBadge => 'શ્રેષ્ઠ પસંદગી';
+
+  @override
+  String get smartRepeatLastIssueAction => 'છેલ્લું ઇશ્યૂ ફરી કરો';
+
+  @override
+  String get smartReasonActiveRate => 'રેટ સેટ છે';
+
+  @override
+  String get smartReasonLightLoad => 'ઓછું બાકી કામ';
+
+  @override
+  String get smartReasonHighQuality => 'સારી ગુણવત્તા';
+
+  @override
+  String get smartReasonLastUsed => 'છેલ્લે વપરાયેલ';
+
+  @override
+  String get smartSettlementAnomalyTitle => 'વધુ ડેમેજ અથવા ઘટ જણાય છે';
+
+  @override
+  String smartSettlementAnomalyBody(String percent) {
+    return 'આ પરતમાં $percent% પીસ ડેમેજ, ખોવાયેલા અથવા ઓછા છે. સેવ કરતા પહેલા ગણતરી તપાસો.';
+  }
+
+  @override
+  String get smartFilterOverdueOnly => '3+ દિવસથી બાકી';
+
+  @override
+  String smartRecoverableValueLabel(String amount) {
+    return 'અંદાજિત બચાવી શકાય તેવી કિંમત: $amount';
+  }
+
+  @override
+  String get smartApplyCommonRouteAction => 'સામાન્ય ક્રમ સૂચવો';
+
+  @override
+  String get smartCommonRouteApplied =>
+      'વર્કશોપના સામાન્ય ક્રમ મુજબ પ્રોસેસ ગોઠવાઈ.';
+
+  @override
+  String smartStageStalledBadge(int days) {
+    return '$daysદિ થી અટકેલું';
+  }
+
+  @override
+  String get smartQcRiskSortedHint => 'સૌથી જૂના બાકી કામ મુજબ ગોઠવેલ છે.';
+
+  @override
+  String get smartCloneLotAction => 'જૂના લોટમાંથી કોપી કરો';
+
+  @override
+  String get smartSuggestLotNumberAction => 'આગળનો નંબર સૂચવો';
+
+  @override
+  String get smartLotReadyToArchiveHint =>
+      'બધો સ્ટોક પૂર્ણ અને ડિસ્પેચ થયો — આર્કાઇવ માટે તૈયાર.';
+
+  @override
+  String get smartSlowMovingStockBadge => 'પડી રહેલો સ્ટોક';
+
+  @override
+  String get smartProcessLowWorkersWarning =>
+      'વધુ બાકી કામ અને 2 થી ઓછા સક્રિય કારીગર';
+
+  @override
+  String get smartWorkerScorecardHeading => 'સ્માર્ટ કામગીરી સ્કોરકાર્ડ';
+
+  @override
+  String get smartWorkerQualityLabel => 'સારી ગુણવત્તા દર';
+
+  @override
+  String smartWorkerMissingRatesLabel(int count) {
+    return '$count સોંપેલ પ્રોસેસમાં રેટ બાકી છે';
+  }
+
+  @override
+  String smartRateBenchmarkHint(String min, String median, String max) {
+    return 'આ પ્રોસેસનો દર: $min – $max (મધ્યમ $median)';
+  }
+
+  @override
+  String get smartRateOutlierWarning =>
+      'દાખલ કરેલ દર સામાન્ય દર કરતાં ઘણો અલગ છે. કૃપા કરીને તપાસો.';
+
+  @override
+  String smartLastQuotedRateHint(String rate) {
+    return 'આ પાર્ટીને છેલ્લે લગાવેલ દર: $rate';
+  }
+
+  @override
+  String get smartCollectionFollowUpBadge => 'ફોલો-અપ કરો';
+
+  @override
+  String get smartCollectionUrgentBadge => 'તાત્કાલિક ઉઘરાણી';
+
+  @override
+  String smartCollectionAgeDays(int days) {
+    return 'છેલ્લી ચુકવણીને $days દિવસ થયા';
+  }
+
+  @override
+  String get smartMarginNegativeWarning =>
+      'લોટનો ખર્ચ વેચાણ કરતાં વધુ છે (નુકસાન).';
+
+  @override
+  String smartMarginThinWarning(String percent) {
+    return 'ઓછું નફાનું માર્જિન ($percent%). મજૂરી અને ખર્ચ તપાસો.';
+  }
+
+  @override
+  String get smartPayrollPlannerHeading => 'સ્માર્ટ પગાર આયોજન';
+
+  @override
+  String get smartPayrollLiquidityOk =>
+      'રોકડ + બેંકમાં બધા પગાર માટે પૂરતી રકમ છે.';
+
+  @override
+  String smartPayrollLiquidityShort(String amount) {
+    return 'પૂરા પગાર માટે રોકડ + બેંક $amount ઓછી છે.';
+  }
+
+  @override
+  String smartAdvanceCreditOffsetHint(String amount) {
+    return '$amount એડવાન્સ જમા છે';
+  }
+
+  @override
+  String get smartAmountHalfChip => '50%';
+
+  @override
+  String get smartAmountFullDueChip => 'પૂરી બાકી રકમ';
+
+  @override
+  String smartAdvanceCreditAlreadyWarning(String amount) {
+    return 'કારીગર પાસે પહેલેથી $amount એડવાન્સ જમા છે.';
+  }
+
+  @override
+  String get smartExpenseSuggestedBadge => 'સ્વયં સૂચવેલ';
+
+  @override
+  String smartRecurringExpenseReminder(String category) {
+    return 'માસિક યાદ: $category માટે તાજેતરની એન્ટ્રી નથી';
+  }
+
+  @override
+  String get smartExecutiveInsightsHeading => 'સ્માર્ટ મુખ્ય તારણો';
+
+  @override
+  String get notifDefectSpikeTitle => 'વર્કશોપ ડેમેજ ચેતવણી';
+
+  @override
+  String get notifDefectSpikeBody =>
+      'તાજેતરના પરતમાં સામાન્ય કરતાં વધુ ડેમેજ અથવા ઘટ જણાય છે.';
+
+  @override
+  String get notifCashLowTitle => 'રોકડ અને બેંક ચેતવણી';
+
+  @override
+  String get notifCashLowBody =>
+      'કારીગરોના બાકી પગાર કરતાં રોકડ + બેંક સિલક ઓછી છે.';
+
+  @override
+  String get notifStaleSyncTitle => 'સિંક બાકી ફેરફારો';
+
+  @override
+  String get notifStaleSyncBody =>
+      'કેટલાક સ્થાનિક ફેરફારો 48+ કલાકથી સિંક માટે બાકી છે.';
+
+  @override
+  String get smartSyncAgedWarning =>
+      'ઓફલાઇન ફેરફારો 48+ કલાકથી બાકી છે — ઇન્ટરનેટ મળ્યે સિંક કરો.';
+
+  @override
+  String smartBackupStaleWarning(int days) {
+    return 'છેલ્લું બેકઅપ $days દિવસ પહેલા હતું. જલ્દી નવું બેકઅપ લો.';
+  }
+
+  @override
+  String get smartSecurityPinNudge =>
+      'સલાહ: નાણાકીય અને ક્લાઉડ ડેટા સુરક્ષિત રાખવા એપ લોક PIN ચાલુ કરો.';
+
+  @override
+  String get aiCopilotTitle => 'StitchFlow AI ને પૂછો';
+
+  @override
+  String get aiCopilotAskButton => 'AI ને પૂછો';
+
+  @override
+  String get aiCopilotInputHint =>
+      'બાકી હિસાબ, અટકેલું કામ પૂછો અથવા શોર્ટકટ લખો...';
+
+  @override
+  String get aiCopilotSendTooltip => 'પ્રશ્ન મોકલો';
+
+  @override
+  String get aiCopilotOfflineNotice =>
+      'ઓફલાઇન મોડ: સ્થાનિક વર્કશોપ ડેટા પરથી જવાબ.';
+
+  @override
+  String get aiCopilotMissingKeyNotice =>
+      'AI જવાબો માટે Settings માં Gemini API કી ઉમેરો. હાલ સ્થાનિક સારાંશ બતાવે છે.';
+
+  @override
+  String get aiCopilotOpenSettingsAction => 'AI સેટિંગ્સ';
+
+  @override
+  String get aiCopilotSpeakReplyTooltip => 'સાંભળો';
+
+  @override
+  String get aiCopilotOpenActionLabel => 'સૂચવેલ સ્ક્રીન ખોલો';
+
+  @override
+  String get aiCopilotPromptBottlenecks => 'આજે કામ ક્યાં અટક્યું છે?';
+
+  @override
+  String get aiCopilotPromptPayables => 'આ અઠવાડિયે કોને પગાર આપવાનો છે?';
+
+  @override
+  String get aiCopilotPromptReceivables => 'કઈ પાર્ટીઓ પાસેથી પૈસા બાકી છે?';
+
+  @override
+  String get aiCopilotPromptTodaySummary => 'આજની વર્કશોપ સ્થિતિનો સારાંશ આપો';
+
+  @override
+  String get aiSettingsTitle => 'AI સહાયક (Gemini)';
+
+  @override
+  String get aiSettingsApiKeyLabel => 'Gemini API કી';
+
+  @override
+  String get aiSettingsApiKeyHint =>
+      'તમારી Gemini API કી પેસ્ટ કરો (ફક્ત ફોનમાં સુરક્ષિત રહેશે)';
+
+  @override
+  String get aiSettingsSaveKeyAction => 'કી સેવ કરો';
+
+  @override
+  String get aiSettingsClearKeyAction => 'કી દૂર કરો';
+
+  @override
+  String get aiSettingsKeySavedBadge => 'API કી સુરક્ષિત રીતે સેવ થઈ';
+
+  @override
+  String get aiSettingsKeyNotSetBadge =>
+      'API કી સેટ નથી (ઓફલાઇન સ્માર્ટ મોડ ચાલુ)';
+
+  @override
+  String get aiSettingsAutoSpeakLabel => 'AI જવાબ આપોઆપ બોલીને સંભળાવો';
+
+  @override
+  String get aiSettingsPrivacySummaryTitle => 'ગોપનીયતા અને રોલ સુરક્ષા';
+
+  @override
+  String get aiSettingsPrivacySummaryBody =>
+      'તમારા રોલ મુજબ મંજૂર થયેલ સારાંશ આંકડા જ Gemini ને મોકલાય છે. ફોન નંબર, બેંક વિગતો કે મૂળ રેકોર્ડ ક્યારેય શેર થતા નથી.';
 }

@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -697,7 +698,7 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
                 icon: AppIcons.receiveReturn,
                 tooltip: l10n.stockReturnAction,
                 onPressed: () async {
-                  await context.push(RoutePaths.stockReturnPicker);
+                  await pushThenSettle(context, RoutePaths.stockReturnPicker);
                   if (context.mounted) await cubit.load();
                 },
               ),
@@ -814,6 +815,19 @@ final class _InspectionQueueViewState extends State<_InspectionQueueView> {
     return [
       SliverPadding(
         padding: d.screenAll,
+        sliver: SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: d.sm),
+            child: AppStatusBadge(
+              label: l10n.smartQcRiskSortedHint,
+              tone: AppStatusTone.info,
+              icon: AppIcons.spotlight,
+            ),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: d.lg),
         sliver: SliverList.separated(
           itemCount: state.pendingReturns.length,
           separatorBuilder: (_, _) => const AppGap.sm(),

@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
@@ -10,9 +11,9 @@ import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/parties/domain/calculators/party_smart_insights_calculator.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/domain/repositories/party_repository.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Embeddable Lot Profit & Loss + Direct Costs card for [LotDetailPage].
@@ -200,6 +201,31 @@ final class _LotPnlSectionState extends State<LotPnlSection> {
               ),
             ],
           ),
+          Builder(
+            builder: (context) {
+              final watch = const PartySmartInsightsCalculator()
+                  .evaluateLotMargin(
+                    netDispatchedSalesPaise: s.netRevenuePaise,
+                    workerLabourPaise: s.workerLabourPaise,
+                    directCostsPaise: s.directCostsPaise,
+                  );
+              if (!watch.hasWarning) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: AppStatusBadge(
+                  label: watch.code == 'negative_margin'
+                      ? l10n.smartMarginNegativeWarning
+                      : l10n.smartMarginThinWarning(
+                          watch.marginPercent.toStringAsFixed(1),
+                        ),
+                  tone: watch.code == 'negative_margin'
+                      ? AppStatusTone.damaged
+                      : AppStatusTone.pending,
+                  icon: AppIcons.warning,
+                ),
+              );
+            },
+          ),
           if (s.netRevenuePaise > 0 ||
               s.workerLabourPaise > 0 ||
               s.directCostsPaise > 0) ...[
@@ -258,7 +284,7 @@ final class _LotPnlSectionState extends State<LotPnlSection> {
                   label: l10n.dispatchNewAction,
                   icon: AppIcons.dispatch,
                   onPressed: () async {
-                    await context.push(
+                    await pushThenSettle(context, 
                       RoutePaths.dispatchCreate(lotId: widget.lotId),
                     );
                     if (mounted) _load();

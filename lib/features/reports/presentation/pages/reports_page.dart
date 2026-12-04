@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -28,9 +29,14 @@ final class ReportsPage extends StatelessWidget {
     final initialCategory = ReportCategory
         .values[initialTab.clamp(0, ReportCategory.values.length - 1)];
     return BlocProvider<ReportsCubit>(
-      create: (_) => getIt<ReportsCubit>()
-        ..selectCategory(initialCategory)
-        ..loadReports(),
+      // Load after the page has slid in (reports are heavy to compute).
+      create: (ctx) {
+        final cubit = getIt<ReportsCubit>()..selectCategory(initialCategory);
+        waitForRouteSettled(ctx).then((_) {
+          if (!cubit.isClosed) cubit.loadReports();
+        });
+        return cubit;
+      },
       child: const _ReportsView(),
     );
   }

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
@@ -10,6 +9,7 @@ import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:toastification/toastification.dart';
 import 'package:business_manager/core/widgets/app_loader.dart';
@@ -349,130 +349,109 @@ final class _GlassToastCard extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: RepaintBoundary(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: AppRadius.lgBorder,
-                boxShadow: AppShadows.of(context).lg,
+            child: AppChromeGlass(
+              shadows: AppShadows.of(context).lg,
+              role: AppLiquidGlassRole.overlay,
+              fill: tokens.dialogGlassFill,
+              border: Border.all(
+                color: accent.withValues(alpha: isDark ? 0.45 : 0.32),
+                width: 1.2,
               ),
-              child: ClipRRect(
-                borderRadius: AppRadius.lgBorder,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: AppGlassQuality.resolve(context).chromeBlurSigma,
-                    sigmaY: AppGlassQuality.resolve(context).chromeBlurSigma,
+              borderRadius: AppRadius.lgBorder,
+              child: Material(
+                color: Colors.transparent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm + 2,
                   ),
-                  enabled: AppGlassQuality.resolve(context).enableBackdropBlur,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: tokens.dialogGlassFill,
-                        borderRadius: AppRadius.lgBorder,
-                        border: Border.all(
-                          color: accent.withValues(alpha: isDark ? 0.45 : 0.32),
-                          width: 1.2,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: isDark ? 0.20 : 0.13),
+                          borderRadius: AppRadius.mdBorder,
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.30),
+                          ),
+                        ),
+                        child: Center(
+                          child: type == AppMessageType.loading
+                              ? AppSpinner.small(color: accent)
+                              : Icon(icon, size: 19, color: accent),
                         ),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm + 2,
-                        ),
-                        child: Row(
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: accent.withValues(
-                                  alpha: isDark ? 0.20 : 0.13,
-                                ),
-                                borderRadius: AppRadius.mdBorder,
-                                border: Border.all(
-                                  color: accent.withValues(alpha: 0.30),
-                                ),
-                              ),
-                              child: Center(
-                                child: type == AppMessageType.loading
-                                    ? AppSpinner.small(color: accent)
-                                    : Icon(icon, size: 19, color: accent),
+                            Text(
+                              title,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: theme.colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    message,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                  if (actionLabel != null &&
-                                      onAction != null) ...[
-                                    const SizedBox(height: 6),
-                                    TextButton(
-                                      style: TextButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
-                                        ),
-                                        minimumSize: const Size(
-                                          AppSizing.touchTargetMin,
-                                          32,
-                                        ),
-                                        // Padded keeps a 48dp hit area while
-                                        // the visible button stays small.
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.padded,
-                                      ),
-                                      onPressed: onAction,
-                                      child: Text(
-                                        actionLabel!,
-                                        style: theme.textTheme.labelMedium
-                                            ?.copyWith(
-                                              color: accent,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                            const SizedBox(height: 2),
+                            Text(
+                              message,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.35,
                               ),
                             ),
-                            if (type != AppMessageType.loading)
-                              IconButton(
-                                visualDensity: VisualDensity.compact,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                  minWidth: 28,
-                                  minHeight: 28,
+                            if (actionLabel != null && onAction != null) ...[
+                              const SizedBox(height: 6),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  minimumSize: const Size(
+                                    AppSizing.touchTargetMin,
+                                    32,
+                                  ),
+                                  // Padded keeps a 48dp hit area while
+                                  // the visible button stays small.
+                                  tapTargetSize: MaterialTapTargetSize.padded,
                                 ),
-                                icon: Icon(
-                                  AppIcons.close,
-                                  size: 16,
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                onPressed: onAction,
+                                child: Text(
+                                  actionLabel!,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: accent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                                tooltip: MaterialLocalizations.of(context)
-                                    .closeButtonTooltip,
-                                onPressed: onClose,
                               ),
+                            ],
                           ],
                         ),
                       ),
-                    ),
+                      if (type != AppMessageType.loading)
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 28,
+                            minHeight: 28,
+                          ),
+                          icon: Icon(
+                            AppIcons.close,
+                            size: 16,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          tooltip: MaterialLocalizations.of(context)
+                              .closeButtonTooltip,
+                          onPressed: onClose,
+                        ),
+                    ],
                   ),
                 ),
               ),

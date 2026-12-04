@@ -4,6 +4,7 @@ import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/services/form_draft_service.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
@@ -12,6 +13,7 @@ import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/cashbook/domain/calculators/cashbook_smart_calculator.dart';
 import 'package:business_manager/features/cashbook/domain/entities/cashbook_entities.dart';
 import 'package:business_manager/features/cashbook/domain/repositories/cashbook_repository.dart';
 import 'package:flutter/foundation.dart'
@@ -41,12 +43,19 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
   ExpenseCategory _category = ExpenseCategory.supplies;
   ExpensePaymentStatus _status = ExpensePaymentStatus.paid;
   PaymentMode _mode = PaymentMode.cash;
+  bool _categoryManuallyPicked = false;
+  bool _autoSuggested = false;
   int _txUtcMillis = IstDateTimeHelper.nowUtcMillis();
   Uint8List? _receiptBytes;
   String? _receiptExt;
   String? _receiptMime;
   bool _saving = false;
   late final String _clientRequestId;
+
+  static const _smartCalc = CashbookSmartCalculator();
+
+  FormDraftService? get _drafts =>
+      getIt.isRegistered<FormDraftService>() ? getIt<FormDraftService>() : null;
 
   bool get _canUseCamera =>
       !kIsWeb &&
@@ -64,10 +73,33 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
       _refCtrl,
       _notesCtrl,
     ]);
+    _titleCtrl.addListener(_onTitleOrPayeeChanged);
+  }
+
+  void _onTitleOrPayeeChanged() {
+    if (_categoryManuallyPicked || _saving) return;
+    final text = _titleCtrl.text;
+    final suggestion = _smartCalc.suggestFromText(
+      text,
+      learnedPattern: _drafts?.suggestExpensePattern(text),
+    );
+    if (suggestion == null || !mounted) return;
+    final allowNonCash = PermissionGate.hasPermission(
+      context,
+      AppPermission.recordNonCashExpenseAndTransfers,
+    );
+    setState(() {
+      _category = suggestion.category;
+      if (allowNonCash) {
+        _mode = suggestion.paymentMode;
+      }
+      _autoSuggested = true;
+    });
   }
 
   @override
   void dispose() {
+    _titleCtrl.removeListener(_onTitleOrPayeeChanged);
     _dirtyTracker.dispose();
     _titleCtrl.dispose();
     _payeeCtrl.dispose();
@@ -184,6 +216,11 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
           receiptMimeType: _receiptMime,
         ),
       );
+      await _drafts?.recordExpensePattern(
+        description: _titleCtrl.text,
+        categoryDbValue: _category.dbValue,
+        paymentModeDbValue: (effectiveMode ?? _mode).dbValue,
+      );
       if (!mounted) return;
       _dirtyTracker.reset();
       AppFeedback.showSuccess(context, l10n.cashbookExpenseSavedSuccess);
@@ -226,9 +263,21 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              AppText(
-                l10n.cashbookExpenseCategoryLabel,
-                variant: AppTextVariant.label,
+              Row(
+                children: [
+                  Expanded(
+                    child: AppText(
+                      l10n.cashbookExpenseCategoryLabel,
+                      variant: AppTextVariant.label,
+                    ),
+                  ),
+                  if (_autoSuggested)
+                    AppStatusBadge(
+                      label: l10n.smartExpenseSuggestedBadge,
+                      tone: AppStatusTone.info,
+                      icon: AppIcons.spotlight,
+                    ),
+                ],
               ),
               const AppGap.xs(),
               AppChipGroup<ExpenseCategory>(
@@ -237,7 +286,11 @@ final class _ExpenseFormPageState extends State<ExpenseFormPage> {
                 itemLabelBuilder: (c) =>
                     DomainLabelLocalizer.expenseCategory(l10n, c),
                 onChanged: (v) {
-                  setState(() => _category = v);
+                  setState(() {
+                    _category = v;
+                    _categoryManuallyPicked = true;
+                    _autoSuggested = false;
+                  });
                   _dirtyTracker.markDirty();
                 },
               ),

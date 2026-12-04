@@ -6,6 +6,7 @@ import 'package:business_manager/features/accounting/presentation/pages/accounti
 import 'package:business_manager/features/accounting/presentation/pages/payment_form_page.dart';
 import 'package:business_manager/features/accounting/presentation/pages/worker_adjustment_form_page.dart';
 import 'package:business_manager/features/accounting/presentation/pages/worker_ledger_page.dart';
+import 'package:business_manager/features/ai_assistant/presentation/pages/ai_assistant_settings_page.dart';
 import 'package:business_manager/features/auth/presentation/pages/account_settings_page.dart';
 import 'package:business_manager/features/auth/presentation/pages/login_page.dart';
 import 'package:business_manager/features/backup/presentation/pages/backup_restore_page.dart';
@@ -703,6 +704,13 @@ GoRouter createAppRouter(AppConfig config) {
             pageBuilder: (context, state) => AppMotion.buildPage(
               state: state,
               child: const SyncConflictInspectorPage(),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.settingsAiAssistant,
+            pageBuilder: (context, state) => AppMotion.buildPage(
+              state: state,
+              child: const AiAssistantSettingsPage(),
             ),
           ),
         ],

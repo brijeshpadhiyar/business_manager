@@ -1,5 +1,4 @@
 import 'package:animations/animations.dart' show SharedAxisTransitionType;
-import 'package:business_manager/core/widgets/app_glass_backdrop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:motor/motor.dart';
@@ -97,18 +96,17 @@ abstract final class AppMotion {
 }
 
 /// Keeps all primary tab branches alive in memory (preserving scroll positions,
-/// search/filter inputs, and Cubit state) while cross-fading smoothly between
-/// tabs over 150ms with zero blank gap and zero widget reparenting.
+/// search/filter inputs, and Cubit state) and switches between them
+/// **instantly**, like native iOS / Android tab bars.
 ///
-/// Paint-order math guarantees constant 100% composite opacity in both
-/// directions:
-/// - Switching forward (`next > prev`): `prev` stays opaque below while `next`
-///   fades `0 -> 1` on top.
-/// - Switching backward (`next < prev`): `next` sits opaque below while `prev`
-///   fades `1 -> 0` on top.
-/// When idle, every visible slot receives `kAlwaysCompleteAnimation` (`1.0`),
-/// allocating zero offscreen opacity layers during 120Hz scrolling.
-final class AppCrossFadeIndexedStack extends StatefulWidget {
+/// There is no cross-fade on purpose: fading would blend two full glass
+/// screens (blur + Liquid Glass layers) for several frames on every tap.
+/// Hidden tabs are [Offstage] (not painted, not laid out) with tickers paused,
+/// and each tab keeps its own [RepaintBoundary], so switching back reuses its
+/// cached layer. The shell's single `AppGlassBackdrop` sits behind every tab.
+///
+/// [duration] and [curve] are kept for API compatibility and are ignored.
+final class AppCrossFadeIndexedStack extends StatelessWidget {
   const AppCrossFadeIndexedStack({
     super.key,
     required this.index,
@@ -123,130 +121,23 @@ final class AppCrossFadeIndexedStack extends StatefulWidget {
   final Curve curve;
 
   @override
-  State<AppCrossFadeIndexedStack> createState() =>
-      _AppCrossFadeIndexedStackState();
-}
-
-final class _AppCrossFadeIndexedStackState
-    extends State<AppCrossFadeIndexedStack>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late CurvedAnimation _fadeIn;
-  late Animation<double> _fadeOut;
-
-  late int _currentIndex;
-  int? _previousIndex;
-
-  bool get _isTransitioning =>
-      _previousIndex != null && _previousIndex != _currentIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = _safeIndex(widget.index);
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-      value: 1.0,
-    );
-    _fadeIn = CurvedAnimation(parent: _controller, curve: widget.curve);
-    _fadeOut = ReverseAnimation(_fadeIn);
-    _controller.addStatusListener(_onStatusChanged);
-  }
-
-  int _safeIndex(int raw) {
-    if (widget.children.isEmpty) return 0;
-    return raw.clamp(0, widget.children.length - 1);
-  }
-
-  void _onStatusChanged(AnimationStatus status) {
-    if (status == AnimationStatus.completed && _previousIndex != null) {
-      if (mounted) {
-        setState(() {
-          _previousIndex = null;
-        });
-      }
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant AppCrossFadeIndexedStack oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.duration != widget.duration) {
-      _controller.duration = widget.duration;
-    }
-    if (oldWidget.curve != widget.curve) {
-      _fadeIn.dispose();
-      _fadeIn = CurvedAnimation(parent: _controller, curve: widget.curve);
-      _fadeOut = ReverseAnimation(_fadeIn);
-    }
-
-    final nextIndex = _safeIndex(widget.index);
-    if (nextIndex == _currentIndex) return;
-
-    final effectiveDuration = AppMotion.duration(context, widget.duration);
-    if (effectiveDuration == Duration.zero) {
-      _controller.value = 1.0;
-      _previousIndex = null;
-      _currentIndex = nextIndex;
-      return;
-    }
-
-    _previousIndex = _currentIndex;
-    _currentIndex = nextIndex;
-    _controller.duration = effectiveDuration;
-    _controller.forward(from: 0.0);
-  }
-
-  @override
-  void dispose() {
-    _controller.removeStatusListener(_onStatusChanged);
-    _fadeIn.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Animation<double> _opacityForSlot(int i) {
-    if (!_isTransitioning) return kAlwaysCompleteAnimation;
-    final prev = _previousIndex!;
-    if (_currentIndex > prev) {
-      // Incoming slot is painted above outgoing slot.
-      if (i == _currentIndex) return _fadeIn;
-      return kAlwaysCompleteAnimation;
-    } else {
-      // Outgoing slot is painted above incoming slot.
-      if (i == prev) return _fadeOut;
-      return kAlwaysCompleteAnimation;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (widget.children.isEmpty) return const SizedBox.shrink();
+    if (children.isEmpty) return const SizedBox.shrink();
+    final current = index.clamp(0, children.length - 1);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        for (int i = 0; i < widget.children.length; i++)
+        for (int i = 0; i < children.length; i++)
           Offstage(
-            offstage:
-                i != _currentIndex &&
-                (!_isTransitioning || i != _previousIndex),
+            offstage: i != current,
             child: TickerMode(
-              enabled: i == _currentIndex,
+              enabled: i == current,
               child: ExcludeFocus(
-                excluding: i != _currentIndex,
+                excluding: i != current,
                 child: ExcludeSemantics(
-                  excluding: i != _currentIndex,
-                  child: IgnorePointer(
-                    ignoring: i != _currentIndex,
-                    child: FadeTransition(
-                      opacity: _opacityForSlot(i),
-                      child: RepaintBoundary(
-                        child: AppGlassBackdrop(child: widget.children[i]),
-                      ),
-                    ),
-                  ),
+                  excluding: i != current,
+                  child: RepaintBoundary(child: children[i]),
                 ),
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -533,7 +534,7 @@ final class _WorkerFormPageState extends State<WorkerFormPage> {
                                 icon: AppIcons.add,
                                 variant: AppButtonVariant.outlined,
                                 onPressed: () async {
-                                  await context.push<bool>(
+                                  await pushThenSettle<bool>(context, 
                                     RoutePaths.processCreate,
                                   );
                                   if (mounted) {

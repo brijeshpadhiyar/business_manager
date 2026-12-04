@@ -1,4 +1,5 @@
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
@@ -63,23 +64,30 @@ abstract final class AppSelectStyle {
     );
   }
 
+  // Popups use the same glass tokens as AppDialog / AppBottomSheet so they
+  // match the selected surface style (frosted in glass modes, solid in
+  // Classic). They sit over content without a blur, so they use the
+  // strongest fill to stay readable.
   static MenuProps menu(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.surfaceTokens;
     final d = context.density;
     return MenuProps(
-      backgroundColor: scheme.surfaceContainer,
+      backgroundColor: tokens.glassFillStrong,
       elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
+      shape: RoundedRectangleBorder(
+        borderRadius: d.radiusLgBorder,
+        side: BorderSide(color: tokens.glassBorder),
+      ),
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.only(top: d.xs),
     );
   }
 
   static ModalBottomSheetProps sheet(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.surfaceTokens;
     final d = context.density;
     return ModalBottomSheetProps(
-      backgroundColor: scheme.surfaceContainerLow,
+      backgroundColor: tokens.dialogGlassFill,
       showDragHandle: true,
       useSafeArea: true,
       isScrollControlled: true,
@@ -91,12 +99,15 @@ abstract final class AppSelectStyle {
   }
 
   static DialogProps dialog(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.surfaceTokens;
     final d = context.density;
     return DialogProps(
-      backgroundColor: scheme.surfaceContainerLow,
+      backgroundColor: tokens.dialogGlassFill,
       barrierDismissible: true,
-      shape: RoundedRectangleBorder(borderRadius: d.radiusXlBorder),
+      shape: RoundedRectangleBorder(
+        borderRadius: d.radiusXlBorder,
+        side: BorderSide(color: tokens.glassBorder),
+      ),
       clipBehavior: Clip.antiAlias,
     );
   }

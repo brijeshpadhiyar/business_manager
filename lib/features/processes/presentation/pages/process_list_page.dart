@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/utils/app_memo.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -85,7 +86,7 @@ final class _ProcessListViewState extends State<_ProcessListView> {
   }
 
   Future<void> _openCreateProcess(BuildContext context) async {
-    await context.push(RoutePaths.processCreate);
+    await pushThenSettle(context, RoutePaths.processCreate);
     if (context.mounted) {
       await context.read<ProcessListCubit>().loadProcesses();
     }
@@ -95,7 +96,7 @@ final class _ProcessListViewState extends State<_ProcessListView> {
     BuildContext context,
     ProcessEntity process,
   ) async {
-    await context.push(RoutePaths.processDetail(process.id));
+    await pushThenSettle(context, RoutePaths.processDetail(process.id));
     if (context.mounted) {
       await context.read<ProcessListCubit>().loadProcesses();
     }

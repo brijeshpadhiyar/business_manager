@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -12,6 +13,7 @@ import 'package:business_manager/features/accounting/domain/entities/accounting_
 import 'package:business_manager/features/production_history/domain/entities/production_history_entities.dart';
 import 'package:business_manager/features/production_history/presentation/bloc/worker_production_history_cubit.dart';
 import 'package:business_manager/features/reports/domain/calculators/workshop_daily_calculator.dart';
+import 'package:business_manager/features/workers/domain/calculators/worker_scorecard_calculator.dart';
 import 'package:business_manager/features/workers/domain/entities/worker_entities.dart';
 import 'package:business_manager/features/workers/presentation/bloc/worker_detail_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -121,7 +123,7 @@ final class _WorkerDetailView extends StatelessWidget {
               icon: AppIcons.edit,
               tooltip: l10n.workerEditAction,
               onPressed: () async {
-                await context.push(RoutePaths.workerEdit(worker.id));
+                await pushThenSettle(context, RoutePaths.workerEdit(worker.id));
                 if (context.mounted) {
                   await context.read<WorkerDetailCubit>().loadWorker(worker.id);
                 }
@@ -204,7 +206,7 @@ final class _WorkerDetailView extends StatelessWidget {
                             label: l10n.workerManageAssignmentsAction,
                             icon: AppIcons.link,
                             onPressed: () async {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.workerAssignments(worker.id),
                               );
                               if (context.mounted) {
@@ -222,7 +224,7 @@ final class _WorkerDetailView extends StatelessWidget {
                             icon: AppIcons.pieceRate,
                             variant: AppButtonVariant.secondary,
                             onPressed: () async {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.workerRates(worker.id),
                               );
                               if (context.mounted) {
@@ -269,11 +271,11 @@ final class _WorkerDetailView extends StatelessWidget {
                           ],
                           onSelected: (id) async {
                             if (id == 'pay') {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.paymentCreate(workerId: worker.id),
                               );
                             } else if (id == 'edit') {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.workerEdit(worker.id),
                               );
                               if (context.mounted) {
@@ -386,7 +388,7 @@ final class _WorkerDetailView extends StatelessWidget {
                                       label: l10n.dashboardViewAllPendingAction,
                                       variant: AppButtonVariant.text,
                                       onPressed: () async {
-                                        await context.push(
+                                        await pushThenSettle(context, 
                                           RoutePaths.stockReturnPickerFiltered(
                                             workerId: worker.id,
                                           ),
@@ -440,7 +442,7 @@ final class _WorkerDetailView extends StatelessWidget {
                                               variant:
                                                   AppButtonVariant.secondary,
                                               onPressed: () async {
-                                                await context.push(
+                                                await pushThenSettle(context, 
                                                   RoutePaths.stockReturn(
                                                     v.movement.id,
                                                   ),
@@ -534,7 +536,7 @@ final class _WorkerDetailView extends StatelessWidget {
                   icon: AppIcons.add,
                   variant: AppButtonVariant.outlined,
                   onPressed: () async {
-                    await context.push(RoutePaths.workerRateCreate(worker.id));
+                    await pushThenSettle(context, RoutePaths.workerRateCreate(worker.id));
                     if (context.mounted) {
                       await context.read<WorkerDetailCubit>().loadWorker(
                         worker.id,
@@ -559,7 +561,7 @@ final class _WorkerDetailView extends StatelessWidget {
                         icon: AppIcons.link,
                         variant: AppButtonVariant.outlined,
                         onPressed: () async {
-                          await context.push(
+                          await pushThenSettle(context, 
                             RoutePaths.workerAssignments(worker.id),
                           );
                           if (context.mounted) {
@@ -617,7 +619,7 @@ final class _WorkerDetailView extends StatelessWidget {
                         'worker_detail_proc_${assignment.processId}',
                       ),
                       onTap: () async {
-                        await context.push(
+                        await pushThenSettle(context, 
                           RoutePaths.workerRates(
                             worker.id,
                             processId: assignment.processId,
@@ -688,6 +690,77 @@ final class _WorkerDetailView extends StatelessWidget {
                     ),
                   );
                 }),
+              if (state.ledgerDetail != null) ...[
+                const AppGap.md(),
+                Builder(
+                  builder: (context) {
+                    final stock = state.ledgerDetail!.stockSummary;
+                    final missingRateCount = detail.assignedProcesses
+                        .where(
+                          (a) =>
+                              a.currentRate == null &&
+                              a.processDefaultRatePaise <= 0,
+                        )
+                        .length;
+                    final scorecard = const WorkerScorecardCalculator().compute(
+                      stockSummary: stock,
+                      missingRateProcessCount: missingRateCount,
+                    );
+                    return AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                AppIcons.spotlight,
+                                size: context.density.iconSm,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const AppGap.hXs(),
+                              Expanded(
+                                child: AppHeading(
+                                  l10n.smartWorkerScorecardHeading,
+                                  level: AppHeadingLevel.h3,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const AppGap.sm(),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              AppStatusBadge(
+                                label:
+                                    '${l10n.smartWorkerQualityLabel}: ${scorecard.goodQualityPercent.toStringAsFixed(1)}%',
+                                tone:
+                                    scorecard.tier ==
+                                            WorkerQualityTier.excellent ||
+                                        scorecard.tier ==
+                                            WorkerQualityTier.newWorker
+                                    ? AppStatusTone.good
+                                    : (scorecard.tier ==
+                                              WorkerQualityTier.steady
+                                          ? AppStatusTone.info
+                                          : AppStatusTone.damaged),
+                              ),
+                              if (scorecard.missingRateProcessCount > 0)
+                                AppStatusBadge(
+                                  label: l10n.smartWorkerMissingRatesLabel(
+                                    scorecard.missingRateProcessCount,
+                                  ),
+                                  tone: AppStatusTone.pending,
+                                  icon: AppIcons.warning,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
               // Phase 3: Worker Process-Wise History & Worker Lot History
               BlocBuilder<
                 WorkerProductionHistoryCubit,

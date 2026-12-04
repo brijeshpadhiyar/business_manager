@@ -5,6 +5,7 @@ import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/utils/id_generator.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
@@ -70,10 +71,18 @@ final class _DamagedRepairPageState extends State<DamagedRepairPage> {
 
   Future<void> _load() async {
     final items = await _repo.getAllDesignColourBalances(onlyWithDamaged: true);
+    final sorted = List<DesignColourStockBalance>.from(items)
+      ..sort(
+        (a, b) => (b.damagedBucket * b.unitPricePaise).compareTo(
+          a.damagedBucket * a.unitPricePaise,
+        ),
+      );
     if (!mounted) return;
     setState(() {
-      _damagedBalances = items;
-      _selectedColourId = items.isNotEmpty ? items.first.designColourId : null;
+      _damagedBalances = sorted;
+      _selectedColourId = sorted.isNotEmpty
+          ? sorted.first.designColourId
+          : null;
       _loading = false;
     });
   }
@@ -221,6 +230,18 @@ final class _DamagedRepairPageState extends State<DamagedRepairPage> {
                         setState(() => _selectedColourId = v);
                       },
                     ),
+                    if (selected.unitPricePaise > 0) ...[
+                      const AppGap.sm(),
+                      AppStatusBadge(
+                        label: l10n.smartRecoverableValueLabel(
+                          MoneyFormatter.formatPaise(
+                            selected.damagedBucket * selected.unitPricePaise,
+                          ),
+                        ),
+                        tone: AppStatusTone.info,
+                        icon: AppIcons.spotlight,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     AppDatePicker(
                       label: l10n.stockTransactionDateTimeLabel,

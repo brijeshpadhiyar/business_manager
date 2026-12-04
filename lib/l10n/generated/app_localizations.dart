@@ -8027,13 +8027,13 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceSurfaceLiquidAurora.
   ///
   /// In en, this message translates to:
-  /// **'Liquid Aurora Glass'**
+  /// **'Liquid Glass'**
   String get appearanceSurfaceLiquidAurora;
 
   /// No description provided for @appearanceSurfaceLiquidAuroraDesc.
   ///
   /// In en, this message translates to:
-  /// **'Subtle single-hue ambient wash & frosted crystal surfaces'**
+  /// **'iOS-style glass that bends light at its edges. Full effect on iPhone, Android and Mac; a close lookalike on Windows and web'**
   String get appearanceSurfaceLiquidAuroraDesc;
 
   /// No description provided for @appearanceSurfaceClassicSolid.
@@ -8047,6 +8047,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High-contrast opaque cards with soft elevation'**
   String get appearanceSurfaceClassicSolidDesc;
+
+  /// No description provided for @appearanceGlassQualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass quality'**
+  String get appearanceGlassQualityTitle;
+
+  /// No description provided for @appearanceGlassQualityAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (recommended)'**
+  String get appearanceGlassQualityAuto;
+
+  /// No description provided for @appearanceGlassQualityAutoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks the best level for this device, and lowers it if scrolling starts to stutter'**
+  String get appearanceGlassQualityAutoDesc;
+
+  /// No description provided for @appearanceGlassQualityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get appearanceGlassQualityHigh;
+
+  /// No description provided for @appearanceGlassQualityHighDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Full blur and Liquid Glass on cards, bars and buttons. Best on fast phones'**
+  String get appearanceGlassQualityHighDesc;
+
+  /// No description provided for @appearanceGlassQualityBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get appearanceGlassQualityBalanced;
+
+  /// No description provided for @appearanceGlassQualityBalancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter blur on bars only. Smooth on most phones'**
+  String get appearanceGlassQualityBalancedDesc;
+
+  /// No description provided for @appearanceGlassQualityPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get appearanceGlassQualityPerformance;
+
+  /// No description provided for @appearanceGlassQualityPerformanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass look without blur. Smoothest scrolling and longest battery'**
+  String get appearanceGlassQualityPerformanceDesc;
+
+  /// No description provided for @appearanceGlassQualityAutoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now using: {level}'**
+  String appearanceGlassQualityAutoNow(String level);
 
   /// No description provided for @appearanceColorPresetTitle.
   ///
@@ -10039,6 +10099,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. name@bank'**
   String get businessUpiHint;
+
+  /// No description provided for @smartBriefingHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Smart Briefing'**
+  String get smartBriefingHeading;
+
+  /// No description provided for @smartBriefingAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All operations look on track today.'**
+  String get smartBriefingAllClear;
+
+  /// No description provided for @smartPaceAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'+{percent}% vs 7-day average'**
+  String smartPaceAhead(String percent);
+
+  /// No description provided for @smartPaceBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'-{percent}% vs 7-day average'**
+  String smartPaceBehind(String percent);
+
+  /// No description provided for @smartBriefOverdueIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue issues ({qty} pcs) pending 3+ days'**
+  String smartBriefOverdueIssues(int count, int qty);
+
+  /// No description provided for @smartBriefPendingQc.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pcs waiting in QC inspection queue'**
+  String smartBriefPendingQc(int count);
+
+  /// No description provided for @smartBriefCashShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash + Bank is short by {amount} vs worker payables'**
+  String smartBriefCashShortfall(String amount);
+
+  /// No description provided for @smartBriefWorkerPayables.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} worker payable due for settlement'**
+  String smartBriefWorkerPayables(String amount);
+
+  /// No description provided for @smartBriefPartyReceivable.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} buyer receivables pending collection'**
+  String smartBriefPartyReceivable(String amount);
+
+  /// No description provided for @smartBriefDamagedBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} damaged pcs awaiting repair or salvage'**
+  String smartBriefDamagedBacklog(int count);
+
+  /// No description provided for @smartBriefReadyDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} good pcs in-house ready for dispatch'**
+  String smartBriefReadyDispatch(int count);
+
+  /// No description provided for @smartBriefUnpaidBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} unpaid workshop expense bills'**
+  String smartBriefUnpaidBills(String amount);
+
+  /// No description provided for @uxSearchShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Shortcuts'**
+  String get uxSearchShortcuts;
+
+  /// No description provided for @uxSearchParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get uxSearchParties;
+
+  /// No description provided for @uxSearchColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Designs & Colours'**
+  String get uxSearchColours;
+
+  /// No description provided for @smartIntentIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Stock Issue'**
+  String get smartIntentIssue;
+
+  /// No description provided for @smartIntentReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive Worker Return'**
+  String get smartIntentReceive;
+
+  /// No description provided for @smartIntentPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Worker Payment'**
+  String get smartIntentPayment;
+
+  /// No description provided for @smartIntentQc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open QC Inspection Queue'**
+  String get smartIntentQc;
+
+  /// No description provided for @smartIntentDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Dispatch Challan'**
+  String get smartIntentDispatch;
+
+  /// No description provided for @smartIntentExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Workshop Expense'**
+  String get smartIntentExpense;
+
+  /// No description provided for @smartIntentParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Parties & Khata'**
+  String get smartIntentParties;
+
+  /// No description provided for @smartIntentCashbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Cashbook'**
+  String get smartIntentCashbook;
+
+  /// No description provided for @smartIntentReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Business Reports'**
+  String get smartIntentReports;
+
+  /// No description provided for @smartIntentSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Cloud Sync Center'**
+  String get smartIntentSync;
+
+  /// No description provided for @smartIntentBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Backup & Restore'**
+  String get smartIntentBackup;
+
+  /// No description provided for @smartIntentAskAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask StitchFlow AI Copilot'**
+  String get smartIntentAskAi;
+
+  /// No description provided for @smartWorkerRecommendedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get smartWorkerRecommendedBadge;
+
+  /// No description provided for @smartRepeatLastIssueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat last issue'**
+  String get smartRepeatLastIssueAction;
+
+  /// No description provided for @smartReasonActiveRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rate'**
+  String get smartReasonActiveRate;
+
+  /// No description provided for @smartReasonLightLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Light load'**
+  String get smartReasonLightLoad;
+
+  /// No description provided for @smartReasonHighQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'High quality'**
+  String get smartReasonHighQuality;
+
+  /// No description provided for @smartReasonLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used'**
+  String get smartReasonLastUsed;
+
+  /// No description provided for @smartSettlementAnomalyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High damaged / shortage ratio detected'**
+  String get smartSettlementAnomalyTitle;
+
+  /// No description provided for @smartSettlementAnomalyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of this return is damaged, lost, or short. Please verify counts before saving.'**
+  String smartSettlementAnomalyBody(String percent);
+
+  /// No description provided for @smartFilterOverdueOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 3+ days'**
+  String get smartFilterOverdueOnly;
+
+  /// No description provided for @smartRecoverableValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. recoverable value: {amount}'**
+  String smartRecoverableValueLabel(String amount);
+
+  /// No description provided for @smartApplyCommonRouteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest common sequence'**
+  String get smartApplyCommonRouteAction;
+
+  /// No description provided for @smartCommonRouteApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered processes using your workshop\'s most common sequence.'**
+  String get smartCommonRouteApplied;
+
+  /// No description provided for @smartStageStalledBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Stalled {days}d'**
+  String smartStageStalledBadge(int days);
+
+  /// No description provided for @smartQcRiskSortedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by oldest wait time first.'**
+  String get smartQcRiskSortedHint;
+
+  /// No description provided for @smartCloneLotAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy structure from lot'**
+  String get smartCloneLotAction;
+
+  /// No description provided for @smartSuggestLotNumberAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest next #'**
+  String get smartSuggestLotNumberAction;
+
+  /// No description provided for @smartLotReadyToArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All stock settled & dispatched — ready to archive.'**
+  String get smartLotReadyToArchiveHint;
+
+  /// No description provided for @smartSlowMovingStockBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle stock'**
+  String get smartSlowMovingStockBadge;
+
+  /// No description provided for @smartProcessLowWorkersWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'High pending stock with fewer than 2 active workers'**
+  String get smartProcessLowWorkersWarning;
+
+  /// No description provided for @smartWorkerScorecardHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Performance Scorecard'**
+  String get smartWorkerScorecardHeading;
+
+  /// No description provided for @smartWorkerQualityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Good quality rate'**
+  String get smartWorkerQualityLabel;
+
+  /// No description provided for @smartWorkerMissingRatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} assigned processes missing rate'**
+  String smartWorkerMissingRatesLabel(int count);
+
+  /// No description provided for @smartRateBenchmarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Process rate range: {min} – {max} (median {median})'**
+  String smartRateBenchmarkHint(String min, String median, String max);
+
+  /// No description provided for @smartRateOutlierWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered rate is far outside this process\'s typical range. Please verify.'**
+  String get smartRateOutlierWarning;
+
+  /// No description provided for @smartLastQuotedRateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last rate billed to this party: {rate}'**
+  String smartLastQuotedRateHint(String rate);
+
+  /// No description provided for @smartCollectionFollowUpBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow up'**
+  String get smartCollectionFollowUpBadge;
+
+  /// No description provided for @smartCollectionUrgentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent due'**
+  String get smartCollectionUrgentBadge;
+
+  /// No description provided for @smartCollectionAgeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d since last receipt'**
+  String smartCollectionAgeDays(int days);
+
+  /// No description provided for @smartMarginNegativeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot costs currently exceed dispatched sales (loss).'**
+  String get smartMarginNegativeWarning;
+
+  /// No description provided for @smartMarginThinWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin net margin ({percent}%). Review labour & direct costs.'**
+  String smartMarginThinWarning(String percent);
+
+  /// No description provided for @smartPayrollPlannerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Settlement Planner'**
+  String get smartPayrollPlannerHeading;
+
+  /// No description provided for @smartPayrollLiquidityOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash + Bank covers all worker dues.'**
+  String get smartPayrollLiquidityOk;
+
+  /// No description provided for @smartPayrollLiquidityShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash + Bank is short by {amount} for full settlement.'**
+  String smartPayrollLiquidityShort(String amount);
+
+  /// No description provided for @smartAdvanceCreditOffsetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Holds {amount} advance credit'**
+  String smartAdvanceCreditOffsetHint(String amount);
+
+  /// No description provided for @smartAmountHalfChip.
+  ///
+  /// In en, this message translates to:
+  /// **'50%'**
+  String get smartAmountHalfChip;
+
+  /// No description provided for @smartAmountFullDueChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Due'**
+  String get smartAmountFullDueChip;
+
+  /// No description provided for @smartAdvanceCreditAlreadyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker already holds {amount} advance credit.'**
+  String smartAdvanceCreditAlreadyWarning(String amount);
+
+  /// No description provided for @smartExpenseSuggestedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-suggested'**
+  String get smartExpenseSuggestedBadge;
+
+  /// No description provided for @smartRecurringExpenseReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly reminder: no recent entry for {category}'**
+  String smartRecurringExpenseReminder(String category);
+
+  /// No description provided for @smartExecutiveInsightsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Executive Insights'**
+  String get smartExecutiveInsightsHeading;
+
+  /// No description provided for @notifDefectSpikeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop Defect Spike'**
+  String get notifDefectSpikeTitle;
+
+  /// No description provided for @notifDefectSpikeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent returns show higher than usual damaged or lost pieces.'**
+  String get notifDefectSpikeBody;
+
+  /// No description provided for @notifCashLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash & Bank Liquidity Alert'**
+  String get notifCashLowTitle;
+
+  /// No description provided for @notifCashLowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker payables exceed current Cash + Bank balances.'**
+  String get notifCashLowBody;
+
+  /// No description provided for @notifStaleSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsynced Offline Changes'**
+  String get notifStaleSyncTitle;
+
+  /// No description provided for @notifStaleSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some local changes have been waiting to sync for 48+ hours.'**
+  String get notifStaleSyncBody;
+
+  /// No description provided for @smartSyncAgedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline edits have waited 48+ hours — sync when online.'**
+  String get smartSyncAgedWarning;
+
+  /// No description provided for @smartBackupStaleWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup was {days} days ago. Export a fresh backup soon.'**
+  String smartBackupStaleWarning(int days);
+
+  /// No description provided for @smartSecurityPinNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: Enable App Lock PIN to protect financial and cloud data.'**
+  String get smartSecurityPinNudge;
+
+  /// No description provided for @aiCopilotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask StitchFlow AI'**
+  String get aiCopilotTitle;
+
+  /// No description provided for @aiCopilotAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI'**
+  String get aiCopilotAskButton;
+
+  /// No description provided for @aiCopilotInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about dues, bottlenecks, or type an action...'**
+  String get aiCopilotInputHint;
+
+  /// No description provided for @aiCopilotSendTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Send question'**
+  String get aiCopilotSendTooltip;
+
+  /// No description provided for @aiCopilotOfflineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode: answering from local workshop data.'**
+  String get aiCopilotOfflineNotice;
+
+  /// No description provided for @aiCopilotMissingKeyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Gemini API key in Settings for AI answers. Showing local smart summary.'**
+  String get aiCopilotMissingKeyNotice;
+
+  /// No description provided for @aiCopilotOpenSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Settings'**
+  String get aiCopilotOpenSettingsAction;
+
+  /// No description provided for @aiCopilotSpeakReplyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get aiCopilotSpeakReplyTooltip;
+
+  /// No description provided for @aiCopilotOpenActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open suggested screen'**
+  String get aiCopilotOpenActionLabel;
+
+  /// No description provided for @aiCopilotPromptBottlenecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are today\'s bottlenecks?'**
+  String get aiCopilotPromptBottlenecks;
+
+  /// No description provided for @aiCopilotPromptPayables.
+  ///
+  /// In en, this message translates to:
+  /// **'Who needs payment this week?'**
+  String get aiCopilotPromptPayables;
+
+  /// No description provided for @aiCopilotPromptReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Which buyers owe money?'**
+  String get aiCopilotPromptReceivables;
+
+  /// No description provided for @aiCopilotPromptTodaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize today\'s workshop status'**
+  String get aiCopilotPromptTodaySummary;
+
+  /// No description provided for @aiSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Copilot (Gemini)'**
+  String get aiSettingsTitle;
+
+  /// No description provided for @aiSettingsApiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API Key'**
+  String get aiSettingsApiKeyLabel;
+
+  /// No description provided for @aiSettingsApiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your Gemini API key (stored securely on device)'**
+  String get aiSettingsApiKeyHint;
+
+  /// No description provided for @aiSettingsSaveKeyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Key'**
+  String get aiSettingsSaveKeyAction;
+
+  /// No description provided for @aiSettingsClearKeyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Key'**
+  String get aiSettingsClearKeyAction;
+
+  /// No description provided for @aiSettingsKeySavedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'API key saved securely'**
+  String get aiSettingsKeySavedBadge;
+
+  /// No description provided for @aiSettingsKeyNotSetBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'No API key set (offline smart mode active)'**
+  String get aiSettingsKeyNotSetBadge;
+
+  /// No description provided for @aiSettingsAutoSpeakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-speak AI replies'**
+  String get aiSettingsAutoSpeakLabel;
+
+  /// No description provided for @aiSettingsPrivacySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Role Protection'**
+  String get aiSettingsPrivacySummaryTitle;
+
+  /// No description provided for @aiSettingsPrivacySummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only aggregated workshop totals allowed for your role are sent to Gemini. Phone numbers, bank references, and raw records are never shared.'**
+  String get aiSettingsPrivacySummaryBody;
 }
 
 class _AppLocalizationsDelegate

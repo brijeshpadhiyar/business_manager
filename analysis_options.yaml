@@ -22,6 +22,8 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/*.config.dart"
+    # Vendored third-party plugin (see packages/flutter_tts/android/build.gradle).
+    - packages/**
 
 linter:
   # The lint rules applied to this project can be customized in the

@@ -1,8 +1,10 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
+import 'package:business_manager/core/services/form_draft_service.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
@@ -52,6 +54,9 @@ final class _DispatchChallanFormPageState
   final _stockRepo = getIt<StockMovementRepository>();
   final _formKey = GlobalKey<FormState>();
   final _dirty = AppFormDirtyTracker();
+
+  FormDraftService? get _drafts =>
+      getIt.isRegistered<FormDraftService>() ? getIt<FormDraftService>() : null;
 
   final _challanNumberCtrl = TextEditingController();
   final _discountCtrl = TextEditingController();
@@ -116,10 +121,25 @@ final class _DispatchChallanFormPageState
     }
   }
 
+  int _suggestedRatePaiseFor(DesignColourStockBalance sku) {
+    final partyId = _selectedParty?.partyId;
+    if (partyId != null) {
+      final remembered = _drafts?.getLastPartyRate(
+        partyId: partyId,
+        designColourId: sku.designColourId,
+      );
+      if (remembered != null && remembered > 0) return remembered;
+    }
+    return sku.unitPricePaise;
+  }
+
   void _addLine({DesignColourStockBalance? sku}) {
     final row = _DispatchLineRow(sku: sku);
-    if (sku != null && sku.unitPricePaise > 0) {
-      row.rateCtrl.text = (sku.unitPricePaise / 100.0).toStringAsFixed(2);
+    if (sku != null) {
+      final suggested = _suggestedRatePaiseFor(sku);
+      if (suggested > 0) {
+        row.rateCtrl.text = (suggested / 100.0).toStringAsFixed(2);
+      }
     }
     row.qtyCtrl.addListener(_onLineChanged);
     row.rateCtrl.addListener(_onLineChanged);
@@ -311,6 +331,13 @@ final class _DispatchChallanFormPageState
         notes: _notesCtrl.text,
         transactionAtUtcMillis: _transactionAt,
       );
+      for (final d in drafts) {
+        await _drafts?.setLastPartyRate(
+          partyId: _selectedParty!.partyId,
+          designColourId: d.designColourId,
+          ratePaise: d.ratePaise,
+        );
+      }
       if (!mounted) return;
       _dirty.reset();
 
@@ -399,7 +426,7 @@ final class _DispatchChallanFormPageState
                 subtitle: l10n.partiesEmptySubtitle,
                 actionLabel: l10n.partyAddAction,
                 onAction: () async {
-                  await context.push(RoutePaths.partyCreate);
+                  await pushThenSettle(context, RoutePaths.partyCreate);
                   if (context.mounted) _load();
                 },
               )
@@ -429,7 +456,19 @@ final class _DispatchChallanFormPageState
                             itemSubtitleBuilder: (p) => p.partyPhone,
                             onChanged: (p) {
                               _dirty.markDirty();
-                              setState(() => _selectedParty = p);
+                              setState(() {
+                                _selectedParty = p;
+                                for (final row in _lines) {
+                                  if (!row.rateManuallyEdited && row.sku != null) {
+                                    final suggested = _suggestedRatePaiseFor(
+                                      row.sku!,
+                                    );
+                                    row.rateCtrl.text = suggested > 0
+                                        ? (suggested / 100.0).toStringAsFixed(2)
+                                        : '';
+                                  }
+                                }
+                              });
                             },
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -566,8 +605,9 @@ final class _DispatchChallanFormPageState
                       row.qtyCtrl.text = '1';
                     }
                     if (!row.rateManuallyEdited) {
-                      row.rateCtrl.text = picked.unitPricePaise > 0
-                          ? (picked.unitPricePaise / 100.0).toStringAsFixed(2)
+                      final suggested = _suggestedRatePaiseFor(picked);
+                      row.rateCtrl.text = suggested > 0
+                          ? (suggested / 100.0).toStringAsFixed(2)
                           : '';
                     }
                   }

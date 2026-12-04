@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
@@ -104,7 +105,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
                       icon: AppIcons.partyAdd,
                       label: l10n.partyAddAction,
                       onPressed: () async {
-                        await context.push(RoutePaths.partyCreate);
+                        await pushThenSettle(context, RoutePaths.partyCreate);
                         if (context.mounted) cubit.loadParties();
                       },
                     )
@@ -119,7 +120,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
                       icon: AppIcons.dispatch,
                       tooltip: l10n.dispatchNewAction,
                       onPressed: () async {
-                        await context.push(RoutePaths.dispatchCreate());
+                        await pushThenSettle(context, RoutePaths.dispatchCreate());
                         if (context.mounted) cubit.loadParties();
                       },
                     ),
@@ -206,7 +207,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
                         actionLabel: canDispatch ? l10n.partyAddAction : null,
                         onAction: canDispatch
                             ? () async {
-                                await context.push(RoutePaths.partyCreate);
+                                await pushThenSettle(context, RoutePaths.partyCreate);
                                 if (context.mounted) cubit.loadParties();
                               }
                             : null,
@@ -225,7 +226,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
                             icon: AppIcons.dispatch,
                             variant: AppButtonVariant.outlined,
                             onPressed: () async {
-                              await context.push(RoutePaths.dispatchCreate());
+                              await pushThenSettle(context, RoutePaths.dispatchCreate());
                               if (context.mounted) cubit.loadParties();
                             },
                           ),
@@ -243,7 +244,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
                           setState(() => _selectedPartyId = s.partyId);
                           return;
                         }
-                        await context.push(RoutePaths.partyDetail(s.partyId));
+                        await pushThenSettle(context, RoutePaths.partyDetail(s.partyId));
                         if (context.mounted) cubit.loadParties();
                       },
                       columns: [
@@ -381,7 +382,7 @@ final class _PartiesListViewState extends State<_PartiesListView> {
               onOpenFullScreen: effectiveSelected == null
                   ? null
                   : () async {
-                      await context.push(
+                      await pushThenSettle(context, 
                         RoutePaths.partyDetail(effectiveSelected.partyId),
                       );
                       if (context.mounted) cubit.loadParties();

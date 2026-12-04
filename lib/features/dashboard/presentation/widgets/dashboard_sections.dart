@@ -4,16 +4,19 @@ import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/router/route_paths.dart';
+import 'package:business_manager/core/smart/smart_recommendation_models.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/dashboard/domain/calculators/dashboard_smart_briefing_calculator.dart';
 import 'package:business_manager/features/dashboard/presentation/bloc/dashboard_cubit.dart';
 import 'package:business_manager/features/reports/domain/calculators/workshop_daily_calculator.dart';
 import 'package:business_manager/features/reports/domain/entities/advanced_report_entities.dart';
 import 'package:business_manager/features/reports/domain/entities/dashboard_report_entities.dart';
 import 'package:business_manager/features/reports/presentation/widgets/report_trend_chart.dart';
+import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef DashboardPushAndRefresh = Future<void> Function(String path);
@@ -717,6 +720,156 @@ final class DashboardRecentActivitySection extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Role-aware "Today's Smart Briefing" prioritized action card on [DashboardPage].
+final class DashboardSmartBriefingSection extends StatelessWidget {
+  const DashboardSmartBriefingSection({
+    super.key,
+    required this.snapshot,
+    required this.weekTrend,
+    required this.onPushAndRefresh,
+  });
+
+  final DashboardSnapshot snapshot;
+  final List<ProductionTrendPoint> weekTrend;
+  final DashboardPushAndRefresh onPushAndRefresh;
+
+  static const _calc = DashboardSmartBriefingCalculator();
+
+  String _describeItem(AppLocalizations l10n, SmartBriefingItem item) {
+    return switch (item.code) {
+      'overdue_issues' =>
+        l10n.smartBriefOverdueIssues(item.count, item.amountPaise),
+      'pending_qc' => l10n.smartBriefPendingQc(item.count),
+      'cash_shortfall' =>
+        l10n.smartBriefCashShortfall(MoneyFormatter.formatPaise(item.amountPaise)),
+      'worker_payables_due' => l10n.smartBriefWorkerPayables(
+        MoneyFormatter.formatPaise(item.amountPaise),
+      ),
+      'party_receivable' => l10n.smartBriefPartyReceivable(
+        MoneyFormatter.formatPaise(item.amountPaise),
+      ),
+      'damaged_backlog' => l10n.smartBriefDamagedBacklog(item.count),
+      'ready_dispatch' => l10n.smartBriefReadyDispatch(item.count),
+      'unpaid_bills' =>
+        l10n.smartBriefUnpaidBills(MoneyFormatter.formatPaise(item.amountPaise)),
+      _ => item.code,
+    };
+  }
+
+  Color _colorFor(BuildContext context, SmartSeverity severity) {
+    final semantic = context.semanticColors;
+    return switch (severity) {
+      SmartSeverity.urgent => semantic.damaged,
+      SmartSeverity.warning => semantic.pending,
+      SmartSeverity.advisory => Theme.of(context).colorScheme.primary,
+      SmartSeverity.info => semantic.goodStock,
+    };
+  }
+
+  IconData _iconFor(SmartSeverity severity) {
+    return switch (severity) {
+      SmartSeverity.urgent => AppIcons.warning,
+      SmartSeverity.warning => AppIcons.pending,
+      SmartSeverity.advisory => AppIcons.tip,
+      SmartSeverity.info => AppIcons.spotlight,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final d = context.density;
+    final role = PermissionGate.effectiveRole(context);
+    final result = _calc.build(
+      snapshot: snapshot,
+      weekTrend: weekTrend,
+      role: role,
+      nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+    );
+
+    if (result.items.isEmpty && result.weekPaceDeltaPercent == null) {
+      return const SizedBox.shrink();
+    }
+
+    return AppMotionEntrance(
+      index: 1,
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  AppIcons.spotlight,
+                  size: d.iconSm,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const AppGap.hXs(),
+                Expanded(
+                  child: AppHeading(
+                    l10n.smartBriefingHeading,
+                    level: AppHeadingLevel.h3,
+                  ),
+                ),
+              ],
+            ),
+            if (result.weekPaceDeltaPercent != null) ...[
+              const AppGap.xs(),
+              Wrap(
+                children: [
+                  AppStatusBadge(
+                    label: result.weekPaceDeltaPercent! >= 0
+                        ? l10n.smartPaceAhead(
+                            result.weekPaceDeltaPercent!.round().toString(),
+                          )
+                        : l10n.smartPaceBehind(
+                            result.weekPaceDeltaPercent!
+                                .abs()
+                                .round()
+                                .toString(),
+                          ),
+                    tone: result.weekPaceDeltaPercent! >= 0
+                        ? AppStatusTone.good
+                        : AppStatusTone.pending,
+                  ),
+                ],
+              ),
+            ],
+            if (result.items.isEmpty) ...[
+              const AppGap.xs(),
+              AppText(
+                l10n.smartBriefingAllClear,
+                variant: AppTextVariant.bodySmall,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ] else ...[
+              const AppGap.xs(),
+              for (var i = 0; i < result.items.length; i++) ...[
+                AppListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    _iconFor(result.items[i].severity),
+                    color: _colorFor(context, result.items[i].severity),
+                  ),
+                  title: AppText(
+                    _describeItem(l10n, result.items[i]),
+                    variant: AppTextVariant.bodyMedium,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  trailing: const Icon(AppIcons.chevronRight),
+                  onTap: () => onPushAndRefresh(result.items[i].route),
+                ),
+                if (i < result.items.length - 1) const AppDivider(),
+              ],
+            ],
+          ],
+        ),
       ),
     );
   }

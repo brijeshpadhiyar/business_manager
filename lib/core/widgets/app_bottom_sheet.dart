@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:animations/animations.dart';
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
@@ -9,6 +7,7 @@ import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_sizing.dart';
 import 'package:business_manager/core/widgets/app_heading.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -71,66 +70,45 @@ final class AppBottomSheet {
                 maxWidth: AppSizing.maxDialogWidth,
               ),
               child: RepaintBoundary(
-                child: ClipRRect(
+                child: AppChromeGlass(
+                  role: AppLiquidGlassRole.overlay,
+                  fill: tokens.dialogGlassFill,
+                  border: Border.all(color: tokens.glassBorder, width: 1.2),
                   borderRadius: d.radiusXlBorder,
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(
-                      sigmaX: AppGlassQuality.resolve(
-                        dialogContext,
-                      ).chromeBlurSigma,
-                      sigmaY: AppGlassQuality.resolve(
-                        dialogContext,
-                      ).chromeBlurSigma,
-                    ),
-                    enabled: AppGlassQuality.resolve(
-                      dialogContext,
-                    ).enableBackdropBlur,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: tokens.dialogGlassFill,
-                        borderRadius: d.radiusXlBorder,
-                        border: Border.all(
-                          color: tokens.glassBorder,
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: d.screenAll,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: Padding(
+                    padding: d.screenAll,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: AppHeading(
-                                    title,
-                                    level: AppHeadingLevel.h3,
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: MaterialLocalizations.of(
-                                    dialogContext,
-                                  ).closeButtonTooltip,
-                                  constraints: BoxConstraints(
-                                    minWidth: d.touchTargetMin,
-                                    minHeight: d.touchTargetMin,
-                                  ),
-                                  padding: d.isCompact ? EdgeInsets.zero : null,
-                                  icon: Icon(AppIcons.close, size: d.iconMd),
-                                  onPressed: () =>
-                                      Navigator.of(dialogContext).pop(),
-                                ),
-                              ],
+                            Expanded(
+                              child: AppHeading(
+                                title,
+                                level: AppHeadingLevel.h3,
+                              ),
                             ),
-                            SizedBox(height: d.sm),
-                            const Divider(),
-                            SizedBox(height: d.md),
-                            Flexible(child: body(dialogContext)),
-                            ...pinnedActions(dialogContext),
+                            IconButton(
+                              tooltip: MaterialLocalizations.of(dialogContext)
+                                  .closeButtonTooltip,
+                              constraints: BoxConstraints(
+                                minWidth: d.touchTargetMin,
+                                minHeight: d.touchTargetMin,
+                              ),
+                              padding: d.isCompact ? EdgeInsets.zero : null,
+                              icon: Icon(AppIcons.close, size: d.iconMd),
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(),
+                            ),
                           ],
                         ),
-                      ),
+                        SizedBox(height: d.sm),
+                        const Divider(),
+                        SizedBox(height: d.md),
+                        Flexible(child: body(dialogContext)),
+                        ...pinnedActions(dialogContext),
+                      ],
                     ),
                   ),
                 ),
@@ -164,63 +142,50 @@ final class AppBottomSheet {
         );
 
         return RepaintBoundary(
-          child: ClipRRect(
+          child: AppChromeGlass(
+            role: AppLiquidGlassRole.overlay,
+            fill: tokens.dialogGlassFill,
+            border: Border(
+              top: BorderSide(color: tokens.glassBorder, width: 1.3),
+              left: BorderSide(color: tokens.glassBorder, width: 0.6),
+              right: BorderSide(color: tokens.glassBorder, width: 0.6),
+            ),
             borderRadius: topRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: AppGlassQuality.resolve(sheetContext).chromeBlurSigma,
-                sigmaY: AppGlassQuality.resolve(sheetContext).chromeBlurSigma,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                d.sheetPadding,
+                d.sm,
+                d.sheetPadding,
+                // Above the keyboard when it is open, otherwise clear of
+                // the home indicator / gesture bar.
+                (MediaQuery.viewInsetsOf(sheetContext).bottom >
+                            MediaQuery.viewPaddingOf(sheetContext).bottom
+                        ? MediaQuery.viewInsetsOf(sheetContext).bottom
+                        : MediaQuery.viewPaddingOf(sheetContext).bottom) +
+                    d.sheetPadding,
               ),
-              enabled: AppGlassQuality.resolve(
-                sheetContext,
-              ).enableBackdropBlur,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.dialogGlassFill,
-                  borderRadius: topRadius,
-                  border: Border(
-                    top: BorderSide(color: tokens.glassBorder, width: 1.3),
-                    left: BorderSide(color: tokens.glassBorder, width: 0.6),
-                    right: BorderSide(color: tokens.glassBorder, width: 0.6),
-                  ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    d.sheetPadding,
-                    d.sm,
-                    d.sheetPadding,
-                    // Above the keyboard when it is open, otherwise clear of
-                    // the home indicator / gesture bar.
-                    (MediaQuery.viewInsetsOf(sheetContext).bottom >
-                                MediaQuery.viewPaddingOf(sheetContext).bottom
-                            ? MediaQuery.viewInsetsOf(sheetContext).bottom
-                            : MediaQuery.viewPaddingOf(sheetContext).bottom) +
-                        d.sheetPadding,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: d.isCompact ? 32 : 40,
-                          height: 4,
-                          margin: EdgeInsets.only(bottom: d.md),
-                          decoration: BoxDecoration(
-                            color: colorScheme.onSurfaceVariant.withValues(
-                              alpha: 0.35,
-                            ),
-                            borderRadius: AppRadius.fullBorder,
-                          ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: d.isCompact ? 32 : 40,
+                      height: 4,
+                      margin: EdgeInsets.only(bottom: d.md),
+                      decoration: BoxDecoration(
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.35,
                         ),
+                        borderRadius: AppRadius.fullBorder,
                       ),
-                      AppHeading(title, level: AppHeadingLevel.h3),
-                      SizedBox(height: d.md),
-                      Flexible(child: body(sheetContext)),
-                      ...pinnedActions(sheetContext),
-                    ],
+                    ),
                   ),
-                ),
+                  AppHeading(title, level: AppHeadingLevel.h3),
+                  SizedBox(height: d.md),
+                  Flexible(child: body(sheetContext)),
+                  ...pinnedActions(sheetContext),
+                ],
               ),
             ),
           ),

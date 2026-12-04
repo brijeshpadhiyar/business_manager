@@ -5,9 +5,12 @@ import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/process_routing/domain/calculators/process_pricing_calculator.dart';
+import 'package:business_manager/features/process_routing/domain/calculators/smart_routing_advisor.dart';
 import 'package:business_manager/features/process_routing/domain/entities/process_routing_entities.dart';
+import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
 import 'package:business_manager/features/process_routing/presentation/bloc/job_routing_cubit.dart';
 import 'package:business_manager/features/process_routing/presentation/routing_error_localizer.dart';
 import 'package:business_manager/features/process_routing/presentation/widgets/routing_action_sheets.dart';
@@ -55,10 +58,54 @@ final class _JobProcessRoutingView extends StatefulWidget {
 
 final class _JobProcessRoutingViewState extends State<_JobProcessRoutingView> {
   static const _pricingCalc = ProcessPricingCalculator();
+  static const _routingAdvisor = SmartRoutingAdvisor();
 
   String? _selectedDesignColourId;
 
   String get lotId => widget.lotId;
+
+  Future<void> _showCommonSequenceSheet(
+    BuildContext context,
+    JobRoutingOverview overview,
+  ) async {
+    final l10n = context.l10n;
+    final stockRepo = getIt<StockMovementRepository>();
+    final movements = [
+      for (final b in overview.skuBalances.take(3))
+        ...await stockRepo.getMovementsForColour(b.designColourId),
+    ];
+    final ordered = _routingAdvisor.suggestCommonProcessSequence(
+      historicalMovements: movements,
+      activeProcesses: overview.availableProcesses,
+    );
+    if (!context.mounted) return;
+    await AppBottomSheet.show<void>(
+      context,
+      title: l10n.smartApplyCommonRouteAction,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(
+            l10n.smartCommonRouteApplied,
+            variant: AppTextVariant.bodySmall,
+          ),
+          const AppGap.sm(),
+          for (var i = 0; i < ordered.length; i++) ...[
+            AppListTile(
+              dense: true,
+              leading: AppStatusBadge(
+                label: '${i + 1}',
+                tone: AppStatusTone.info,
+              ),
+              title: AppText(ordered[i].name, fontWeight: FontWeight.w600),
+            ),
+            if (i < ordered.length - 1) const AppDivider(),
+          ],
+        ],
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -246,6 +293,14 @@ final class _JobProcessRoutingViewState extends State<_JobProcessRoutingView> {
                               )
                             : null,
                       ),
+                      if (overview.availableProcesses.length > 1)
+                        AppButton(
+                          label: l10n.smartApplyCommonRouteAction,
+                          icon: AppIcons.spotlight,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: () =>
+                              _showCommonSequenceSheet(context, overview),
+                        ),
                     ],
                   ),
                 ],
@@ -253,6 +308,30 @@ final class _JobProcessRoutingViewState extends State<_JobProcessRoutingView> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          if (filteredProcesses.any(
+            (jp) =>
+                !jp.status.isTerminal &&
+                (IstDateTimeHelper.nowUtcMillis() - jp.updatedAt) >=
+                    3 * Duration.millisecondsPerDay,
+          )) ...[
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final jp in filteredProcesses)
+                  if (!jp.status.isTerminal &&
+                      (IstDateTimeHelper.nowUtcMillis() - jp.updatedAt) >=
+                          3 * Duration.millisecondsPerDay)
+                    AppStatusBadge(
+                      label:
+                          '${jp.processName}: ${l10n.smartStageStalledBadge((IstDateTimeHelper.nowUtcMillis() - jp.updatedAt) ~/ Duration.millisecondsPerDay)}',
+                      tone: AppStatusTone.pending,
+                      icon: AppIcons.warning,
+                    ),
+              ],
+            ),
+            const AppGap.sm(),
+          ],
 
           if (overview.skuBalances.isNotEmpty) ...[
             SizedBox(

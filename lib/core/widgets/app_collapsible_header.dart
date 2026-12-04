@@ -1,12 +1,10 @@
-import 'dart:ui';
-
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
-import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/widgets/app_icon_button.dart';
 import 'package:business_manager/core/widgets/app_status_badge.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Configuration for a native sliver-based collapsible header rendered inside
@@ -131,39 +129,44 @@ final class AppCollapsibleHeader {
             1.0,
           );
 
+          // The content is cached in its own layer; while collapsing only the
+          // translate/opacity layers above it change, so it is not re-painted
+          // on every scroll frame.
           Widget expandedContent = Transform.translate(
             offset: Offset(0, -10 * collapseT),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: expandedOpacity >= 0.5,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+            child: RepaintBoundary(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: expandedOpacity >= 0.5,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  SizedBox(height: d.xxs),
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  if (subtitle != null && subtitle!.isNotEmpty) ...[
+                    SizedBox(height: d.xxs),
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
+                  if (summary != null) ...[
+                    SizedBox(height: d.isCompact ? d.xs : d.sm),
+                    summary!,
+                  ],
                 ],
-                if (summary != null) ...[
-                  SizedBox(height: d.isCompact ? d.xs : d.sm),
-                  summary!,
-                ],
-              ],
+              ),
             ),
           );
 
@@ -175,88 +178,79 @@ final class AppCollapsibleHeader {
             );
           }
 
-          final quality = AppGlassQuality.resolve(context);
           return RepaintBoundary(
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: quality.chromeBlurSigma,
-                  sigmaY: quality.chromeBlurSigma,
-                ),
-                enabled: quality.enableBackdropBlur,
-                backdropGroupKey: backdropKey,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Color.lerp(
-                      tokens.navGlassFill.withValues(alpha: 0.55),
-                      tokens.navGlassFill,
-                      collapseT,
-                    ),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: tokens.navGlassBorder.withValues(
-                          alpha: 0.35 + (0.65 * collapseT),
-                        ),
-                        width: 0.9,
-                      ),
-                    ),
+            child: AppChromeGlass(
+              backdropKey: backdropKey,
+              // Content only scrolls under a pinned header once it is fully
+              // collapsed; before that the blur would show only the canvas.
+              blurActive: collapseT >= 0.99,
+              fill: Color.lerp(
+                tokens.navGlassFill.withValues(alpha: 0.55),
+                tokens.navGlassFill,
+                collapseT,
+              )!,
+              border: Border(
+                bottom: BorderSide(
+                  color: tokens.navGlassBorder.withValues(
+                    alpha: 0.35 + (0.65 * collapseT),
                   ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (background != null && expandedOpacity > 0.01)
-                        expandedOpacity < 0.995
-                            ? Opacity(
-                                opacity: expandedOpacity,
-                                child: background!,
-                              )
-                            : background!,
-                      // Collapsed compact toolbar title (fades via text alpha — zero saveLayer)
-                      if (collapsedTitleOpacity > 0.01)
-                        Positioned(
-                          top: topPadding,
-                          left: leading != null || automaticallyImplyLeading
-                              ? (d.isCompact ? 44 : 56)
-                              : d.lg,
-                          right: _actionsReserve(),
-                          height: toolbarHeight,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: IgnorePointer(
-                              ignoring: collapsedTitleOpacity < 0.5,
-                              child: Semantics(
-                                header: collapsedTitleOpacity >= 0.5,
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: baseCollapsedTitleColor.withValues(
-                                      alpha:
-                                          baseCollapsedTitleColor.a *
-                                          collapsedTitleOpacity,
-                                    ),
-                                  ),
+                  width: 0.9,
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (background != null && expandedOpacity > 0.01)
+                    expandedOpacity < 0.995
+                        ? Opacity(
+                            opacity: expandedOpacity,
+                            child: RepaintBoundary(child: background!),
+                          )
+                        : RepaintBoundary(child: background!),
+                  // Collapsed compact toolbar title (fades via text alpha — zero saveLayer)
+                  if (collapsedTitleOpacity > 0.01)
+                    Positioned(
+                      top: topPadding,
+                      left: leading != null || automaticallyImplyLeading
+                          ? (d.isCompact ? 44 : 56)
+                          : d.lg,
+                      right: _actionsReserve(),
+                      height: toolbarHeight,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: IgnorePointer(
+                          ignoring: collapsedTitleOpacity < 0.5,
+                          child: Semantics(
+                            header: collapsedTitleOpacity >= 0.5,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: baseCollapsedTitleColor.withValues(
+                                  alpha:
+                                      baseCollapsedTitleColor.a *
+                                      collapsedTitleOpacity,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      // Expanded large title + subtitle + summary strip
-                      if (expandedOpacity > 0.01)
-                        Positioned(
-                          left: d.lg,
-                          right: d.lg,
-                          bottom: (d.isCompact ? d.sm : d.md) + bottomHeight,
-                          child: IgnorePointer(
-                            ignoring: expandedOpacity < 0.2,
-                            child: expandedContent,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                      ),
+                    ),
+                  // Expanded large title + subtitle + summary strip
+                  if (expandedOpacity > 0.01)
+                    Positioned(
+                      left: d.lg,
+                      right: d.lg,
+                      bottom: (d.isCompact ? d.sm : d.md) + bottomHeight,
+                      child: IgnorePointer(
+                        ignoring: expandedOpacity < 0.2,
+                        child: expandedContent,
+                      ),
+                    ),
+                ],
               ),
             ),
           );

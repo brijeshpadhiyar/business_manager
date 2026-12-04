@@ -1,4 +1,5 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_page_transitions.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_elevation.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
@@ -176,26 +177,17 @@ abstract final class AppTheme {
       fontFamilyFallback: AppTypography.fontFamilyFallback,
       textTheme: textTheme,
       extensions: [semanticColors, surfaceTokens, density],
-      pageTransitionsTheme: PageTransitionsTheme(
+      // Android / desktop / web: fast 260 ms slide-fade where only the new
+      // page moves (see AppPageTransitionsBuilder). iOS / macOS keep the
+      // native Cupertino slide and swipe-back.
+      pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
-            fallbackColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
-          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
-          TargetPlatform.macOS: const CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
-          TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(
-            backgroundColor: colorScheme.surface,
-            allowSnapshotting: false,
-          ),
+          TargetPlatform.android: AppPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: AppPageTransitionsBuilder(),
+          TargetPlatform.linux: AppPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
         },
       ),
       focusColor: colorScheme.primary.withValues(alpha: isDark ? 0.24 : 0.14),
@@ -393,6 +385,60 @@ abstract final class AppTheme {
           side: BorderSide(color: surfaceTokens.glassBorder),
         ),
       ),
+      // Menus, dropdowns and pickers follow the glass tokens so they match
+      // AppDialog / AppBottomSheet in every surface style. Menus have no blur
+      // behind them, so they use the strongest (most opaque) glass fill.
+      popupMenuTheme: PopupMenuThemeData(
+        color: surfaceTokens.glassFillStrong,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: density.radiusLgBorder,
+          side: BorderSide(color: surfaceTokens.glassBorder),
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(
+            surfaceTokens.glassFillStrong,
+          ),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: density.radiusLgBorder,
+              side: BorderSide(color: surfaceTokens.glassBorder),
+            ),
+          ),
+        ),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(
+            surfaceTokens.glassFillStrong,
+          ),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: density.radiusLgBorder,
+              side: BorderSide(color: surfaceTokens.glassBorder),
+            ),
+          ),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: surfaceTokens.dialogGlassFill,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: density.radiusXlBorder,
+          side: BorderSide(color: surfaceTokens.glassBorder),
+        ),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: surfaceTokens.dialogGlassFill,
+        shape: RoundedRectangleBorder(
+          borderRadius: density.radiusXlBorder,
+          side: BorderSide(color: surfaceTokens.glassBorder),
+        ),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         showDragHandle: false,
         backgroundColor: Colors.transparent,
@@ -403,13 +449,17 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Matches the glass toasts (fallback when no toast overlay exists).
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: density.radiusMdBorder),
-        backgroundColor: colorScheme.inverseSurface,
-        actionTextColor: colorScheme.inversePrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: density.radiusMdBorder,
+          side: BorderSide(color: surfaceTokens.glassBorder),
+        ),
+        backgroundColor: surfaceTokens.glassFillStrong,
+        actionTextColor: colorScheme.primary,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onInverseSurface,
+          color: colorScheme.onSurface,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(

@@ -1,6 +1,7 @@
 import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
+import 'package:business_manager/core/design_system/app_page_transitions.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
 import 'package:business_manager/core/theme/navigation_sidebar_cubit.dart';
 import 'package:business_manager/core/widgets/app_glass_backdrop.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,7 +47,7 @@ final class _StatefulTabCounterState extends State<_StatefulTabCounter> {
 void main() {
   group('AppCrossFadeIndexedStack', () {
     testWidgets(
-      'preserves child State across forward and backward tab switches',
+      'switches tabs instantly and preserves child State in both directions',
       (tester) async {
         int currentIndex = 0;
         late StateSetter setHostState;
@@ -76,16 +78,14 @@ void main() {
         await tester.pump();
         expect(find.text('Home: 1'), findsOneWidget);
 
-        // Switch forward 0 -> 2 (Stock painted above Home).
+        // Switch forward 0 -> 2: instant, no cross-fade frames.
         setHostState(() => currentIndex = 2);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 75));
-        // Mid-transition: both outgoing and incoming are onstage inside Stack.
-        expect(find.text('Home: 1'), findsOneWidget);
         expect(find.text('Stock: 0'), findsOneWidget);
-
-        await tester.pumpAndSettle();
-        expect(find.text('Stock: 0'), findsOneWidget);
+        expect(find.text('Home: 1'), findsNothing);
+        // Home is only hidden (Offstage), never unmounted.
+        expect(find.text('Home: 1', skipOffstage: false), findsOneWidget);
+        expect(tester.hasRunningAnimations, isFalse);
 
         // Mutate Stock state, then switch backward 2 -> 0 (Stock painted above Home).
         await tester.tap(find.text('Inc Stock'));
@@ -94,13 +94,9 @@ void main() {
 
         setHostState(() => currentIndex = 0);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 75));
-        expect(find.text('Home: 1'), findsOneWidget);
-        expect(find.text('Stock: 1'), findsOneWidget);
-
-        await tester.pumpAndSettle();
         // Home state remained intact (never unmounted or reparented).
         expect(find.text('Home: 1'), findsOneWidget);
+        expect(find.text('Stock: 1', skipOffstage: false), findsOneWidget);
       },
     );
 
@@ -187,20 +183,32 @@ void main() {
     );
 
     test(
-      'AppTheme disables transition snapshotting on Android and Desktop to prevent loading-frame blinks',
+      'AppTheme uses the fast non-snapshotting transition on Android and Desktop',
       () {
         for (final theme in [AppTheme.light(), AppTheme.dark()]) {
           final builders = theme.pageTransitionsTheme.builders;
-          final android =
-              builders[TargetPlatform.android]
-                  as PredictiveBackPageTransitionsBuilder;
-          final windows =
-              builders[TargetPlatform.windows]
-                  as FadeForwardsPageTransitionsBuilder;
-          expect(android.allowSnapshotting, isFalse);
-          expect(android.fallbackColor, theme.colorScheme.surface);
-          expect(windows.allowSnapshotting, isFalse);
-          expect(windows.backgroundColor, theme.colorScheme.surface);
+          for (final platform in [
+            TargetPlatform.android,
+            TargetPlatform.windows,
+            TargetPlatform.linux,
+          ]) {
+            final builder = builders[platform];
+            // AppPageTransitionsBuilder never snapshots the page, so there are
+            // no loading-frame blinks, and only the incoming page animates.
+            expect(builder, isA<AppPageTransitionsBuilder>());
+            expect(
+              builder!.transitionDuration,
+              const Duration(milliseconds: 260),
+            );
+            expect(
+              builder.reverseTransitionDuration,
+              const Duration(milliseconds: 200),
+            );
+          }
+          expect(
+            builders[TargetPlatform.iOS],
+            isA<CupertinoPageTransitionsBuilder>(),
+          );
         }
       },
     );

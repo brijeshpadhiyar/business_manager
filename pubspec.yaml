@@ -64,6 +64,7 @@ dependencies:
   google_sign_in: ^7.2.0
   connectivity_plus: ^7.3.2
   device_info_plus: ^13.3.0
+  http: ^1.6.0
   flutter_tts: ^4.2.5
   dropdown_search: ^8.1.0
   calendar_date_picker2: ^4.0.0
@@ -75,6 +76,8 @@ dependencies:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 
@@ -113,3 +116,11 @@ flutter:
     - family: StitchIcons
       fonts:
         - asset: assets/fonts/StitchIcons.ttf
+
+# flutter_tts 4.2.5 still applies the Kotlin Gradle Plugin on Android, which
+# Flutter warns about and will stop supporting. packages/flutter_tts is the
+# same release migrated to Built-in Kotlin. Remove this override when an
+# upstream release migrates.
+dependency_overrides:
+  flutter_tts:
+    path: packages/flutter_tts

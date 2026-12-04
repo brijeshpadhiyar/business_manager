@@ -1,8 +1,10 @@
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/widgets/app_icon_pop.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:business_manager/core/widgets/app_loader.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, destructive, text }
@@ -41,6 +43,12 @@ final class AppButton extends StatelessWidget {
     final d = context.density;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveOnPressed = isLoading ? null : onPressed;
+    // Secondary and outlined buttons become Liquid Glass; primary and
+    // destructive stay solid colour, like iOS "prominent" glass buttons.
+    final liquid =
+        (variant == AppButtonVariant.secondary ||
+            variant == AppButtonVariant.outlined) &&
+        AppLiquidGlass.controlUsesGlass(context);
 
     final Widget leadingWidget;
     if (isLoading) {
@@ -92,17 +100,14 @@ final class AppButton extends StatelessWidget {
       ],
     );
 
-    final minSize = Size(
-      isExpanded ? double.infinity : 0,
-      d.buttonHeight,
-    );
+    final minSize = Size(isExpanded ? double.infinity : 0, d.buttonHeight);
     final shape = RoundedRectangleBorder(borderRadius: d.radiusMdBorder);
     final padding = d.buttonPadding;
     final tapTarget = d.isCompact
         ? MaterialTapTargetSize.shrinkWrap
         : MaterialTapTargetSize.padded;
 
-    final button = switch (variant) {
+    Widget button = switch (variant) {
       AppButtonVariant.primary => FilledButton(
         onPressed: effectiveOnPressed,
         style: FilledButton.styleFrom(
@@ -122,11 +127,15 @@ final class AppButton extends StatelessWidget {
           padding: padding,
           shape: RoundedRectangleBorder(
             borderRadius: d.radiusMdBorder,
-            side: BorderSide(color: tokens.glassBorder, width: 0.9),
+            side: liquid
+                ? BorderSide.none
+                : BorderSide(color: tokens.glassBorder, width: 0.9),
           ),
-          backgroundColor: colorScheme.secondaryContainer.withValues(
-            alpha: isDark ? 0.72 : 0.82,
-          ),
+          backgroundColor: liquid
+              ? Colors.transparent
+              : colorScheme.secondaryContainer.withValues(
+                  alpha: isDark ? 0.72 : 0.82,
+                ),
           tapTargetSize: tapTarget,
         ),
         child: content,
@@ -136,9 +145,11 @@ final class AppButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: minSize,
           padding: padding,
-          backgroundColor: tokens.glassFill,
+          backgroundColor: liquid ? Colors.transparent : tokens.glassFill,
           shape: shape,
-          side: BorderSide(color: Theme.of(context).colorScheme.outline),
+          side: liquid
+              ? BorderSide.none
+              : BorderSide(color: Theme.of(context).colorScheme.outline),
           foregroundColor: foregroundColor,
           tapTargetSize: tapTarget,
         ),
@@ -168,6 +179,21 @@ final class AppButton extends StatelessWidget {
         child: content,
       ),
     };
+
+    if (liquid) {
+      button = AppLiquidGlass(
+        role: AppLiquidGlassRole.control,
+        borderRadius: d.radiusMdBorder.topLeft.x,
+        fill: variant == AppButtonVariant.secondary
+            ? colorScheme.secondaryContainer.withValues(
+                alpha: isDark ? 0.72 : 0.82,
+              )
+            : tokens.glassFill,
+        glow: true,
+        stretch: true,
+        child: button,
+      );
+    }
 
     return AppIconPopHost(
       enabled: effectiveOnPressed != null,

@@ -4431,11 +4431,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Translucent frosted chrome & focal cards with smooth 120Hz lists';
 
   @override
-  String get appearanceSurfaceLiquidAurora => 'Liquid Aurora Glass';
+  String get appearanceSurfaceLiquidAurora => 'Liquid Glass';
 
   @override
   String get appearanceSurfaceLiquidAuroraDesc =>
-      'Subtle single-hue ambient wash & frosted crystal surfaces';
+      'iOS-style glass that bends light at its edges. Full effect on iPhone, Android and Mac; a close lookalike on Windows and web';
 
   @override
   String get appearanceSurfaceClassicSolid => 'Classic Solid';
@@ -4443,6 +4443,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appearanceSurfaceClassicSolidDesc =>
       'High-contrast opaque cards with soft elevation';
+
+  @override
+  String get appearanceGlassQualityTitle => 'Glass quality';
+
+  @override
+  String get appearanceGlassQualityAuto => 'Auto (recommended)';
+
+  @override
+  String get appearanceGlassQualityAutoDesc =>
+      'Picks the best level for this device, and lowers it if scrolling starts to stutter';
+
+  @override
+  String get appearanceGlassQualityHigh => 'High';
+
+  @override
+  String get appearanceGlassQualityHighDesc =>
+      'Full blur and Liquid Glass on cards, bars and buttons. Best on fast phones';
+
+  @override
+  String get appearanceGlassQualityBalanced => 'Balanced';
+
+  @override
+  String get appearanceGlassQualityBalancedDesc =>
+      'Lighter blur on bars only. Smooth on most phones';
+
+  @override
+  String get appearanceGlassQualityPerformance => 'Performance';
+
+  @override
+  String get appearanceGlassQualityPerformanceDesc =>
+      'Glass look without blur. Smoothest scrolling and longest battery';
+
+  @override
+  String appearanceGlassQualityAutoNow(String level) {
+    return 'Now using: $level';
+  }
 
   @override
   String get appearanceColorPresetTitle => 'Color Theme';
@@ -5564,4 +5600,365 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessUpiHint => 'e.g. name@bank';
+
+  @override
+  String get smartBriefingHeading => 'Today\'s Smart Briefing';
+
+  @override
+  String get smartBriefingAllClear => 'All operations look on track today.';
+
+  @override
+  String smartPaceAhead(String percent) {
+    return '+$percent% vs 7-day average';
+  }
+
+  @override
+  String smartPaceBehind(String percent) {
+    return '-$percent% vs 7-day average';
+  }
+
+  @override
+  String smartBriefOverdueIssues(int count, int qty) {
+    return '$count overdue issues ($qty pcs) pending 3+ days';
+  }
+
+  @override
+  String smartBriefPendingQc(int count) {
+    return '$count pcs waiting in QC inspection queue';
+  }
+
+  @override
+  String smartBriefCashShortfall(String amount) {
+    return 'Cash + Bank is short by $amount vs worker payables';
+  }
+
+  @override
+  String smartBriefWorkerPayables(String amount) {
+    return '$amount worker payable due for settlement';
+  }
+
+  @override
+  String smartBriefPartyReceivable(String amount) {
+    return '$amount buyer receivables pending collection';
+  }
+
+  @override
+  String smartBriefDamagedBacklog(int count) {
+    return '$count damaged pcs awaiting repair or salvage';
+  }
+
+  @override
+  String smartBriefReadyDispatch(int count) {
+    return '$count good pcs in-house ready for dispatch';
+  }
+
+  @override
+  String smartBriefUnpaidBills(String amount) {
+    return '$amount unpaid workshop expense bills';
+  }
+
+  @override
+  String get uxSearchShortcuts => 'Smart Shortcuts';
+
+  @override
+  String get uxSearchParties => 'Parties';
+
+  @override
+  String get uxSearchColours => 'Designs & Colours';
+
+  @override
+  String get smartIntentIssue => 'Open Stock Issue';
+
+  @override
+  String get smartIntentReceive => 'Receive Worker Return';
+
+  @override
+  String get smartIntentPayment => 'Record Worker Payment';
+
+  @override
+  String get smartIntentQc => 'Open QC Inspection Queue';
+
+  @override
+  String get smartIntentDispatch => 'Create Dispatch Challan';
+
+  @override
+  String get smartIntentExpense => 'Record Workshop Expense';
+
+  @override
+  String get smartIntentParties => 'Open Parties & Khata';
+
+  @override
+  String get smartIntentCashbook => 'Open Cashbook';
+
+  @override
+  String get smartIntentReports => 'Open Business Reports';
+
+  @override
+  String get smartIntentSync => 'Open Cloud Sync Center';
+
+  @override
+  String get smartIntentBackup => 'Open Backup & Restore';
+
+  @override
+  String get smartIntentAskAi => 'Ask StitchFlow AI Copilot';
+
+  @override
+  String get smartWorkerRecommendedBadge => 'Recommended';
+
+  @override
+  String get smartRepeatLastIssueAction => 'Repeat last issue';
+
+  @override
+  String get smartReasonActiveRate => 'Active rate';
+
+  @override
+  String get smartReasonLightLoad => 'Light load';
+
+  @override
+  String get smartReasonHighQuality => 'High quality';
+
+  @override
+  String get smartReasonLastUsed => 'Last used';
+
+  @override
+  String get smartSettlementAnomalyTitle =>
+      'High damaged / shortage ratio detected';
+
+  @override
+  String smartSettlementAnomalyBody(String percent) {
+    return '$percent% of this return is damaged, lost, or short. Please verify counts before saving.';
+  }
+
+  @override
+  String get smartFilterOverdueOnly => 'Overdue 3+ days';
+
+  @override
+  String smartRecoverableValueLabel(String amount) {
+    return 'Est. recoverable value: $amount';
+  }
+
+  @override
+  String get smartApplyCommonRouteAction => 'Suggest common sequence';
+
+  @override
+  String get smartCommonRouteApplied =>
+      'Ordered processes using your workshop\'s most common sequence.';
+
+  @override
+  String smartStageStalledBadge(int days) {
+    return 'Stalled ${days}d';
+  }
+
+  @override
+  String get smartQcRiskSortedHint => 'Sorted by oldest wait time first.';
+
+  @override
+  String get smartCloneLotAction => 'Copy structure from lot';
+
+  @override
+  String get smartSuggestLotNumberAction => 'Suggest next #';
+
+  @override
+  String get smartLotReadyToArchiveHint =>
+      'All stock settled & dispatched — ready to archive.';
+
+  @override
+  String get smartSlowMovingStockBadge => 'Idle stock';
+
+  @override
+  String get smartProcessLowWorkersWarning =>
+      'High pending stock with fewer than 2 active workers';
+
+  @override
+  String get smartWorkerScorecardHeading => 'Smart Performance Scorecard';
+
+  @override
+  String get smartWorkerQualityLabel => 'Good quality rate';
+
+  @override
+  String smartWorkerMissingRatesLabel(int count) {
+    return '$count assigned processes missing rate';
+  }
+
+  @override
+  String smartRateBenchmarkHint(String min, String median, String max) {
+    return 'Process rate range: $min – $max (median $median)';
+  }
+
+  @override
+  String get smartRateOutlierWarning =>
+      'Entered rate is far outside this process\'s typical range. Please verify.';
+
+  @override
+  String smartLastQuotedRateHint(String rate) {
+    return 'Last rate billed to this party: $rate';
+  }
+
+  @override
+  String get smartCollectionFollowUpBadge => 'Follow up';
+
+  @override
+  String get smartCollectionUrgentBadge => 'Urgent due';
+
+  @override
+  String smartCollectionAgeDays(int days) {
+    return '${days}d since last receipt';
+  }
+
+  @override
+  String get smartMarginNegativeWarning =>
+      'Lot costs currently exceed dispatched sales (loss).';
+
+  @override
+  String smartMarginThinWarning(String percent) {
+    return 'Thin net margin ($percent%). Review labour & direct costs.';
+  }
+
+  @override
+  String get smartPayrollPlannerHeading => 'Smart Settlement Planner';
+
+  @override
+  String get smartPayrollLiquidityOk => 'Cash + Bank covers all worker dues.';
+
+  @override
+  String smartPayrollLiquidityShort(String amount) {
+    return 'Cash + Bank is short by $amount for full settlement.';
+  }
+
+  @override
+  String smartAdvanceCreditOffsetHint(String amount) {
+    return 'Holds $amount advance credit';
+  }
+
+  @override
+  String get smartAmountHalfChip => '50%';
+
+  @override
+  String get smartAmountFullDueChip => 'Full Due';
+
+  @override
+  String smartAdvanceCreditAlreadyWarning(String amount) {
+    return 'Worker already holds $amount advance credit.';
+  }
+
+  @override
+  String get smartExpenseSuggestedBadge => 'Auto-suggested';
+
+  @override
+  String smartRecurringExpenseReminder(String category) {
+    return 'Monthly reminder: no recent entry for $category';
+  }
+
+  @override
+  String get smartExecutiveInsightsHeading => 'Smart Executive Insights';
+
+  @override
+  String get notifDefectSpikeTitle => 'Workshop Defect Spike';
+
+  @override
+  String get notifDefectSpikeBody =>
+      'Recent returns show higher than usual damaged or lost pieces.';
+
+  @override
+  String get notifCashLowTitle => 'Cash & Bank Liquidity Alert';
+
+  @override
+  String get notifCashLowBody =>
+      'Worker payables exceed current Cash + Bank balances.';
+
+  @override
+  String get notifStaleSyncTitle => 'Unsynced Offline Changes';
+
+  @override
+  String get notifStaleSyncBody =>
+      'Some local changes have been waiting to sync for 48+ hours.';
+
+  @override
+  String get smartSyncAgedWarning =>
+      'Offline edits have waited 48+ hours — sync when online.';
+
+  @override
+  String smartBackupStaleWarning(int days) {
+    return 'Last backup was $days days ago. Export a fresh backup soon.';
+  }
+
+  @override
+  String get smartSecurityPinNudge =>
+      'Tip: Enable App Lock PIN to protect financial and cloud data.';
+
+  @override
+  String get aiCopilotTitle => 'Ask StitchFlow AI';
+
+  @override
+  String get aiCopilotAskButton => 'Ask AI';
+
+  @override
+  String get aiCopilotInputHint =>
+      'Ask about dues, bottlenecks, or type an action...';
+
+  @override
+  String get aiCopilotSendTooltip => 'Send question';
+
+  @override
+  String get aiCopilotOfflineNotice =>
+      'Offline mode: answering from local workshop data.';
+
+  @override
+  String get aiCopilotMissingKeyNotice =>
+      'Add your Gemini API key in Settings for AI answers. Showing local smart summary.';
+
+  @override
+  String get aiCopilotOpenSettingsAction => 'AI Settings';
+
+  @override
+  String get aiCopilotSpeakReplyTooltip => 'Read aloud';
+
+  @override
+  String get aiCopilotOpenActionLabel => 'Open suggested screen';
+
+  @override
+  String get aiCopilotPromptBottlenecks => 'Where are today\'s bottlenecks?';
+
+  @override
+  String get aiCopilotPromptPayables => 'Who needs payment this week?';
+
+  @override
+  String get aiCopilotPromptReceivables => 'Which buyers owe money?';
+
+  @override
+  String get aiCopilotPromptTodaySummary =>
+      'Summarize today\'s workshop status';
+
+  @override
+  String get aiSettingsTitle => 'AI Copilot (Gemini)';
+
+  @override
+  String get aiSettingsApiKeyLabel => 'Gemini API Key';
+
+  @override
+  String get aiSettingsApiKeyHint =>
+      'Paste your Gemini API key (stored securely on device)';
+
+  @override
+  String get aiSettingsSaveKeyAction => 'Save Key';
+
+  @override
+  String get aiSettingsClearKeyAction => 'Remove Key';
+
+  @override
+  String get aiSettingsKeySavedBadge => 'API key saved securely';
+
+  @override
+  String get aiSettingsKeyNotSetBadge =>
+      'No API key set (offline smart mode active)';
+
+  @override
+  String get aiSettingsAutoSpeakLabel => 'Auto-speak AI replies';
+
+  @override
+  String get aiSettingsPrivacySummaryTitle => 'Privacy & Role Protection';
+
+  @override
+  String get aiSettingsPrivacySummaryBody =>
+      'Only aggregated workshop totals allowed for your role are sent to Gemini. Phone numbers, bank references, and raw records are never shared.';
 }

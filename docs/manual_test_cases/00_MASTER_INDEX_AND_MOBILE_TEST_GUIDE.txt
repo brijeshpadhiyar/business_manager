@@ -96,6 +96,12 @@ status per case.
       What works in DB/Migration/Sync/Backup/RBAC vs what has NO UI yet,
       plus active compile blockers detected in current working tree.
 
+12_HYBRID_SMARTNESS_AND_AI_COPILOT.txt
+   -> Offline deterministic Smartness (Dashboard Briefing, Smart Search Intents,
+      Habit Memory, Smart Issue Ranking, Routing Advisor, Worker Scorecard,
+      Party Insights, Payroll Planner, Cashbook Runway, Smart Alerts) and
+      optional bilingual Gemini AI Copilot + TTS voice & RBAC sanitization.
+
 --------------------------------------------------------------------------------
 3. MOBILE DEVICE PRE-TEST SETUP CHECKLIST
 --------------------------------------------------------------------------------

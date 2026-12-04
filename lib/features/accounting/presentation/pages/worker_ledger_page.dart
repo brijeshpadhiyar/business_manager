@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/utils/app_memo.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -315,7 +316,7 @@ final class _WorkerLedgerViewState extends State<_WorkerLedgerView> {
                           label: l10n.accountingRecordPaymentAction,
                           icon: AppIcons.payment,
                           onPressed: () async {
-                            final saved = await context.push<bool>(
+                            final saved = await pushThenSettle<bool>(context, 
                               RoutePaths.paymentCreate(workerId: workerId),
                             );
                             if (saved == true && context.mounted) {
@@ -328,7 +329,7 @@ final class _WorkerLedgerViewState extends State<_WorkerLedgerView> {
                           icon: AppIcons.adjustment,
                           variant: AppButtonVariant.secondary,
                           onPressed: () async {
-                            final saved = await context.push<bool>(
+                            final saved = await pushThenSettle<bool>(context, 
                               RoutePaths.workerAdjustmentCreate(workerId),
                             );
                             if (saved == true && context.mounted) {

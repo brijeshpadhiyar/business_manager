@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/validation/validation_localizer.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -67,7 +68,7 @@ final class _StockLabourSettingsPageState
   void _openWorkStages() => context.go(RoutePaths.processes);
 
   Future<void> _openEditProcess(ProcessEntity proc) async {
-    await context.push<bool>(RoutePaths.processEdit(proc.id));
+    await pushThenSettle<bool>(context, RoutePaths.processEdit(proc.id));
     if (mounted) {
       await _load(showSkeleton: false);
     }

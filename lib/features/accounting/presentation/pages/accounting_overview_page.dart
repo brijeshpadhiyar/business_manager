@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/localization/domain_label_localizer.dart';
@@ -6,14 +7,15 @@ import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
+import 'package:business_manager/features/accounting/domain/calculators/smart_payroll_planner.dart';
 import 'package:business_manager/features/accounting/domain/entities/accounting_entities.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
 import 'package:business_manager/features/accounting/domain/repositories/accounting_repository.dart';
 import 'package:business_manager/features/accounting/presentation/bloc/accounting_overview_cubit.dart';
+import 'package:business_manager/features/cashbook/domain/repositories/cashbook_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -41,6 +43,28 @@ final class _AccountingOverviewViewState
     extends State<_AccountingOverviewView> {
   int _tab = 0;
   final _searchCtrl = TextEditingController();
+  int? _cashBalancePaise;
+  int? _bankBalancePaise;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLiquidity();
+  }
+
+  Future<void> _loadLiquidity() async {
+    if (!getIt.isRegistered<CashbookRepository>()) return;
+    try {
+      final summary = await getIt<CashbookRepository>().getCashbookSummary();
+      if (!mounted) return;
+      setState(() {
+        _cashBalancePaise = summary.currentCashBalancePaise;
+        _bankBalancePaise = summary.currentBankBalancePaise;
+      });
+    } catch (_) {
+      // Optional liquidity preview; ignore errors cleanly.
+    }
+  }
 
   @override
   void dispose() {
@@ -49,7 +73,7 @@ final class _AccountingOverviewViewState
   }
 
   Future<void> _openRecordPayment({String? workerId}) async {
-    final saved = await context.push<bool>(
+    final saved = await pushThenSettle<bool>(context, 
       RoutePaths.paymentCreate(workerId: workerId),
     );
     if (saved == true && mounted) {
@@ -58,7 +82,7 @@ final class _AccountingOverviewViewState
   }
 
   Future<void> _openWorkerLedger(String workerId) async {
-    await context.push(RoutePaths.workerLedger(workerId));
+    await pushThenSettle(context, RoutePaths.workerLedger(workerId));
     if (mounted) {
       await context.read<AccountingOverviewCubit>().load();
     }
@@ -211,6 +235,82 @@ final class _AccountingOverviewViewState
                       l10n.accountingAdvanceNote,
                       variant: AppTextVariant.bodySmall,
                     ),
+                    if (_tab == 0 && totalOutstanding > 0) ...[
+                      Builder(
+                        builder: (context) {
+                          final plan = const SmartPayrollPlanner().buildPlan(
+                            workers: state.workerSummaries,
+                            cashBalancePaise: _cashBalancePaise ?? 0,
+                            bankBalancePaise: _bankBalancePaise ?? 0,
+                          );
+                          final hasLiquidityInfo =
+                              _cashBalancePaise != null &&
+                              _bankBalancePaise != null;
+                          return AppCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      AppIcons.spotlight,
+                                      size: d.iconSm,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    ),
+                                    const AppGap.hXs(),
+                                    Expanded(
+                                      child: AppText(
+                                        l10n.smartPayrollPlannerHeading,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (hasLiquidityInfo) ...[
+                                  const AppGap.xs(),
+                                  AppStatusBadge(
+                                    label: plan.hasLiquidityShortfall
+                                        ? l10n.smartPayrollLiquidityShort(
+                                            MoneyFormatter.formatPaise(
+                                              plan.shortfallPaise,
+                                            ),
+                                          )
+                                        : l10n.smartPayrollLiquidityOk,
+                                    tone: plan.hasLiquidityShortfall
+                                        ? AppStatusTone.pending
+                                        : AppStatusTone.good,
+                                    icon: plan.hasLiquidityShortfall
+                                        ? AppIcons.warning
+                                        : AppIcons.successOutline,
+                                  ),
+                                ],
+                                if (plan.dueWorkers.isNotEmpty) ...[
+                                  const AppGap.xs(),
+                                  Wrap(
+                                    spacing: AppSpacing.xs,
+                                    runSpacing: AppSpacing.xs,
+                                    children: [
+                                      for (final item in plan.dueWorkers.take(3))
+                                        AppChip.action(
+                                          icon: AppIcons.payment,
+                                          label:
+                                              '${item.worker.workerName} (${MoneyFormatter.formatPaise(item.recommendedPayPaise)})',
+                                          onPressed: () => _openRecordPayment(
+                                            workerId: item.worker.workerId,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      const AppGap.sm(),
+                    ],
                     if (_tab == 0) ...[
                       const AppGap.md(),
                       AppSearchField(

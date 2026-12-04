@@ -36,6 +36,12 @@ import 'package:business_manager/features/accounting/presentation/bloc/accountin
     as _i1023;
 import 'package:business_manager/features/accounting/presentation/bloc/worker_ledger_cubit.dart'
     as _i711;
+import 'package:business_manager/features/ai_assistant/data/repositories/ai_assistant_repository_impl.dart'
+    as _i30;
+import 'package:business_manager/features/ai_assistant/domain/repositories/ai_assistant_repository.dart'
+    as _i648;
+import 'package:business_manager/features/ai_assistant/presentation/bloc/ai_copilot_cubit.dart'
+    as _i241;
 import 'package:business_manager/features/auth/data/repositories/supabase_auth_repository.dart'
     as _i475;
 import 'package:business_manager/features/auth/data/repositories/supabase_team_repository.dart'
@@ -575,6 +581,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i656.IdGenerator>(),
       ),
     );
+    gh.lazySingleton<_i648.AiAssistantRepository>(
+      () => _i30.AiAssistantRepositoryImpl(
+        gh<_i516.AppConfig>(),
+        gh<_i460.SharedPreferences>(),
+        gh<_i617.ReportsRepository>(),
+      ),
+    );
     gh.factory<_i507.ReportsCubit>(
       () => _i507.ReportsCubit(
         gh<_i617.ReportsRepository>(),
@@ -604,6 +617,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i837.NotificationSettingsRepository>(),
         gh<_i105.LocalNotificationService>(),
         gh<_i754.NotificationRefreshCoordinator>(),
+      ),
+    );
+    gh.factory<_i241.AiCopilotCubit>(
+      () => _i241.AiCopilotCubit(
+        gh<_i648.AiAssistantRepository>(),
+        gh<_i398.GuideVoiceService>(),
+        gh<_i656.IdGenerator>(),
       ),
     );
     return this;

@@ -49,6 +49,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Flutter GPU: needed by liquid_glass_renderer for real Liquid Glass
+             refraction (it falls back to FakeGlass without it). -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableFlutterGPU"
+            android:value="true" />
 
         <!-- Local Android scheduled notification receivers (100% offline, no exact alarms) -->
         <receiver

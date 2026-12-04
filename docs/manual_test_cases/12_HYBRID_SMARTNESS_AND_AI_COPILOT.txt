@@ -1,0 +1,121 @@
+================================================================================
+FILE 12: HYBRID SMARTNESS (OFFLINE CORE) & OPTIONAL GEMINI AI COPILOT
+================================================================================
+Purpose         : End-to-end mobile QA checklist for all deterministic offline
+                  smart features across StitchFlow modules plus the optional
+                  bilingual (English / Gujarati) Gemini AI Copilot & TTS voice.
+================================================================================
+
+================================================================================
+SECTION A — MORNING BRIEFING, SMART SEARCH & HABIT MEMORY (100% OFFLINE)
+================================================================================
+
+[ ] TC-SM-01: Role-Aware "Today's Smart Briefing" on Dashboard
+    - Turn airplane mode ON (offline). Seed overdue worker issues (> threshold),
+      pending QC pieces, worker payables, party receivables, and unpaid bills.
+    - Open Dashboard as Owner, Supervisor, Worker, and Viewer.
+    - Expected:
+      1) Owner sees prioritized alerts (overdue issues, pending QC, cash
+         shortfall, worker payables, party receivables, unpaid bills) + 7-day
+         pace trend delta badge when history is available.
+      2) Production/QC roles do NOT see owner-restricted financial figures
+         (worker payables, party receivables, cash shortfall).
+      3) Tapping any briefing row jumps directly to the matching module.
+      Notes: _________________________________________________________________
+
+[ ] TC-SM-02: Bilingual Global Search Intent Shortcuts (EN / GU / Transliterated)
+    - Open Global Search (`Ctrl+K` or Search icon).
+    - Type natural-language queries:
+      * "issue" / "aap" / "ઇશ્યૂ" -> surfaces "Issue Stock" shortcut.
+      * "return" / "jama" / "પરત" -> surfaces "Receive Return" shortcut.
+      * "pay" / "pagaar" / "ચુકવ" -> surfaces "Record Payment" shortcut.
+      * "qc" / "inspect" / "તપાસ" -> surfaces "QC Queue" shortcut.
+      * "dispatch" / "gst" / "ડિસ્પેચ" -> surfaces "New Dispatch" shortcut.
+      * "ask ai" / "copilot" -> opens AI Copilot bottom sheet directly.
+    - Expected: Smart Shortcuts render at the top of search results immediately
+      and navigate cleanly on tap without internet access.
+      Notes: _________________________________________________________________
+
+[ ] TC-SM-03: Form Habit Memory ("Repeat Last Issue" & Process/Worker Pairs)
+    - Complete a Stock Issue (e.g., Lot LOT-101 Red -> Stitching -> Ramesh Bhai).
+    - Re-open Stock Issue screen while that colour still has available stock.
+    - Expected: "Repeat Last Issue" button/shortcut appears and pre-selects
+      that colour, process, and worker in one tap when tapped.
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION B — PRODUCTION, WORKERS, PAYROLL & FINANCE SMART INSIGHTS
+================================================================================
+
+[ ] TC-SM-04: Stock Issue Smart Worker Ranking
+    - On Stock Issue Step 2, select a process with 2+ assigned workers having
+      different historical completion/damage rates or configured piece rates.
+    - Expected: Highest-scoring worker is ranked first and tagged with the
+      green "Smart Recommended" badge (`smartWorkerRecommendedBadge`).
+      Notes: _________________________________________________________________
+
+[ ] TC-SM-05: Process Routing Advisor, Worker Scorecard & Lot Anomaly Alerts
+    - Open Process Routing / Handover, Worker Detail, and Lot Detail pages.
+    - Expected:
+      1) Routing suggests the logical next uncompleted stage along the chain.
+      2) Worker Detail displays deterministic Worker Scorecard metrics
+         (quality/completion score & pending aging).
+      3) Lot Detail highlights stalled/imbalanced colour or loss anomalies.
+      Notes: _________________________________________________________________
+
+[ ] TC-SM-06: Party Insights, Smart Payroll Planner & Cashbook Runway Forecast
+    - Open Party Detail, Worker Payments / Payroll, and Cashbook.
+    - Expected:
+      1) Party Detail shows collection follow-up / overdue balance nudges.
+      2) Payroll Planner computes suggested payable settlement amounts per
+         worker without exceeding configured caps/advances.
+      3) Cashbook surfaces cash+bank runway / shortfall warning when scheduled
+         obligations or unpaid bills exceed liquid balance.
+      Notes: _________________________________________________________________
+
+[ ] TC-SM-07: Smart Offline Notification Categories
+    - Trigger / preview local notifications in Settings -> Notifications.
+    - Verify the 4 smart alert categories (`party_receivable`, `defect_spike`,
+      `cash_low`, `stale_sync`) respect user thresholds and RBAC roles cleanly.
+      Notes: _________________________________________________________________
+
+================================================================================
+SECTION C — OPTIONAL GEMINI AI COPILOT (`gemini-2.5-flash`) & TTS VOICE
+================================================================================
+
+[ ] TC-AI-01: Unconfigured State & Secure API Key Lifecycle
+    - Open AI Copilot from Dashboard / Search BEFORE entering an API key.
+    - Expected:
+      1) Shows "No API key set" notice + "Open AI Settings" CTA button.
+      2) Tapping "Open AI Settings" navigates to AI Assistant Settings.
+      3) Enter a Gemini API key -> Save -> badge updates to masked key
+         (`••••XXXX`), stored in `flutter_secure_storage` (never plain prefs).
+      4) Tap Clear Key -> returns to "No API key set" badge.
+      Notes: _________________________________________________________________
+
+[ ] TC-AI-02: Bilingual Q&A, Offline Fallback & Actionable Route Chips
+    - With valid API key and internet ON: ask "How much stock is pending QC?"
+      in English, then switch app locale to Gujarati and ask in Gujarati.
+    - Turn internet OFF and submit a starter prompt again.
+    - Expected:
+      1) Online: responds concisely in the active app language using ONLY the
+         role-sanitized workshop totals JSON, and attaches a permitted
+         "Open ..." action button when an intent matches.
+      2) Offline: falls back gracefully (`offline` badge + deterministic answer)
+         with zero crash or timeout hang.
+      Notes: _________________________________________________________________
+
+[ ] TC-AI-03: Text-to-Speech (TTS) Voice Narration & Auto-Speak
+    - Tap the Speaker icon on any AI reply; also toggle "Auto-speak replies"
+      in AI Assistant Settings and submit a new prompt.
+    - Expected: Reads reply aloud in `en-IN` or `gu-IN` depending on locale,
+      without crashing if the optional Gujarati voice pack is absent.
+      Notes: _________________________________________________________________
+
+[ ] TC-AI-04: RBAC Data Privacy Sanitization (Worker / Viewer Roles)
+    - Switch/sign in as Worker or Viewer (roles lacking Accounting, Parties,
+      and Cashbook view permissions) and ask AI Copilot about cash/payables.
+    - Expected: `RbacContextSanitizer` omits `worker_payable_rupees`,
+      `party_receivable_rupees`, `cash_plus_bank_rupees`, and `unpaid_bills_rupees`
+      and omits phone numbers/UPI/bank account strings for ALL roles.
+      Notes: _________________________________________________________________

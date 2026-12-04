@@ -1,3 +1,4 @@
+import 'package:business_manager/core/router/route_settle.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/di/injection.dart';
@@ -9,12 +10,12 @@ import 'package:business_manager/core/validation/validation_localizer.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/parties/domain/calculators/party_smart_insights_calculator.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/presentation/bloc/party_detail_cubit.dart';
 import 'package:business_manager/features/slips/presentation/slip_builder_helper.dart';
 import 'package:business_manager/features/slips/presentation/widgets/slip_share_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// `/parties/:id` — Party Khata, Dispatch Challans, Returns & Receipts hub.
@@ -118,7 +119,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                 icon: AppIcons.edit,
                 tooltip: l10n.partyEditAction,
                 onPressed: () async {
-                  await context.push(RoutePaths.partyEdit(widget.partyId));
+                  await pushThenSettle(context, RoutePaths.partyEdit(widget.partyId));
                   if (context.mounted) cubit.loadParty(widget.partyId);
                 },
               ),
@@ -180,6 +181,49 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                         ),
                       ],
                     ),
+                    Builder(
+                      builder: (context) {
+                        final advice = const PartySmartInsightsCalculator()
+                            .evaluatePartyCollection(
+                              summary: detail.summary,
+                              ledger: detail.entries,
+                              nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+                            );
+                        if (advice.priority == PartyCollectionPriority.settled ||
+                            advice.priority == PartyCollectionPriority.normal) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              AppStatusBadge(
+                                label:
+                                    advice.priority ==
+                                        PartyCollectionPriority.urgent
+                                    ? l10n.smartCollectionUrgentBadge
+                                    : l10n.smartCollectionFollowUpBadge,
+                                tone:
+                                    advice.priority ==
+                                        PartyCollectionPriority.urgent
+                                    ? AppStatusTone.damaged
+                                    : AppStatusTone.pending,
+                                icon: AppIcons.warning,
+                              ),
+                              if (advice.daysSinceLastReceipt != null)
+                                AppStatusBadge(
+                                  label: l10n.smartCollectionAgeDays(
+                                    advice.daysSinceLastReceipt!,
+                                  ),
+                                  tone: AppStatusTone.info,
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     const AppGap.md(),
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -192,7 +236,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                             label: l10n.partyPaymentNewAction,
                             icon: AppIcons.payment,
                             onPressed: () async {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.partyPayment(widget.partyId),
                               );
                               if (context.mounted) {
@@ -206,7 +250,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                               icon: AppIcons.dispatch,
                               variant: AppButtonVariant.secondary,
                               onPressed: () async {
-                                await context.push(
+                                await pushThenSettle(context, 
                                   RoutePaths.dispatchCreate(
                                     partyId: widget.partyId,
                                   ),
@@ -222,7 +266,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                               label: l10n.dispatchNewAction,
                               icon: AppIcons.dispatch,
                               onPressed: () async {
-                                await context.push(
+                                await pushThenSettle(context, 
                                   RoutePaths.dispatchCreate(
                                     partyId: widget.partyId,
                                   ),
@@ -238,7 +282,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                               icon: AppIcons.payment,
                               variant: AppButtonVariant.secondary,
                               onPressed: () async {
-                                await context.push(
+                                await pushThenSettle(context, 
                                   RoutePaths.partyPayment(widget.partyId),
                                 );
                                 if (context.mounted) {
@@ -269,7 +313,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                           ],
                           onSelected: (id) async {
                             if (id == 'return') {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.partyReturn(widget.partyId),
                               );
                               if (context.mounted) {
@@ -283,7 +327,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
                               if (!context.mounted) return;
                               await SlipShareSheet.show(context, slip);
                             } else if (id == 'edit') {
-                              await context.push(
+                              await pushThenSettle(context, 
                                 RoutePaths.partyEdit(widget.partyId),
                               );
                               if (context.mounted) {
@@ -437,7 +481,7 @@ final class _PartyDetailViewState extends State<_PartyDetailView> {
           for (final c in visible) ...[
             AppCard.listItem(
               onTap: () async {
-                await context.push(RoutePaths.dispatchDetail(c.challan.id));
+                await pushThenSettle(context, RoutePaths.dispatchDetail(c.challan.id));
                 if (context.mounted) cubit.loadParty(widget.partyId);
               },
               child: AppActionRow(

@@ -27,7 +27,7 @@ final class AppCard extends StatelessWidget {
     this.enablePressScale = false,
     this.backdropKey,
     this.semanticLabel,
-  });
+  }) : _isListItem = false;
 
   /// High-refresh-rate lightweight frosted glass card optimized for dense
   /// scrolling lists and nested card grids (zero per-row `BackdropFilter`
@@ -47,7 +47,8 @@ final class AppCard extends StatelessWidget {
        glassStyle = AppGlassStyle.lightweight,
        blurSigma = 0,
        enablePressScale = false,
-       backdropKey = null;
+       backdropKey = null,
+       _isListItem = true;
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -63,6 +64,10 @@ final class AppCard extends StatelessWidget {
   final bool enablePressScale;
   final BackdropKey? backdropKey;
   final String? semanticLabel;
+
+  /// List rows get their own repaint layer (scrolling moves cached pixels
+  /// instead of repainting each row) and never draw a Liquid Glass shape.
+  final bool _isListItem;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +88,8 @@ final class AppCard extends StatelessWidget {
         onTap: onTap,
         enablePressScale: enablePressScale,
         backdropKey: backdropKey,
+        isolateRepaintBoundary: _isListItem,
+        allowLiquidShape: !_isListItem,
         child: child,
       );
       if (semanticLabel != null || onTap != null) {
