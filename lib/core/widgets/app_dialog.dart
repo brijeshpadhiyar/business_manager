@@ -169,7 +169,7 @@ final class AppDialog extends StatelessWidget {
         ),
         child: RepaintBoundary(
           child: AppChromeGlass(
-            shadows: AppShadows.of(context).xl,
+            shadows: AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle),
             role: AppLiquidGlassRole.overlay,
             fill: tokens.dialogGlassFill,
             border: Border.all(color: tokens.glassBorder, width: 1.2),

@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_shadows.dart';
@@ -121,7 +122,13 @@ final class AppCard extends StatelessWidget {
           color: borderColor ?? colorScheme.outlineVariant,
           width: 1,
         ),
-        boxShadow: elevated ? AppShadows.of(context).sm : null,
+        boxShadow: elevated
+            ? AppShadows.of(context).surfaceCard(
+                context.surfaceTokens.surfaceStyle,
+                elevated: true,
+                isScrollable: _isListItem || Scrollable.maybeOf(context) != null,
+              )
+            : null,
       ),
       child: Material(
         type: MaterialType.transparency,

@@ -31,8 +31,8 @@ import 'package:business_manager/features/sync/presentation/widgets/first_login_
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:g1455/g1455.dart';
 import 'package:go_router/go_router.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
@@ -50,6 +50,7 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
     with WidgetsBindingObserver {
   late GoRouter _router;
   bool _mergeDialogOpen = false;
+  final ShadowFilter _glassShadowFilter = ShadowFilter();
 
   @override
   void initState() {
@@ -250,16 +251,37 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                               .watch<GlassPerformanceCubit>();
                           final effectiveTier = glassCubit.state
                               .effectiveTierFor(themeState.surfaceStyle);
+                          final highContrast =
+                              MediaQuery.maybeHighContrastOf(context) ?? false;
                           return GlassFrameMonitor(
                             cubit: glassCubit,
                             glassEnabled: themeState.surfaceStyle.isGlass,
                             allowAutoDowngrade:
                                 themeState.surfaceStyle !=
                                 AppSurfaceStyle.liquidAurora,
-                            child: LiquidGlassWidgets.wrap(
-                              adaptiveQuality: false,
-                              brightnessResolver: Theme.maybeBrightnessOf,
-                              theme: AppGlassQuality.buildRootTheme(
+                            child: GlassHost(
+                              appearance: brightness,
+                              backdrop: palette.canvasFor(brightness),
+                              richBackdrop:
+                                  themeState.surfaceStyle ==
+                                  AppSurfaceStyle.liquidAurora,
+                              highContrast: highContrast,
+                              shadowFilter:
+                                  themeState.surfaceStyle ==
+                                      AppSurfaceStyle.liquidAurora
+                                  ? _glassShadowFilter
+                                  : null,
+                              tier: AppGlassQuality.hostTierFor(
+                                surfaceStyle: themeState.surfaceStyle,
+                                tier: effectiveTier,
+                                highContrast: highContrast,
+                              ),
+                              resolution: AppGlassQuality.hostResolutionFor(
+                                surfaceStyle: themeState.surfaceStyle,
+                                tier: effectiveTier,
+                              ),
+                              finish: AppGlassQuality.rootFinishFor(
+                                brightness: brightness,
                                 preset: themeState.preset,
                                 surfaceStyle: themeState.surfaceStyle,
                                 tier: effectiveTier,

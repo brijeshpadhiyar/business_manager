@@ -1,7 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -228,16 +232,61 @@ abstract final class AppDateTimeDialogs {
       ),
       // Ranges: allow a single tap to mean a one-day range.
       allowSameValueSelection: type == CalendarDatePicker2Type.range,
+      openedFromDialog: true,
     );
 
-    return showCalendarDatePicker2Dialog(
+    final double dialogWidth = width;
+    final double maxHeight = math.min(
+      size.height * 0.78,
+      d.isCompact ? 380.0 : 440.0,
+    );
+
+    return showDialog<List<DateTime?>?>(
       context: context,
-      config: config,
-      dialogSize: Size(width, d.isCompact ? 350 : 420),
-      value: value,
-      borderRadius: d.radiusXlBorder,
-      dialogBackgroundColor: scheme.surfaceContainerHigh,
       useRootNavigator: true,
+      builder: (dialogContext) {
+        final tokens = dialogContext.surfaceTokens;
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: d.lg,
+            vertical: d.xl,
+          ),
+          shape: RoundedRectangleBorder(borderRadius: d.radiusXlBorder),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: dialogWidth,
+              maxHeight: maxHeight,
+            ),
+            child: RepaintBoundary(
+              child: AppChromeGlass(
+                role: AppLiquidGlassRole.overlay,
+                fill: tokens.dialogGlassFill,
+                border: Border.all(color: tokens.glassBorder, width: 1.2),
+                borderRadius: d.radiusXlBorder,
+                shadows: AppShadows.of(
+                  dialogContext,
+                ).surfaceOverlay(tokens.surfaceStyle),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: d.xs,
+                      vertical: d.xs,
+                    ),
+                    child: CalendarDatePicker2WithActionButtons(
+                      value: value,
+                      config: config,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

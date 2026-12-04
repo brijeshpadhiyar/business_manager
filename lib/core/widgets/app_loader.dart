@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
+import 'package:business_manager/core/widgets/app_liquid_glass.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -213,18 +215,18 @@ final class AppLoader extends StatelessWidget {
       return Center(child: AppSpinner(size: size));
     }
     final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.surfaceTokens;
     return Center(
       child: Padding(
         padding: AppSpacing.screenAll,
         child: AppMotionEntrance(
           slideOffsetY: 10,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLowest,
-              borderRadius: AppRadius.xlBorder,
-              border: Border.all(color: colorScheme.outlineVariant),
-              boxShadow: AppShadows.of(context).md,
-            ),
+          child: AppChromeGlass(
+            role: AppLiquidGlassRole.overlay,
+            fill: tokens.dialogGlassFill,
+            borderRadius: AppRadius.xlBorder,
+            border: Border.all(color: tokens.glassBorder, width: 1.2),
+            shadows: AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xl,
@@ -238,8 +240,9 @@ final class AppLoader extends StatelessWidget {
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       message!,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],

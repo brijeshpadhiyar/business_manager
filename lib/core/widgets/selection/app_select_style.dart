@@ -88,7 +88,7 @@ abstract final class AppSelectStyle {
         role: AppLiquidGlassRole.overlay,
         fill: tokens.dialogGlassFill,
         borderRadius: radius,
-        shadows: AppShadows.of(context).lg,
+        shadows: AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle),
         child: popupWidget,
       );
     };

@@ -1,14 +1,14 @@
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:g1455/g1455.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
 /// Compact accessible switch tile with subtle spring micro-motion.
 ///
-/// Uses [GlassSwitch] from `liquid_glass_widgets` when Liquid Glass is active,
-/// and Material 3 [SwitchListTile] for Modern Frosted Glass / Classic Solid.
+/// Uses [GlassSwitch] from `g1455` when Liquid Glass is active, and Material 3
+/// [SwitchListTile] for Modern Frosted Glass / Classic Solid.
 final class AppSwitch extends StatelessWidget {
   const AppSwitch({
     super.key,
@@ -71,12 +71,11 @@ final class AppSwitch extends StatelessWidget {
                 value: value,
                 onChanged: effectiveOnChanged,
                 activeColor: colorScheme.primary,
-                quality: quality.glassQualityFor(
-                  role: AppLiquidGlassRole.control,
-                  isScrollable: Scrollable.maybeOf(context) != null,
+                trackColor: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.55
+                      : 0.70,
                 ),
-                width: d.isCompact ? 54.0 : 63.0,
-                height: d.isCompact ? 24.0 : 28.0,
                 semanticLabel: label,
               ),
             ],

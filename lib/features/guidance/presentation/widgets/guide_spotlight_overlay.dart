@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
@@ -201,26 +204,25 @@ final class _GuideSpotlightOverlayState extends State<GuideSpotlightOverlay>
 
     final cubit = context.read<GuideCubit>();
 
+    final tokens = context.surfaceTokens;
     final calloutCard = ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: maxCardWidth,
         maxHeight: availableCardHeight,
       ),
-      child: Material(
-        elevation: 14,
-        shadowColor: Colors.black.withValues(alpha: 0.35),
-        borderRadius: AppRadius.xlBorder,
-        color: colorScheme.surface,
-        surfaceTintColor: colorScheme.surfaceTint,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.xlBorder,
-            border: Border.all(
-              color: colorScheme.primary.withValues(alpha: 0.45),
-              width: 1.5,
-            ),
+      child: RepaintBoundary(
+        child: AppChromeGlass(
+          role: AppLiquidGlassRole.overlay,
+          fill: tokens.dialogGlassFill,
+          shadows: AppShadows.of(context).surfaceOverlay(tokens.surfaceStyle),
+          borderRadius: AppRadius.xlBorder,
+          border: Border.all(
+            color: colorScheme.primary.withValues(alpha: 0.45),
+            width: 1.5,
           ),
-          child: Padding(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -453,6 +455,7 @@ final class _GuideSpotlightOverlayState extends State<GuideSpotlightOverlay>
           ),
         ),
       ),
+    ),
     );
 
     return Positioned.fill(

@@ -1,11 +1,12 @@
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_theme.dart';
 import 'package:business_manager/core/services/glass_frame_monitor.dart';
 import 'package:business_manager/core/theme/glass_performance_cubit.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:g1455/g1455.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,7 +75,7 @@ void main() {
     });
   });
 
-  group('Glass tiers', () {
+  group('Glass tiers (g1455)', () {
     Future<AppGlassQuality> resolveAt(
       WidgetTester tester,
       AppSurfaceStyle style,
@@ -111,10 +112,11 @@ void main() {
       expect(q.enableBackdropBlur, isTrue);
       expect(q.chromeBlurSigma, 8);
       expect(q.cardBlurSigma, 0);
+      expect(q.g1455Tier, GlassTier.cheap);
     });
 
     testWidgets(
-      'Balanced Liquid keeps liquid shader content at standard quality',
+      'Balanced Liquid keeps g1455 enabled at half resolution policy',
       (tester) async {
         AppGlassQuality.debugLiquidShaderOverride = true;
         final q = await resolveAt(
@@ -124,16 +126,27 @@ void main() {
         );
         expect(q.enableLiquidShader, isTrue);
         expect(q.enableLiquidContent, isTrue);
-        expect(q.glassQuality, GlassQuality.standard);
+        expect(q.g1455Tier, GlassTier.full);
         expect(
-          q.glassQualityFor(role: AppLiquidGlassRole.card, isScrollable: true),
-          GlassQuality.standard,
+          AppGlassQuality.hostResolutionFor(
+            surfaceStyle: AppSurfaceStyle.liquidAurora,
+            tier: AppGlassTier.balanced,
+          )?.divisor,
+          2,
         );
+        expect(
+          q.usesLiveGlassFor(
+            role: AppLiquidGlassRole.card,
+            isScrollable: true,
+          ),
+          isFalse,
+        );
+        expect(q.usesLiveGlassFor(role: AppLiquidGlassRole.chrome), isTrue);
       },
     );
 
     testWidgets(
-      'High Liquid uses premium on chrome/static cards and standard on scrollable cards',
+      'High Liquid uses live g1455 on chrome/static cards and translucent panels on scrolling lists',
       (tester) async {
         AppGlassQuality.debugLiquidShaderOverride = true;
         final q = await resolveAt(
@@ -141,21 +154,28 @@ void main() {
           AppSurfaceStyle.liquidAurora,
           AppGlassTier.high,
         );
+        expect(q.usesLiveGlassFor(role: AppLiquidGlassRole.chrome), isTrue);
+        expect(q.usesLiveGlassFor(role: AppLiquidGlassRole.overlay), isTrue);
         expect(
-          q.glassQualityFor(role: AppLiquidGlassRole.chrome),
-          GlassQuality.premium,
+          q.usesLiveGlassFor(
+            role: AppLiquidGlassRole.card,
+            isScrollable: false,
+          ),
+          isTrue,
         );
         expect(
-          q.glassQualityFor(role: AppLiquidGlassRole.overlay),
-          GlassQuality.premium,
+          q.usesLiveGlassFor(
+            role: AppLiquidGlassRole.card,
+            isScrollable: true,
+          ),
+          isFalse,
         );
         expect(
-          q.glassQualityFor(role: AppLiquidGlassRole.card, isScrollable: false),
-          GlassQuality.premium,
-        );
-        expect(
-          q.glassQualityFor(role: AppLiquidGlassRole.card, isScrollable: true),
-          GlassQuality.standard,
+          AppGlassQuality.hostTierFor(
+            surfaceStyle: AppSurfaceStyle.liquidAurora,
+            tier: AppGlassTier.high,
+          ).tier,
+          GlassTier.full,
         );
       },
     );
@@ -185,7 +205,9 @@ void main() {
       },
     );
 
-    testWidgets('Performance turns off every blur and shader', (tester) async {
+    testWidgets('Performance turns off blur and capture across tiers', (
+      tester,
+    ) async {
       AppGlassQuality.debugLiquidShaderOverride = true;
       final q = await resolveAt(
         tester,
@@ -194,7 +216,49 @@ void main() {
       );
       expect(q.enableBackdropBlur, isFalse);
       expect(q.enableLiquidShader, isFalse);
+      expect(q.g1455Tier, GlassTier.cheap);
       expect(q.chromeBlurSigma, 0);
+      expect(
+        AppGlassQuality.hostTierFor(
+          surfaceStyle: AppSurfaceStyle.liquidAurora,
+          tier: AppGlassTier.performance,
+        ).tier,
+        GlassTier.cheap,
+      );
+    });
+
+    test('Dark & Liquid card shadows are cleanly suppressed while floating overlays retain depth', () {
+      expect(AppShadows.dark.xs, isEmpty);
+      expect(AppShadows.dark.sm, isEmpty);
+      expect(
+        AppShadows.dark.surfaceCard(
+          AppSurfaceStyle.liquidAurora,
+          elevated: true,
+        ),
+        isEmpty,
+      );
+      expect(
+        AppShadows.dark.surfaceCard(
+          AppSurfaceStyle.liquidAurora,
+          isScrollable: true,
+        ),
+        isEmpty,
+      );
+      expect(
+        AppShadows.light.surfaceCard(
+          AppSurfaceStyle.liquidAurora,
+          isScrollable: true,
+        ),
+        isEmpty,
+      );
+      expect(
+        AppShadows.light.surfaceOverlay(AppSurfaceStyle.liquidAurora),
+        isNotEmpty,
+      );
+      expect(
+        AppShadows.dark.surfaceOverlay(AppSurfaceStyle.liquidAurora),
+        isNotEmpty,
+      );
     });
 
     testWidgets(

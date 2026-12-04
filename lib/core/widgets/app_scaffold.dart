@@ -177,12 +177,12 @@ final class AppScaffold extends StatelessWidget {
       label: Text(action.label),
     );
     if (liquid) {
-      final isLight = Theme.of(context).brightness == Brightness.light;
+      final style = context.surfaceTokens.surfaceStyle;
       fab = AppLiquidGlass(
         role: AppLiquidGlassRole.control,
         borderRadius: d.radiusLgBorder.topLeft.x,
         fill: colorScheme.primaryContainer.withValues(alpha: 0.78),
-        shadows: isLight ? AppShadows.of(context).md : const [],
+        shadows: AppShadows.of(context).surfaceChrome(style),
         glow: true,
         stretch: true,
         child: fab,

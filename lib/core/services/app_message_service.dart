@@ -350,7 +350,9 @@ final class _GlassToastCard extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 420),
           child: RepaintBoundary(
             child: AppChromeGlass(
-              shadows: AppShadows.of(context).lg,
+              shadows: AppShadows.of(
+                context,
+              ).surfaceOverlay(tokens.surfaceStyle),
               role: AppLiquidGlassRole.overlay,
               fill: tokens.dialogGlassFill,
               border: Border.all(

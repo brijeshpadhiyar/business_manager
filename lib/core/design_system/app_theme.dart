@@ -380,17 +380,24 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surfaceTokens.dialogGlassFill,
         surfaceTintColor: Colors.transparent,
+        elevation: isDark || surfaceStyle == AppSurfaceStyle.liquidAurora
+            ? 2
+            : 8,
+        shadowColor: surfaceTokens.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: density.radiusXlBorder,
           side: BorderSide(color: surfaceTokens.glassBorder),
         ),
       ),
       // Menus, dropdowns and pickers follow the glass tokens so they match
-      // AppDialog / AppBottomSheet in every surface style. Menus have no blur
-      // behind them, so they use the strongest (most opaque) glass fill.
+      // AppDialog / AppBottomSheet in every surface style.
       popupMenuTheme: PopupMenuThemeData(
         color: surfaceTokens.glassFillStrong,
         surfaceTintColor: Colors.transparent,
+        elevation: isDark || surfaceStyle == AppSurfaceStyle.liquidAurora
+            ? 2
+            : 6,
+        shadowColor: surfaceTokens.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: density.radiusLgBorder,
           side: BorderSide(color: surfaceTokens.glassBorder),
@@ -402,6 +409,10 @@ abstract final class AppTheme {
             surfaceTokens.glassFillStrong,
           ),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: WidgetStatePropertyAll(
+            isDark || surfaceStyle == AppSurfaceStyle.liquidAurora ? 2 : 6,
+          ),
+          shadowColor: WidgetStatePropertyAll(surfaceTokens.cardShadow),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
               borderRadius: density.radiusLgBorder,
@@ -416,6 +427,10 @@ abstract final class AppTheme {
             surfaceTokens.glassFillStrong,
           ),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: WidgetStatePropertyAll(
+            isDark || surfaceStyle == AppSurfaceStyle.liquidAurora ? 2 : 6,
+          ),
+          shadowColor: WidgetStatePropertyAll(surfaceTokens.cardShadow),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
               borderRadius: density.radiusLgBorder,
@@ -427,6 +442,10 @@ abstract final class AppTheme {
       datePickerTheme: DatePickerThemeData(
         backgroundColor: surfaceTokens.dialogGlassFill,
         surfaceTintColor: Colors.transparent,
+        elevation: isDark || surfaceStyle == AppSurfaceStyle.liquidAurora
+            ? 2
+            : 8,
+        shadowColor: surfaceTokens.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: density.radiusXlBorder,
           side: BorderSide(color: surfaceTokens.glassBorder),
@@ -434,6 +453,12 @@ abstract final class AppTheme {
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: surfaceTokens.dialogGlassFill,
+        elevation: isDark || surfaceStyle == AppSurfaceStyle.liquidAurora
+            ? 2
+            : 8,
+        dialBackgroundColor: surfaceTokens.inputGlassFill,
+        hourMinuteColor: surfaceTokens.glassFill,
+        dayPeriodBorderSide: BorderSide(color: surfaceTokens.glassBorder),
         shape: RoundedRectangleBorder(
           borderRadius: density.radiusXlBorder,
           side: BorderSide(color: surfaceTokens.glassBorder),

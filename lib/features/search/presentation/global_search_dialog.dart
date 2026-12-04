@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
@@ -400,7 +401,9 @@ final class _GlobalSearchDialogState extends State<GlobalSearchDialog> {
     );
 
     if (compact) {
+      final tokens = context.surfaceTokens;
       return Dialog.fullscreen(
+        backgroundColor: tokens.dialogGlassFill,
         child: SafeArea(
           child: Column(
             children: [
@@ -420,8 +423,13 @@ final class _GlobalSearchDialogState extends State<GlobalSearchDialog> {
     }
     // Same glass shell as AppDialog, so search matches every other dialog.
     final tokens = context.surfaceTokens;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final maxDialogHeight = math.max(
+      240.0,
+      math.min(size.height * 0.72, size.height - keyboardInset - AppSpacing.xl),
+    );
     return Dialog(
-      alignment: const Alignment(0, -0.6),
+      alignment: const Alignment(0, -0.55),
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -429,11 +437,13 @@ final class _GlobalSearchDialogState extends State<GlobalSearchDialog> {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 640,
-          maxHeight: size.height * 0.7,
+          maxHeight: maxDialogHeight,
         ),
         child: RepaintBoundary(
           child: AppChromeGlass(
-            shadows: AppShadows.of(context).xl,
+            shadows: AppShadows.of(
+              context,
+            ).surfaceOverlay(tokens.surfaceStyle),
             role: AppLiquidGlassRole.overlay,
             fill: tokens.dialogGlassFill,
             border: Border.all(color: tokens.glassBorder, width: 1.2),

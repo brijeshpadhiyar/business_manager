@@ -123,12 +123,18 @@ final class AppGlassSurface extends StatelessWidget {
           : hovered
           ? Color.lerp(baseBorderColor, colorScheme.primary, 0.45)!
           : baseBorderColor;
-      final List<BoxShadow>? activeShadows = focused
-          ? [
-              ...?(elevated ? (isFull ? shadows.md : shadows.sm) : null),
-              ...shadows.focus,
-            ]
-          : (elevated ? (isFull ? shadows.md : shadows.sm) : null);
+      final List<BoxShadow>? activeShadows = () {
+        final base = shadows.surfaceCard(
+          tokens.surfaceStyle,
+          elevated: elevated && isFull,
+          isScrollable: isScrollable,
+        );
+        if (!focused && base.isEmpty) return null;
+        return <BoxShadow>[
+          ...base,
+          if (focused) ...shadows.focus,
+        ];
+      }();
 
       final BoxDecoration boxDecoration = BoxDecoration(
         color: gradient == null ? resolvedColor : null,

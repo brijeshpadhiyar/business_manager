@@ -1,6 +1,8 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single menu entry inside [AppActionOverflowMenu].
@@ -42,11 +44,21 @@ final class AppActionOverflowMenu extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tip = tooltip ?? context.l10n.uxMoreActions;
+    final tokens = context.surfaceTokens;
+    final isDark = theme.brightness == Brightness.dark;
+    final isLiquid = tokens.surfaceStyle == AppSurfaceStyle.liquidAurora;
 
     return PopupMenuButton<String>(
       tooltip: tip,
       icon: Icon(icon, size: d.iconMd),
-      shape: RoundedRectangleBorder(borderRadius: d.radiusMdBorder),
+      color: tokens.glassFillStrong,
+      surfaceTintColor: Colors.transparent,
+      elevation: isDark || isLiquid ? 2 : 6,
+      shadowColor: tokens.cardShadow,
+      shape: RoundedRectangleBorder(
+        borderRadius: d.radiusLgBorder,
+        side: BorderSide(color: tokens.glassBorder),
+      ),
       constraints: BoxConstraints(
         minWidth: d.touchTargetMin,
         minHeight: d.touchTargetMin,
