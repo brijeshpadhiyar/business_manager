@@ -75,7 +75,7 @@ void main() {
       },
     );
 
-    test('iOS high-transparency finishes keep clean optical clarity and rim', () {
+    test('iOS frosted glass finishes keep readable overlays and crisp optics', () {
       for (final brightness in [Brightness.light, Brightness.dark]) {
         final q = AppGlassQuality(
           style: AppSurfaceStyle.liquidAurora,
@@ -89,13 +89,21 @@ void main() {
         final control = q.finishFor(AppLiquidGlassRole.control);
         final card = q.finishFor(AppLiquidGlassRole.card);
         final chrome = q.finishFor(AppLiquidGlassRole.chrome);
+        final sharpChrome = q.finishFor(
+          AppLiquidGlassRole.chrome,
+          sharpEdges: true,
+        );
         final overlay = q.finishFor(AppLiquidGlassRole.overlay);
 
-        expect(control.tint.a, lessThanOrEqualTo(0.25));
-        expect(card.tint.a, lessThanOrEqualTo(0.30));
-        expect(chrome.tint.a, lessThanOrEqualTo(0.35));
-        expect(overlay.tint.a, lessThanOrEqualTo(0.55));
+        expect(control.tint.a, lessThanOrEqualTo(0.40));
+        expect(card.tint.a, lessThanOrEqualTo(0.45));
+        expect(chrome.tint.a, greaterThanOrEqualTo(0.60));
+        expect(overlay.tint.a, greaterThanOrEqualTo(0.75));
+        expect(card.blurSigmaLogical, greaterThanOrEqualTo(6.0));
+        expect(chrome.blurSigmaLogical, greaterThanOrEqualTo(10.0));
+        expect(overlay.blurSigmaLogical, greaterThanOrEqualTo(12.0));
         expect(card.optics.strength, isNegative);
+        expect(sharpChrome.optics, GlassOptics.none);
         expect(overlay.name, GlassFinish.frosted.name);
       }
     });

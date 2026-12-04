@@ -120,7 +120,7 @@ final class AppGlassSurface extends StatelessWidget {
       final List<BoxShadow>? activeShadows = () {
         final base = shadows.surfaceCard(
           tokens.surfaceStyle,
-          elevated: elevated && isFull,
+          elevated: elevated && !isListItem,
         );
         if (!focused && base.isEmpty) return null;
         return <BoxShadow>[
@@ -129,9 +129,13 @@ final class AppGlassSurface extends StatelessWidget {
         ];
       }();
 
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final Gradient? resolvedGradient =
+          gradient ?? (tintColor == null ? tokens.glassGradient : null);
+
       final BoxDecoration boxDecoration = BoxDecoration(
-        color: gradient == null ? resolvedColor : null,
-        gradient: gradient,
+        color: resolvedGradient == null ? resolvedColor : null,
+        gradient: resolvedGradient,
         borderRadius: resolvedRadius,
         border: Border.all(color: activeBorder, width: focused ? 1.5 : 1),
         boxShadow: activeShadows,
@@ -139,6 +143,17 @@ final class AppGlassSurface extends StatelessWidget {
 
       Widget body;
       if (useLiquidShape) {
+        final Gradient liquidSheen =
+            gradient?.withOpacity(0.55) ??
+            LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: isDark ? 0.08 : 0.28),
+                Colors.transparent,
+              ],
+              stops: const [0.0, 0.42],
+            );
         body = AppLiquidGlass(
           role: AppLiquidGlassRole.card,
           borderRadius: resolvedRadius.topLeft.x,
@@ -146,15 +161,23 @@ final class AppGlassSurface extends StatelessWidget {
           shadows: activeShadows ?? const [],
           glow: onTap != null,
           child: DecoratedBox(
-            decoration: BoxDecoration(gradient: gradient?.withOpacity(0.55)),
+            decoration: BoxDecoration(
+              borderRadius: resolvedRadius,
+              gradient: liquidSheen,
+            ),
             position: DecorationPosition.background,
             child: DecoratedBox(
-              // The shader draws its own rim; only hover/focus add a ring.
+              // The shader draws its own rim; add a subtle specular edge + hover/focus ring.
               decoration: BoxDecoration(
                 borderRadius: resolvedRadius,
-                border: focused || hovered
-                    ? Border.all(color: activeBorder, width: focused ? 1.5 : 1)
-                    : null,
+                border: Border.all(
+                  color: focused || hovered
+                      ? activeBorder
+                      : tokens.glassBorder.withValues(
+                          alpha: isDark ? 0.45 : 0.60,
+                        ),
+                  width: focused ? 1.5 : 0.9,
+                ),
               ),
               position: DecorationPosition.foreground,
               child: innerMaterial,

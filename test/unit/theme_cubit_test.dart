@@ -53,25 +53,25 @@ void main() {
               style: AppSurfaceStyle.modernGlass,
               preset: preset,
             );
-            expect(modern.glassHighlightTop, modern.glassFill);
-            expect(modern.glassHighlightBottom, modern.glassFill);
-            expect(modern.orbPrimary.a, 0);
-            expect(modern.orbSecondary.a, 0);
-            expect(modern.orbAccent.a, 0);
-            expect(modern.backdropTop, modern.backdropMid);
-            expect(modern.backdropBottom, modern.backdropMid);
+            expect(modern.glassHighlightTop, isNot(modern.glassFill));
+            expect(modern.orbPrimary.a, greaterThan(0));
+            expect(modern.orbSecondary.a, greaterThan(0));
+            expect(modern.backdropTop, isNot(modern.backdropBottom));
+            expect(modern.glassFillStrong.a, greaterThanOrEqualTo(0.90));
+            expect(modern.dialogGlassFill.a, greaterThanOrEqualTo(0.90));
 
             final aurora = AppSurfaceTokens.resolve(
               brightness: brightness,
               style: AppSurfaceStyle.liquidAurora,
               preset: preset,
             );
-            expect(aurora.glassHighlightTop, aurora.glassFill);
-            expect(aurora.glassHighlightBottom, aurora.glassFill);
+            expect(aurora.glassHighlightTop, isNot(aurora.glassFill));
             expect(aurora.orbPrimary.a, greaterThan(0));
-            expect(aurora.orbSecondary.a, 0);
-            expect(aurora.orbAccent.a, 0);
-            expect(aurora.glassFill.a, lessThan(0.35));
+            expect(aurora.orbSecondary.a, greaterThan(0));
+            expect(aurora.orbAccent.a, greaterThan(0));
+            expect(aurora.glassFill.a, lessThanOrEqualTo(0.45));
+            expect(aurora.glassFillStrong.a, greaterThanOrEqualTo(0.85));
+            expect(aurora.dialogGlassFill.a, greaterThanOrEqualTo(0.80));
           }
         }
       },

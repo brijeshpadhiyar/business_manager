@@ -98,66 +98,73 @@ final class AppGlassQuality {
       ? const ProxyResolution.full()
       : null;
 
-  /// High-transparency iOS 26 calibrated `g1455` [GlassFinish] per role.
-  ///
-  /// Preserves measured finish keys (`clear`, `regularLight`, `regularDark`,
-  /// `frosted`) while dialing back opaque tint alphas so underlying aurora
-  /// gradients and scrolling content visibly refract and glow cleanly.
+  /// Calibrated `g1455` [GlassFinish] per role, balancing iOS frosted depth,
+  /// crisp specular rims, and reliable foreground/overlay legibility.
   GlassFinish finishFor(
     AppLiquidGlassRole role, {
     Color? accentTint,
+    bool sharpEdges = false,
   }) {
     final isDark = brightness == Brightness.dark;
-    final tint = _highTransparencyTint(
+    final tint = _calibratedGlassTint(
       isDark: isDark,
       accentTint: accentTint,
       role: role,
     );
-    final rim = isDark
-        ? Color.fromRGBO(
-            255,
-            255,
-            255,
-            switch (role) {
-              AppLiquidGlassRole.control => 0.30,
-              AppLiquidGlassRole.card => 0.22,
+    final rim = Color.fromRGBO(
+      255,
+      255,
+      255,
+      isDark
+          ? switch (role) {
+              AppLiquidGlassRole.control => 0.32,
+              AppLiquidGlassRole.card => 0.26,
               AppLiquidGlassRole.chrome => 0.24,
-              AppLiquidGlassRole.overlay => 0.28,
+              AppLiquidGlassRole.overlay => 0.30,
+            }
+          : switch (role) {
+              AppLiquidGlassRole.control => 0.38,
+              AppLiquidGlassRole.card => 0.35,
+              AppLiquidGlassRole.chrome => 0.26,
+              AppLiquidGlassRole.overlay => 0.42,
             },
-          )
-        : kCalibratedRim;
+    );
 
     final String finishName = switch (role) {
       AppLiquidGlassRole.overlay => GlassFinish.frosted.name,
-      AppLiquidGlassRole.control when !isDark => GlassFinish.clear.name,
       _ => isDark ? GlassFinish.regularDark.name : GlassFinish.regularLight.name,
     };
 
     final double blurSigma = switch (role) {
-      AppLiquidGlassRole.control => 2.0,
-      AppLiquidGlassRole.card => 2.6,
-      AppLiquidGlassRole.chrome => 3.4,
-      AppLiquidGlassRole.overlay => 8.0,
+      AppLiquidGlassRole.control => 6.0,
+      AppLiquidGlassRole.card => 8.0,
+      AppLiquidGlassRole.chrome => 12.0,
+      AppLiquidGlassRole.overlay => 14.0,
     };
 
-    final GlassOptics optics = switch (role) {
-      AppLiquidGlassRole.control => const GlassOptics(
-        thickness: 22,
-        strength: -58.2,
-        edgePower: 1.9,
-        shoulder: 0.6,
-        zoom: 1.03,
-      ),
-      AppLiquidGlassRole.card => const GlassOptics(
-        thickness: 20,
-        strength: -48.0,
-      ),
-      AppLiquidGlassRole.chrome => const GlassOptics(),
-      AppLiquidGlassRole.overlay => const GlassOptics(
-        thickness: 24,
-        strength: -54.0,
-      ),
-    };
+    final GlassOptics optics = sharpEdges
+        ? GlassOptics.none
+        : switch (role) {
+            AppLiquidGlassRole.control => const GlassOptics(
+              thickness: 14,
+              strength: -16.0,
+              edgePower: 1.8,
+              shoulder: 0.6,
+              zoom: 1.02,
+            ),
+            AppLiquidGlassRole.card => const GlassOptics(
+              thickness: 16,
+              strength: -18.0,
+            ),
+            AppLiquidGlassRole.chrome => const GlassOptics(
+              thickness: 14,
+              strength: -16.0,
+            ),
+            AppLiquidGlassRole.overlay => const GlassOptics(
+              thickness: 16,
+              strength: -18.0,
+            ),
+          };
 
     return GlassFinish(
       name: finishName,
@@ -190,39 +197,39 @@ final class AppGlassQuality {
   /// or semantic CTAs (`primary` / `destructive` buttons).
   static Color liquidFill(Color base, AppLiquidGlassRole role) {
     final keep = switch (role) {
-      AppLiquidGlassRole.card => 0.14,
-      AppLiquidGlassRole.control => 0.22,
-      AppLiquidGlassRole.chrome => 0.20,
-      AppLiquidGlassRole.overlay => 0.34,
+      AppLiquidGlassRole.card => 0.35,
+      AppLiquidGlassRole.control => 0.62,
+      AppLiquidGlassRole.chrome => 0.55,
+      AppLiquidGlassRole.overlay => 0.88,
     };
-    return base.withValues(alpha: base.a * keep);
+    return base.withValues(alpha: (base.a * keep).clamp(0.18, 0.94));
   }
 }
 
-Color _highTransparencyTint({
+Color _calibratedGlassTint({
   required bool isDark,
   required Color? accentTint,
   required AppLiquidGlassRole role,
 }) {
   if (isDark) {
     final double alpha = switch (role) {
-      AppLiquidGlassRole.control => 0.22,
-      AppLiquidGlassRole.card => 0.26,
-      AppLiquidGlassRole.chrome => 0.32,
-      AppLiquidGlassRole.overlay => 0.52,
+      AppLiquidGlassRole.control => 0.32,
+      AppLiquidGlassRole.card => 0.34,
+      AppLiquidGlassRole.chrome => 0.62,
+      AppLiquidGlassRole.overlay => 0.80,
     };
-    final base = Color.fromRGBO(22, 26, 38, alpha);
+    final base = Color.fromRGBO(20, 25, 42, alpha);
     if (accentTint == null) return base;
-    return Color.alphaBlend(accentTint.withValues(alpha: 0.06), base);
+    return Color.alphaBlend(accentTint.withValues(alpha: 0.08), base);
   }
 
   final double alpha = switch (role) {
-    AppLiquidGlassRole.control => 0.18,
-    AppLiquidGlassRole.card => 0.22,
-    AppLiquidGlassRole.chrome => 0.26,
-    AppLiquidGlassRole.overlay => 0.44,
+    AppLiquidGlassRole.control => 0.34,
+    AppLiquidGlassRole.card => 0.38,
+    AppLiquidGlassRole.chrome => 0.68,
+    AppLiquidGlassRole.overlay => 0.84,
   };
   final base = Color.fromRGBO(252, 253, 255, alpha);
   if (accentTint == null) return base;
-  return Color.alphaBlend(accentTint.withValues(alpha: 0.04), base);
+  return Color.alphaBlend(accentTint.withValues(alpha: 0.05), base);
 }

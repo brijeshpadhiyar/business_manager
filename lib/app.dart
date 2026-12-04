@@ -250,9 +250,9 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
                             richBackdrop: isLiquid,
                             shadowFilter: isLiquid ? _glassShadowFilter : null,
                             adaptive: isLiquid ? const GlassAdaptive() : null,
-                            dropMotion: const GlassDropMotion(),
-                            press: const GlassPress(),
-                            ripple: isLiquid ? const GlassRipple() : null,
+                            dropMotion: GlassDropMotion.none,
+                            press: GlassPress.none,
+                            ripple: null,
                             tier: AppGlassQuality.hostTierFor(
                               themeState.surfaceStyle,
                             ),

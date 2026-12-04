@@ -76,6 +76,9 @@ final class AppSwitch extends StatelessWidget {
                       ? 0.55
                       : 0.70,
                 ),
+                dropScale: 1.0,
+                dropWiden: 0,
+                dropMotion: GlassDropMotion.none,
                 semanticLabel: label,
               ),
             ],

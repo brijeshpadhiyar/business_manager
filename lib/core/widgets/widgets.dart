@@ -46,6 +46,7 @@ export 'app_form_dirty_tracker.dart';
 export 'app_form_section.dart';
 export 'app_gap.dart';
 export 'app_glass_backdrop.dart';
+export 'app_glass_popup_menu.dart';
 export 'app_glass_surface.dart';
 export 'app_heading.dart';
 export 'app_icon_button.dart';

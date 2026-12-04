@@ -1,7 +1,7 @@
-import 'package:business_manager/core/design_system/app_colors.dart';
-import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
+import 'package:business_manager/core/widgets/app_glass_popup_menu.dart';
+import 'package:business_manager/core/widgets/app_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single menu entry inside [AppActionOverflowMenu].
@@ -21,7 +21,7 @@ final class AppOverflowMenuItem {
 }
 
 /// Standardized 48dp overflow menu for secondary/utility detail actions so
-/// primary CTAs stay clear and uncrowded.
+/// primary CTAs stay clear and uncrowded. Opens a frosted glass overlay menu.
 final class AppActionOverflowMenu extends StatelessWidget {
   const AppActionOverflowMenu({
     super.key,
@@ -39,58 +39,31 @@ final class AppActionOverflowMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final d = context.density;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final tip = tooltip ?? context.l10n.uxMoreActions;
-    final tokens = context.surfaceTokens;
 
-    return PopupMenuButton<String>(
-      tooltip: tip,
-      icon: Icon(icon, size: d.iconMd),
-      color: tokens.glassFillStrong,
-      surfaceTintColor: Colors.transparent,
-      elevation: 6,
-      shadowColor: tokens.cardShadow,
-      shape: RoundedRectangleBorder(
-        borderRadius: d.radiusLgBorder,
-        side: BorderSide(color: tokens.glassBorder),
-      ),
-      constraints: BoxConstraints(
-        minWidth: d.touchTargetMin,
-        minHeight: d.touchTargetMin,
-      ),
-      onSelected: onSelected,
-      itemBuilder: (ctx) => [
-        for (final item in items)
-          PopupMenuItem<String>(
-            value: item.id,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (item.icon != null) ...[
-                  Icon(
-                    item.icon,
-                    size: d.iconMd,
-                    color: item.isDestructive
-                        ? colorScheme.error
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: d.sm),
-                ],
-                Text(
-                  item.label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: item.isDestructive
-                        ? colorScheme.error
-                        : colorScheme.onSurface,
-                    fontWeight: item.isDestructive ? FontWeight.w600 : null,
-                  ),
+    return Builder(
+      builder: (triggerContext) => AppIconButton(
+        icon: icon,
+        tooltip: tip,
+        onPressed: () async {
+          final picked = await showAppGlassPopupMenu<String>(
+            context: triggerContext,
+            alignEnd: true,
+            items: [
+              for (final item in items)
+                AppGlassMenuItem<String>(
+                  value: item.id,
+                  label: item.label,
+                  icon: item.icon,
+                  isDestructive: item.isDestructive,
                 ),
-              ],
-            ),
-          ),
-      ],
+            ],
+          );
+          if (picked != null) {
+            onSelected(picked.value);
+          }
+        },
+      ),
     );
   }
 }

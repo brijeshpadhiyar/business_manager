@@ -1,3 +1,4 @@
+import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
 import 'package:business_manager/core/widgets/app_liquid_glass.dart';
@@ -110,7 +111,7 @@ final class AppTextField extends StatelessWidget {
         helperText: helperText,
         errorText: errorText,
         suffixText: suffixText,
-        fillColor: liquid ? Colors.transparent : null,
+        fillColor: liquid ? Colors.transparent : context.surfaceTokens.inputGlassFill,
         counterText: showCounter ? null : '',
         prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
         suffixIcon: suffixIcon,

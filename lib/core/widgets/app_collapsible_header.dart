@@ -2,6 +2,7 @@ import 'package:business_manager/core/design_system/app_breakpoints.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
 import 'package:business_manager/core/design_system/app_glass_quality.dart';
+import 'package:business_manager/core/design_system/app_shadows.dart';
 import 'package:business_manager/core/design_system/app_spacing.dart';
 import 'package:business_manager/core/widgets/app_icon_button.dart';
 import 'package:business_manager/core/widgets/app_status_badge.dart';
@@ -319,11 +320,14 @@ final class AppPinnedSliverHeader extends SliverPersistentHeaderDelegate {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.navGlassFill.withValues(
-          alpha: (tokens.navGlassFill.a + 0.14).clamp(0.0, 0.94),
+          alpha: (tokens.navGlassFill.a + 0.10).clamp(0.0, 0.95),
         ),
         border: Border(
           bottom: BorderSide(color: tokens.navGlassBorder, width: 0.8),
         ),
+        boxShadow: AppShadows.of(
+          context,
+        ).surfaceChrome(tokens.surfaceStyle, floating: false),
       ),
       child: inner,
     );

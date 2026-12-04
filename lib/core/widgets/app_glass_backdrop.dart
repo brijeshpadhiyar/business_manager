@@ -45,10 +45,26 @@ final class AppGlassBackdrop extends StatelessWidget {
 
     Widget canvas = baseGradient;
 
-    final hasAnyOrb =
-        tokens.orbPrimary.a > 0.001 ||
-        tokens.orbSecondary.a > 0.001 ||
-        tokens.orbAccent.a > 0.001;
+    final orbLayers = <Widget>[
+      if (tokens.orbPrimary.a > 0.001)
+        Positioned(
+          top: -90,
+          left: -60,
+          child: _AmbientOrb(size: 340, color: tokens.orbPrimary),
+        ),
+      if (tokens.orbSecondary.a > 0.001)
+        Positioned(
+          top: 160,
+          right: -80,
+          child: _AmbientOrb(size: 300, color: tokens.orbSecondary),
+        ),
+      if (tokens.orbAccent.a > 0.001)
+        Positioned(
+          bottom: -100,
+          left: 40,
+          child: _AmbientOrb(size: 280, color: tokens.orbAccent),
+        ),
+    ];
 
     if (quality.enableMeshCanvas) {
       final meshColors = palette.meshColorsFor(brightness);
@@ -91,28 +107,15 @@ final class AppGlassBackdrop extends StatelessWidget {
               ],
             ),
           ),
+          ...orbLayers,
         ],
       );
-    } else if (hasAnyOrb) {
+    } else if (orbLayers.isNotEmpty) {
       canvas = Stack(
         fit: StackFit.expand,
         children: [
           baseGradient,
-          Positioned(
-            top: -90,
-            left: -60,
-            child: _AmbientOrb(size: 320, color: tokens.orbPrimary),
-          ),
-          Positioned(
-            top: 140,
-            right: -80,
-            child: _AmbientOrb(size: 280, color: tokens.orbSecondary),
-          ),
-          Positioned(
-            bottom: -100,
-            left: 40,
-            child: _AmbientOrb(size: 260, color: tokens.orbAccent),
-          ),
+          ...orbLayers,
         ],
       );
     }

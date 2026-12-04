@@ -360,10 +360,10 @@ final class _AccountingOverviewViewState
           onPressed: _openRecordPayment,
           backgroundColor: liquid ? Colors.transparent : null,
           foregroundColor: liquid ? colorScheme.onPrimaryContainer : null,
-          elevation: liquid ? 0 : null,
-          highlightElevation: liquid ? 0 : null,
-          hoverElevation: liquid ? 0 : null,
-          focusElevation: liquid ? 0 : null,
+          elevation: 0,
+          highlightElevation: 0,
+          hoverElevation: 0,
+          focusElevation: 0,
           shape: RoundedRectangleBorder(borderRadius: d.radiusLgBorder),
           materialTapTargetSize: d.isCompact
               ? MaterialTapTargetSize.shrinkWrap
@@ -381,8 +381,16 @@ final class _AccountingOverviewViewState
             borderRadius: d.radiusLgBorder.topLeft.x,
             fill: colorScheme.primaryContainer.withValues(alpha: 0.78),
             shadows: AppShadows.of(context).surfaceChrome(style),
-            glow: true,
-            stretch: true,
+            child: recordFab,
+          );
+        } else {
+          recordFab = DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: d.radiusLgBorder,
+              boxShadow: AppShadows.of(
+                context,
+              ).surfaceChrome(context.surfaceTokens.surfaceStyle),
+            ),
             child: recordFab,
           );
         }

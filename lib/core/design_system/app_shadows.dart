@@ -65,7 +65,7 @@ final class AppShadows {
   List<BoxShadow> surfaceChrome(
     AppSurfaceStyle style, {
     bool floating = true,
-  }) => floating ? md : xs;
+  }) => floating ? md : sm;
 
   /// Calibrated elevation for lifted overlays (dialogs, sheets, menus, toasts).
   List<BoxShadow> surfaceOverlay(AppSurfaceStyle style) => xl;
@@ -97,55 +97,59 @@ final class AppShadows {
 
   static final AppShadows light = AppShadows._(
     isDark: false,
-    xs: [
-      BoxShadow(
-        color: AppColors.shadowInk.withValues(alpha: 0.055),
-        offset: const Offset(0, 1),
-        blurRadius: 3,
-      ),
-    ],
-    sm: _pair(
+    xs: _pair(
       AppColors.shadowInk,
       o1: const Offset(0, 2),
       b1: 5,
-      a1: 0.07,
+      s1: -1,
+      a1: 0.08,
       o2: const Offset(0, 1),
       b2: 2,
-      s2: -1,
       a2: 0.05,
+    ),
+    sm: _pair(
+      AppColors.shadowInk,
+      o1: const Offset(0, 4),
+      b1: 10,
+      s1: -2,
+      a1: 0.10,
+      o2: const Offset(0, 2),
+      b2: 4,
+      s2: -1,
+      a2: 0.06,
     ),
     md: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 6),
-      b1: 12,
-      s1: -1,
-      a1: 0.09,
-      o2: const Offset(0, 2),
-      b2: 4,
+      o1: const Offset(0, 8),
+      b1: 20,
+      s1: -3,
+      a1: 0.13,
+      o2: const Offset(0, 3),
+      b2: 7,
       s2: -2,
-      a2: 0.055,
+      a2: 0.08,
     ),
     lg: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 12),
-      b1: 22,
-      s1: -3,
-      a1: 0.11,
-      o2: const Offset(0, 4),
-      b2: 8,
-      s2: -4,
-      a2: 0.07,
+      o1: const Offset(0, 14),
+      b1: 28,
+      s1: -4,
+      a1: 0.16,
+      o2: const Offset(0, 5),
+      b2: 11,
+      s2: -3,
+      a2: 0.09,
     ),
     xl: _pair(
       AppColors.shadowInk,
-      o1: const Offset(0, 20),
-      b1: 32,
+      o1: const Offset(0, 22),
+      b1: 40,
       s1: -6,
-      a1: 0.13,
+      a1: 0.19,
       o2: const Offset(0, 8),
-      b2: 14,
-      s2: -6,
-      a2: 0.08,
+      b2: 16,
+      s2: -4,
+      a2: 0.11,
     ),
     focus: [
       BoxShadow(
@@ -155,9 +159,15 @@ final class AppShadows {
     ],
     brandGlow: [
       BoxShadow(
-        color: AppColors.indigo600.withValues(alpha: 0.24),
-        offset: const Offset(0, 8),
-        blurRadius: 22,
+        color: AppColors.indigo600.withValues(alpha: 0.28),
+        offset: const Offset(0, 6),
+        blurRadius: 18,
+        spreadRadius: -2,
+      ),
+      BoxShadow(
+        color: AppColors.shadowInk.withValues(alpha: 0.10),
+        offset: const Offset(0, 2),
+        blurRadius: 6,
       ),
     ],
   );
@@ -166,54 +176,57 @@ final class AppShadows {
 
   static final AppShadows dark = AppShadows._(
     isDark: true,
-    xs: [
-      BoxShadow(
-        color: _darkInk.withValues(alpha: 0.22),
-        offset: const Offset(0, 1),
-        blurRadius: 3,
-      ),
-    ],
-    sm: _pair(
+    xs: _pair(
       _darkInk,
       o1: const Offset(0, 2),
       b1: 6,
       s1: -1,
-      a1: 0.26,
+      a1: 0.32,
       o2: const Offset(0, 1),
       b2: 3,
-      a2: 0.16,
+      a2: 0.20,
+    ),
+    sm: _pair(
+      _darkInk,
+      o1: const Offset(0, 4),
+      b1: 12,
+      s1: -2,
+      a1: 0.42,
+      o2: const Offset(0, 2),
+      b2: 5,
+      a2: 0.26,
     ),
     md: _pair(
       _darkInk,
-      o1: const Offset(0, 6),
-      b1: 14,
-      s1: -2,
-      a1: 0.30,
-      o2: const Offset(0, 2),
-      b2: 5,
-      a2: 0.18,
+      o1: const Offset(0, 8),
+      b1: 22,
+      s1: -3,
+      a1: 0.50,
+      o2: const Offset(0, 3),
+      b2: 8,
+      a2: 0.32,
     ),
     lg: _pair(
       _darkInk,
-      o1: const Offset(0, 12),
-      b1: 24,
+      o1: const Offset(0, 14),
+      b1: 30,
       s1: -4,
-      a1: 0.36,
-      o2: const Offset(0, 4),
-      b2: 10,
+      a1: 0.58,
+      o2: const Offset(0, 5),
+      b2: 12,
       s2: -2,
-      a2: 0.22,
+      a2: 0.36,
     ),
     xl: _pair(
       _darkInk,
-      o1: const Offset(0, 20),
-      b1: 32,
+      o1: const Offset(0, 22),
+      b1: 42,
       s1: -6,
-      a1: 0.42,
+      a1: 0.66,
       o2: const Offset(0, 8),
-      b2: 14,
+      b2: 18,
       s2: -4,
-      a2: 0.24,
+      a2: 0.40,
     ),
     focus: [
       BoxShadow(
@@ -223,9 +236,15 @@ final class AppShadows {
     ],
     brandGlow: [
       BoxShadow(
-        color: AppColors.indigo500.withValues(alpha: 0.26),
-        offset: const Offset(0, 8),
-        blurRadius: 20,
+        color: AppColors.indigo500.withValues(alpha: 0.34),
+        offset: const Offset(0, 6),
+        blurRadius: 18,
+        spreadRadius: -2,
+      ),
+      BoxShadow(
+        color: _darkInk.withValues(alpha: 0.40),
+        offset: const Offset(0, 3),
+        blurRadius: 8,
       ),
     ],
   );

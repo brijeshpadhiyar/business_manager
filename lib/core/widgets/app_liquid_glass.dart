@@ -105,11 +105,39 @@ final class AppLiquidGlass extends StatelessWidget {
                     : BorderRadius.circular(borderRadius)));
 
     if (insideGlass) {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final isControl = role == AppLiquidGlassRole.control;
+      final Color fallbackColor =
+          fill ??
+          (isControl
+              ? tokens.inputGlassFill
+              : AppGlassQuality.liquidFill(tokens.glassFill, role));
+      final BoxBorder? resolvedBorder =
+          border ??
+          (isControl || role == AppLiquidGlassRole.card
+              ? Border.all(
+                  color: tokens.glassBorder.withValues(alpha: 0.78),
+                  width: 0.9,
+                )
+              : null);
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: fill ?? AppGlassQuality.liquidFill(tokens.glassFill, role),
+          color: fill == null && isControl ? null : fallbackColor,
+          gradient: fill == null && isControl
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(
+                      Colors.white.withValues(alpha: isDark ? 0.08 : 0.24),
+                      tokens.inputGlassFill,
+                    ),
+                    tokens.inputGlassFill,
+                  ],
+                )
+              : null,
           borderRadius: boxRadius,
-          border: border,
+          border: resolvedBorder,
           shape: circleShape ? BoxShape.circle : BoxShape.rectangle,
         ),
         child: child,
@@ -117,14 +145,19 @@ final class AppLiquidGlass extends StatelessWidget {
     }
 
     final accent = Theme.of(context).colorScheme.primary;
-    final baseFinish = quality.finishFor(role, accentTint: accent);
+    final sharpEdges = !capsuleShape && !circleShape && borderRadius <= 0;
+    final baseFinish = quality.finishFor(
+      role,
+      accentTint: accent,
+      sharpEdges: sharpEdges,
+    );
     final GlassFinish effectiveFinish = fill == null
         ? baseFinish
         : GlassFinish(
             name: baseFinish.name,
             blurSigmaLogical: baseFinish.blurSigmaLogical,
             tint: Color.alphaBlend(
-              fill!.withValues(alpha: (fill!.a * 0.45).clamp(0.08, 0.48)),
+              fill!.withValues(alpha: (fill!.a * 0.38).clamp(0.12, 0.45)),
               baseFinish.tint,
             ),
             rim: baseFinish.rim,
@@ -152,11 +185,18 @@ final class AppLiquidGlass extends StatelessWidget {
 
     final Widget markedChild = _AppLiquidGlassMarker(child: child);
 
+    final Widget decoratedChild = (sharpEdges && border != null)
+        ? DecoratedBox(
+            decoration: BoxDecoration(border: border),
+            position: DecorationPosition.foreground,
+            child: markedChild,
+          )
+        : markedChild;
+
     Widget surface = GlassSurface(
       borderRadius: g1455Radius,
       finish: effectiveFinish,
-      ripple: glow ? const GlassRipple() : null,
-      child: markedChild,
+      child: decoratedChild,
     );
 
     if (role == AppLiquidGlassRole.overlay) {
@@ -264,6 +304,8 @@ final class AppChromeGlass extends StatelessWidget {
         ownLayer: floatsOverContent,
         backdropKey: backdropKey,
         borderRadius: borderRadius?.topLeft.x ?? 0,
+        fill: fill,
+        border: border,
         shadows: resolvedShadows,
         child: child,
       );

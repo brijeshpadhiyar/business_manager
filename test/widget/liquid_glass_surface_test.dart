@@ -29,8 +29,8 @@ Widget _app(
     resolution: AppGlassQuality.hostResolutionFor(style),
     shadowFilter: style == AppSurfaceStyle.liquidAurora ? ShadowFilter() : null,
     adaptive: style == AppSurfaceStyle.liquidAurora ? const GlassAdaptive() : null,
-    dropMotion: const GlassDropMotion(),
-    press: const GlassPress(),
+    dropMotion: GlassDropMotion.none,
+    press: GlassPress.none,
     child: child!,
   ),
   home: home,
@@ -277,6 +277,195 @@ void main() {
       expect(find.byType(GlassScrollEdge), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'disables touch-drop ripple and deformation across GlassHost and GlassSurface',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            AppSurfaceStyle.liquidAurora,
+            themeMode: ThemeMode.dark,
+            AppGlassBackdrop(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: AppCard(
+                  onTap: () {},
+                  child: AppButton(label: 'Save', onPressed: () {}),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final host = tester.widget<GlassHost>(find.byType(GlassHost));
+        expect(host.dropMotion, GlassDropMotion.none);
+        expect(host.press, GlassPress.none);
+        expect(host.ripple, isNull);
+
+        for (final surface in tester.widgetList<GlassSurface>(
+          find.byType(GlassSurface),
+        )) {
+          expect(surface.ripple, isNull);
+        }
+      },
+    );
+
+    for (final style in [
+      AppSurfaceStyle.modernGlass,
+      AppSurfaceStyle.liquidAurora,
+    ]) {
+      testWidgets(
+        'AppDropdown opens readable AppChromeGlass overlay and selects item (${style.name})',
+        (tester) async {
+          String? selected = 'Both';
+          await tester.pumpWidget(
+            _app(
+              style,
+              themeMode: ThemeMode.dark,
+              AppGlassBackdrop(
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: StatefulBuilder(
+                    builder: (context, setState) => AppCard(
+                      child: AppDropdown<String>(
+                        label: 'Business type',
+                        value: selected,
+                        items: const [
+                          'Manufacturer (own goods)',
+                          'Job worker (work for others)',
+                          'Both',
+                        ],
+                        itemLabelBuilder: (v) => v,
+                        onChanged: (v) => setState(() => selected = v),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byType(AppDropdown<String>));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Manufacturer (own goods)'), findsOneWidget);
+          expect(find.text('Job worker (work for others)'), findsOneWidget);
+          expect(
+            find.ancestor(
+              of: find.text('Manufacturer (own goods)'),
+              matching: find.byType(AppChromeGlass),
+            ),
+            findsOneWidget,
+          );
+
+          await tester.tap(find.text('Manufacturer (own goods)'));
+          await tester.pumpAndSettle();
+
+          expect(selected, 'Manufacturer (own goods)');
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets(
+      'AppActionOverflowMenu opens frosted AppChromeGlass overlay and invokes callback',
+      (tester) async {
+        String? chosen;
+        await tester.pumpWidget(
+          _app(
+            AppSurfaceStyle.modernGlass,
+            themeMode: ThemeMode.light,
+            AppScaffold(
+              title: 'Profile',
+              actions: [
+                AppActionOverflowMenu(
+                  items: const [
+                    AppOverflowMenuItem(id: 'edit', label: 'Edit Item'),
+                    AppOverflowMenuItem(
+                      id: 'delete',
+                      label: 'Delete Item',
+                      isDestructive: true,
+                    ),
+                  ],
+                  onSelected: (id) => chosen = id,
+                ),
+              ],
+              body: const Text('Body'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(AppActionOverflowMenu));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.ancestor(
+            of: find.text('Delete Item'),
+            matching: find.byType(AppChromeGlass),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Delete Item'));
+        await tester.pumpAndSettle();
+
+        expect(chosen, 'delete');
+      },
+    );
+
+    testWidgets(
+      'Modern Frosted Glass applies optical shadows on AppCard and AppButton',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            AppSurfaceStyle.modernGlass,
+            themeMode: ThemeMode.dark,
+            AppGlassBackdrop(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: AppCard(
+                  child: AppButton(label: 'Primary CTA', onPressed: () {}),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final shadowedCards = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(AppCard),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .where((box) {
+              final d = box.decoration;
+              return d is BoxDecoration &&
+                  d.boxShadow != null &&
+                  d.boxShadow!.isNotEmpty;
+            });
+        expect(shadowedCards, isNotEmpty);
+
+        final shadowedButtons = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(AppButton),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .where((box) {
+              final d = box.decoration;
+              return d is BoxDecoration &&
+                  d.boxShadow != null &&
+                  d.boxShadow!.isNotEmpty;
+            });
+        expect(shadowedButtons, isNotEmpty);
+      },
+    );
   });
 
   group('Floating tab bar & responsive viewports', () {

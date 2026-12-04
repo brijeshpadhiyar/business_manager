@@ -6,7 +6,7 @@ import 'package:business_manager/core/widgets/app_card.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
-import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/widgets/app_glass_popup_menu.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 
@@ -429,30 +429,53 @@ final class _AppDataTableState<T> extends State<AppDataTable<T>> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButton<int>(
-              isDense: d.isCompact,
-              dropdownColor: context.surfaceTokens.glassFillStrong,
-              borderRadius: d.radiusMdBorder,
-              value: pageSize,
-              underline: const SizedBox.shrink(),
-              items: pageSizeOptions
-                  .map(
-                    (size) => DropdownMenuItem<int>(
-                      value: size,
-                      child: Text(
-                        context.l10n.uxPerPage(size),
-                        style: d.isCompact ? theme.textTheme.bodySmall : null,
+            Builder(
+              builder: (triggerContext) => InkWell(
+                borderRadius: d.radiusMdBorder,
+                onTap: () async {
+                  final picked = await showAppGlassPopupMenu<int>(
+                    context: triggerContext,
+                    minWidth: 132,
+                    maxWidth: 180,
+                    items: [
+                      for (final size in pageSizeOptions)
+                        AppGlassMenuItem<int>(
+                          value: size,
+                          label: context.l10n.uxPerPage(size),
+                          selected: size == pageSize,
+                        ),
+                    ],
+                  );
+                  if (picked == null) return;
+                  setState(() {
+                    _userSelectedPageSize = picked.value;
+                    _pageIndex = 0;
+                  });
+                },
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: d.sm,
+                    vertical: d.isCompact ? 4 : 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        context.l10n.uxPerPage(pageSize),
+                        style: d.isCompact
+                            ? theme.textTheme.bodySmall
+                            : theme.textTheme.bodyMedium,
                       ),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (next) {
-                if (next == null) return;
-                setState(() {
-                  _userSelectedPageSize = next;
-                  _pageIndex = 0;
-                });
-              },
+                      SizedBox(width: d.xxs),
+                      Icon(
+                        AppIcons.expandMore,
+                        size: d.iconSm + 2,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
             SizedBox(width: d.sm),
             Semantics(

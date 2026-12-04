@@ -345,14 +345,17 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
     final isDark = brightness == Brightness.dark;
     final palette = AppPresetPalette.of(preset);
     final primaryAccent = palette.primaryFor(brightness);
+    final orb1 = isDark ? palette.accentOrbDark : palette.accentOrbLight;
+    final orb2 = isDark ? palette.secondaryOrbDark : palette.secondaryOrbLight;
+    final orb3 = isDark ? palette.tertiaryDark : palette.tertiaryLight;
 
     final isAurora = style == AppSurfaceStyle.liquidAurora;
     if (isDark) {
       final darkFill = palette.surfaceContainerDark.withValues(
-        alpha: isAurora ? 0.24 : 0.78,
+        alpha: isAurora ? 0.34 : 0.82,
       );
       final darkFillStrong = palette.surfaceHighDark.withValues(
-        alpha: isAurora ? 0.36 : 0.90,
+        alpha: isAurora ? 0.86 : 0.94,
       );
       return AppSurfaceTokens(
         surfaceStyle: style,
@@ -360,97 +363,101 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
         glassFill: darkFill,
         glassFillStrong: darkFillStrong,
         glassBorder: Color.alphaBlend(
-          Colors.white.withValues(alpha: isAurora ? 0.24 : 0.12),
+          Colors.white.withValues(alpha: isAurora ? 0.28 : 0.16),
           palette.borderDark,
         ),
-        glassHighlightTop: darkFill,
-        glassHighlightBottom: darkFill,
-        cardShadow: const Color(0xFF020617).withValues(alpha: isAurora ? 0.26 : 0.30),
-        ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.18 : 0.10),
-        subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.12 : 0.08),
+        glassHighlightTop: Color.alphaBlend(
+          Colors.white.withValues(alpha: isAurora ? 0.14 : 0.06),
+          darkFill,
+        ),
+        glassHighlightBottom: Color.alphaBlend(
+          palette.surfaceLowestDark.withValues(alpha: isAurora ? 0.18 : 0.10),
+          darkFill,
+        ),
+        cardShadow: const Color(
+          0xFF020617,
+        ).withValues(alpha: isAurora ? 0.36 : 0.44),
+        ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.22 : 0.12),
+        subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.14 : 0.09),
         navGlassFill: palette.surfaceLowDark.withValues(
-          alpha: isAurora ? 0.32 : 0.84,
+          alpha: isAurora ? 0.62 : 0.84,
         ),
         navGlassBorder: Color.alphaBlend(
-          Colors.white.withValues(alpha: isAurora ? 0.22 : 0.10),
+          Colors.white.withValues(alpha: isAurora ? 0.24 : 0.14),
           palette.borderDark,
         ),
         inputGlassFill: palette.surfaceLowDark.withValues(
-          alpha: isAurora ? 0.22 : 0.82,
+          alpha: isAurora ? 0.36 : 0.78,
         ),
         dialogGlassFill: palette.surfaceHighDark.withValues(
-          alpha: isAurora ? 0.50 : 0.92,
+          alpha: isAurora ? 0.82 : 0.94,
         ),
-        backdropTop: isAurora
-            ? Color.alphaBlend(
-                primaryAccent.withValues(alpha: 0.18),
-                palette.canvasDark,
-              )
-            : palette.canvasDark,
-        backdropMid: isAurora
-            ? Color.alphaBlend(
-                primaryAccent.withValues(alpha: 0.06),
-                palette.canvasDark,
-              )
-            : palette.canvasDark,
+        backdropTop: Color.alphaBlend(
+          primaryAccent.withValues(alpha: isAurora ? 0.22 : 0.10),
+          palette.canvasDark,
+        ),
+        backdropMid: Color.alphaBlend(
+          orb2.withValues(alpha: isAurora ? 0.09 : 0.03),
+          palette.canvasDark,
+        ),
         backdropBottom: palette.canvasDark,
-        orbPrimary: isAurora
-            ? primaryAccent.withValues(alpha: 0.20)
-            : const Color(0x00000000),
-        orbSecondary: const Color(0x00000000),
-        orbAccent: const Color(0x00000000),
+        orbPrimary: orb1.withValues(alpha: isAurora ? 0.22 : 0.10),
+        orbSecondary: orb2.withValues(alpha: isAurora ? 0.16 : 0.07),
+        orbAccent: orb3.withValues(alpha: isAurora ? 0.08 : 0.0),
       );
     }
 
     final lightFill = palette.cardSurfaceLight.withValues(
-      alpha: isAurora ? 0.24 : 0.86,
+      alpha: isAurora ? 0.42 : 0.88,
     );
     final lightFillStrong = palette.cardSurfaceLight.withValues(
-      alpha: isAurora ? 0.36 : 0.94,
+      alpha: isAurora ? 0.90 : 0.97,
     );
     return AppSurfaceTokens(
       surfaceStyle: style,
       preset: preset,
       glassFill: lightFill,
       glassFillStrong: lightFillStrong,
-      glassBorder: palette.borderStrongLight.withValues(
-        alpha: isAurora ? 0.52 : 0.72,
+      glassBorder: isAurora
+          ? Color.alphaBlend(
+              Colors.white.withValues(alpha: 0.55),
+              palette.borderStrongLight.withValues(alpha: 0.78),
+            )
+          : palette.borderStrongLight.withValues(alpha: 0.84),
+      glassHighlightTop: palette.cardSurfaceLight.withValues(
+        alpha: isAurora ? 0.68 : 0.96,
       ),
-      glassHighlightTop: lightFill,
-      glassHighlightBottom: lightFill,
-      cardShadow: AppColors.shadowInk.withValues(alpha: isAurora ? 0.08 : 0.09),
-      ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.12 : 0.06),
-      subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.10 : 0.06),
+      glassHighlightBottom: Color.alphaBlend(
+        palette.surfaceContainerLight.withValues(alpha: isAurora ? 0.24 : 0.35),
+        lightFill,
+      ),
+      cardShadow: AppColors.shadowInk.withValues(alpha: isAurora ? 0.10 : 0.12),
+      ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.14 : 0.08),
+      subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.11 : 0.07),
       navGlassFill: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.30 : 0.88,
+        alpha: isAurora ? 0.68 : 0.88,
       ),
       navGlassBorder: palette.borderStrongLight.withValues(
-        alpha: isAurora ? 0.50 : 0.68,
+        alpha: isAurora ? 0.58 : 0.75,
       ),
       inputGlassFill: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.24 : 0.90,
+        alpha: isAurora ? 0.44 : 0.90,
       ),
       dialogGlassFill: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.48 : 0.94,
+        alpha: isAurora ? 0.86 : 0.97,
       ),
-      backdropTop: isAurora
-          ? Color.alphaBlend(
-              primaryAccent.withValues(alpha: 0.11),
-              palette.canvasLight,
-            )
-          : palette.canvasLight,
-      backdropMid: isAurora
-          ? Color.alphaBlend(
-              primaryAccent.withValues(alpha: 0.04),
-              palette.canvasLight,
-            )
-          : palette.canvasLight,
+      backdropTop: Color.alphaBlend(
+        primaryAccent.withValues(alpha: isAurora ? 0.13 : 0.07),
+        palette.canvasLight,
+      ),
+      backdropMid: Color.alphaBlend(
+        orb2.withValues(alpha: isAurora ? 0.05 : 0.02),
+        palette.canvasLight,
+      ),
       backdropBottom: palette.canvasLight,
-      orbPrimary: isAurora
-          ? primaryAccent.withValues(alpha: 0.14)
-          : const Color(0x00000000),
-      orbSecondary: const Color(0x00000000),
-      orbAccent: const Color(0x00000000),
+      orbPrimary: orb1.withValues(alpha: isAurora ? 0.18 : 0.09),
+      orbSecondary: orb2.withValues(alpha: isAurora ? 0.12 : 0.06),
+      orbAccent: orb3.withValues(alpha: isAurora ? 0.07 : 0.0),
     );
   }
 

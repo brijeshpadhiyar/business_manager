@@ -156,7 +156,7 @@ abstract final class AppTheme {
       preset: preset,
     );
 
-    final glassInputBorderColor = palette.borderStrongFor(brightness);
+    final glassInputBorderColor = surfaceTokens.glassBorder;
 
     final outlineBorder = OutlineInputBorder(
       borderRadius: density.radiusMdBorder,
@@ -269,11 +269,15 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: surfaceTokens.glassFill,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.fullBorder),
-        side: BorderSide(color: colorScheme.outlineVariant),
+        side: BorderSide(color: surfaceTokens.glassBorder),
         padding: density.chipPadding,
         selectedColor: colorScheme.primaryContainer,
         checkmarkColor: colorScheme.onPrimaryContainer,
         labelStyle: textTheme.labelMedium,
+        elevation: 1.5,
+        pressElevation: 3.0,
+        shadowColor: surfaceTokens.cardShadow,
+        surfaceTintColor: Colors.transparent,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -380,7 +384,7 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surfaceTokens.dialogGlassFill,
         surfaceTintColor: Colors.transparent,
-        elevation: 8,
+        elevation: 10,
         shadowColor: surfaceTokens.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: density.radiusXlBorder,
@@ -392,7 +396,7 @@ abstract final class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: surfaceTokens.glassFillStrong,
         surfaceTintColor: Colors.transparent,
-        elevation: 6,
+        elevation: 8,
         shadowColor: surfaceTokens.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: density.radiusLgBorder,
@@ -405,7 +409,7 @@ abstract final class AppTheme {
             surfaceTokens.glassFillStrong,
           ),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-          elevation: const WidgetStatePropertyAll(6),
+          elevation: const WidgetStatePropertyAll(8),
           shadowColor: WidgetStatePropertyAll(surfaceTokens.cardShadow),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
@@ -421,7 +425,7 @@ abstract final class AppTheme {
             surfaceTokens.glassFillStrong,
           ),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-          elevation: const WidgetStatePropertyAll(6),
+          elevation: const WidgetStatePropertyAll(8),
           shadowColor: WidgetStatePropertyAll(surfaceTokens.cardShadow),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
