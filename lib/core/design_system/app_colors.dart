@@ -2,49 +2,38 @@ import 'package:business_manager/core/design_system/app_theme_presets.dart';
 import 'package:business_manager/core/theme/theme_state.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// StitchFlow "Indigo Thread" color system and Next-Gen Glass tokens.
+/// StitchFlow Brand Color System — Two-Color Navy (`#142D4E`) & Teal (`#159B91`).
 ///
-/// Built like Tailwind / Radix scales: every brand hue has a 50–950 ramp, and
-/// UI code should reference *roles* (brandPrimary, surfaces, semantic tokens)
-/// rather than raw steps. All text/background pairs target WCAG 2.2 AA.
+/// Uses strictly two brand hues (Navy + Teal) paired with neutral Slate
+/// surfaces. Semantic status colors are reserved exclusively for genuine
+/// business/status states (success, warning, error, info, reversed).
+/// All text/background pairs target WCAG 2.2 AA contrast.
 abstract final class AppColors {
-  // ── Indigo (primary) ───────────────────────────────────────────────────────
-  static const Color indigo50 = Color(0xFFEEF2FF);
-  static const Color indigo100 = Color(0xFFE0E7FF);
-  static const Color indigo200 = Color(0xFFC7D2FE);
-  static const Color indigo300 = Color(0xFFA5B4FC);
-  static const Color indigo400 = Color(0xFF818CF8);
-  static const Color indigo500 = Color(0xFF6366F1);
-  static const Color indigo600 = Color(0xFF4F46E5);
-  static const Color indigo700 = Color(0xFF4338CA);
-  static const Color indigo800 = Color(0xFF3730A3);
-  static const Color indigo900 = Color(0xFF312E81);
-  static const Color indigo950 = Color(0xFF1E1B4B);
+  // ── Primary Brand Navy (#142D4E) ───────────────────────────────────────────
+  static const Color navy50 = Color(0xFFEDF2F8);
+  static const Color navy100 = Color(0xFFD6E1EE);
+  static const Color navy200 = Color(0xFFAEBFD8);
+  static const Color navy300 = Color(0xFF7F9CC2);
+  static const Color navy400 = Color(0xFF587CA8);
+  static const Color navy500 = Color(0xFF2E527F);
+  static const Color navy600 = Color(0xFF1D3B63);
+  static const Color navy700 = Color(0xFF142D4E);
+  static const Color navy800 = Color(0xFF0F233D);
+  static const Color navy900 = Color(0xFF0A182B);
+  static const Color navy950 = Color(0xFF060E1A);
 
-  // ── Emerald (secondary) ────────────────────────────────────────────────────
-  static const Color emerald50 = Color(0xFFECFDF5);
-  static const Color emerald100 = Color(0xFFD1FAE5);
-  static const Color emerald200 = Color(0xFFA7F3D0);
-  static const Color emerald300 = Color(0xFF6EE7B7);
-  static const Color emerald400 = Color(0xFF34D399);
-  static const Color emerald500 = Color(0xFF10B981);
-  static const Color emerald600 = Color(0xFF059669);
-  static const Color emerald700 = Color(0xFF047857);
-  static const Color emerald800 = Color(0xFF065F46);
-  static const Color emerald900 = Color(0xFF064E3B);
-  static const Color emerald950 = Color(0xFF022C22);
-
-  // ── Saffron (accent) ───────────────────────────────────────────────────────
-  static const Color saffron50 = Color(0xFFFFFBEB);
-  static const Color saffron100 = Color(0xFFFEF3C7);
-  static const Color saffron200 = Color(0xFFFDE68A);
-  static const Color saffron300 = Color(0xFFFCD34D);
-  static const Color saffron400 = Color(0xFFFBBF24);
-  static const Color saffron500 = Color(0xFFF59E0B);
-  static const Color saffron600 = Color(0xFFD97706);
-  static const Color saffron700 = Color(0xFFB45309);
-  static const Color saffron800 = Color(0xFF92400E);
-  static const Color saffron900 = Color(0xFF78350F);
+  // ── Secondary Brand Teal (#159B91) ─────────────────────────────────────────
+  static const Color teal50 = Color(0xFFE8F7F5);
+  static const Color teal100 = Color(0xFFC7ECE8);
+  static const Color teal200 = Color(0xFF8FDAD2);
+  static const Color teal300 = Color(0xFF4EC5BA);
+  static const Color teal400 = Color(0xFF26AFA4);
+  static const Color teal500 = Color(0xFF159B91);
+  static const Color teal600 = Color(0xFF0F7E75);
+  static const Color teal700 = Color(0xFF0B6B63);
+  static const Color teal800 = Color(0xFF084F4A);
+  static const Color teal900 = Color(0xFF053834);
+  static const Color teal950 = Color(0xFF02221F);
 
   // ── Slate (neutral) ────────────────────────────────────────────────────────
   static const Color slate50 = Color(0xFFF8FAFC);
@@ -60,9 +49,10 @@ abstract final class AppColors {
   static const Color slate950 = Color(0xFF020617);
 
   // ── Brand roles ────────────────────────────────────────────────────────────
-  static const Color brandPrimary = indigo600;
-  static const Color brandSecondary = emerald600;
-  static const Color brandAccent = saffron500;
+  static const Color brandNavy = Color(0xFF142D4E);
+  static const Color brandTeal = Color(0xFF159B91);
+  static const Color brandPrimary = brandNavy;
+  static const Color brandSecondary = brandTeal;
   static const Color brandSurface = slate50;
 
   /// Ink used for shadows in light mode (tinted, never pure black).
@@ -75,73 +65,68 @@ abstract final class AppColors {
   static const Color lightBorder = slate200;
   static const Color lightBorderStrong = slate300;
 
-  // ── Dark surfaces (indigo-tinted night) ────────────────────────────────────
-  static const Color darkBackground = Color(0xFF0B1020);
-  static const Color darkSurfaceLowest = Color(0xFF080C18);
-  static const Color darkSurface = Color(0xFF0B1020);
-  static const Color darkSurfaceLow = Color(0xFF121833);
-  static const Color darkSurfaceContainer = Color(0xFF161D3B);
-  static const Color darkSurfaceHigh = Color(0xFF1A2142);
-  static const Color darkSurfaceHighest = Color(0xFF222A50);
-  static const Color darkBorder = Color(0xFF262E52);
-  static const Color darkBorderStrong = Color(0xFF343D68);
+  // ── Dark surfaces (navy-tinted night) ──────────────────────────────────────
+  static const Color darkBackground = Color(0xFF09111E);
+  static const Color darkSurfaceLowest = Color(0xFF060C16);
+  static const Color darkSurface = Color(0xFF09111E);
+  static const Color darkSurfaceLow = Color(0xFF0F1A2C);
+  static const Color darkSurfaceContainer = Color(0xFF132238);
+  static const Color darkSurfaceHigh = Color(0xFF172943);
+  static const Color darkSurfaceHighest = Color(0xFF1E3352);
+  static const Color darkBorder = Color(0xFF233857);
+  static const Color darkBorderStrong = Color(0xFF314C73);
 
   // Theme seed aliases
   static const Color primarySeed = brandPrimary;
   static const Color secondarySeed = brandSecondary;
-  static const Color accentSeed = brandAccent;
 
-  // Light semantic colors (100% invariant across all theme presets)
+  // Light semantic colors (status-only, WCAG 2.2 AA)
   static const Color lightGoodStock = Color(0xFF166534);
   static const Color lightGoodStockContainer = Color(0xFFDCFCE7);
-  static const Color lightPending = saffron700;
-  static const Color lightPendingContainer = saffron100;
+  static const Color lightPending = Color(0xFFB45309);
+  static const Color lightPendingContainer = Color(0xFFFEF3C7);
   static const Color lightDamaged = Color(0xFFB91C1C);
   static const Color lightDamagedContainer = Color(0xFFFEE2E2);
   static const Color lightAdvanceCredit = Color(0xFF0369A1);
   static const Color lightAdvanceCreditContainer = Color(0xFFE0F2FE);
   static const Color lightReversed = Color(0xFF6D28D9);
   static const Color lightReversedContainer = Color(0xFFEDE9FE);
-  static const Color lightInfo = indigo700;
-  static const Color lightInfoContainer = indigo50;
+  static const Color lightInfo = navy700;
+  static const Color lightInfoContainer = navy50;
 
-  // Dark semantic colors (100% invariant across all theme presets)
+  // Dark semantic colors (status-only, WCAG 2.2 AA)
   static const Color darkGoodStock = Color(0xFF4ADE80);
   static const Color darkGoodStockContainer = Color(0xFF14532D);
-  static const Color darkPending = saffron300;
-  static const Color darkPendingContainer = saffron900;
+  static const Color darkPending = Color(0xFFFCD34D);
+  static const Color darkPendingContainer = Color(0xFF78350F);
   static const Color darkDamaged = Color(0xFFFCA5A5);
   static const Color darkDamagedContainer = Color(0xFF7F1D1D);
   static const Color darkAdvanceCredit = Color(0xFF7DD3FC);
   static const Color darkAdvanceCreditContainer = Color(0xFF0C4A6E);
   static const Color darkReversed = Color(0xFFC4B5FD);
   static const Color darkReversedContainer = Color(0xFF4C1D95);
-  static const Color darkInfo = indigo300;
-  static const Color darkInfoContainer = indigo950;
+  static const Color darkInfo = navy300;
+  static const Color darkInfoContainer = navy900;
 
   /// Text on the dark-mode error colour (deep red, red-950).
   static const Color darkOnError = Color(0xFF450A0A);
 
-  /// Brand hero gradient: Indigo 700 → Indigo 500 → Emerald 600 (135°).
+  /// Brand hero gradient: Navy 800 → Brand Navy (#142D4E) → Teal 600.
   static const LinearGradient heroGradientLight = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [indigo700, indigo500, emerald600],
-    stops: [0.0, 0.55, 1.0],
+    colors: [navy800, brandNavy, teal600],
+    stops: [0.0, 0.56, 1.0],
   );
 
   static const LinearGradient heroGradientDark = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [indigo900, indigo950, emerald900],
-    stops: [0.0, 0.55, 1.0],
+    colors: [navy950, navy800, teal900],
+    stops: [0.0, 0.56, 1.0],
   );
 
-  /// Text, icons and glass on top of [heroGradientLight] / [heroGradientDark]
-  /// (and other deep brand surfaces such as the lock screen). Both gradients
-  /// are dark, so this stays white in light and dark mode. Use it with an
-  /// alpha for secondary text (0.85–0.9), glass fills (0.12–0.15) and
-  /// borders (0.16–0.25).
+  /// Text, icons and glass on top of [heroGradientLight] / [heroGradientDark].
   static const Color onHero = Color(0xFFFFFFFF);
 
   /// Secondary text on the hero gradient.
@@ -151,13 +136,13 @@ abstract final class AppColors {
   static const LinearGradient primaryButtonGradientLight = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [indigo600, indigo700],
+    colors: [brandNavy, navy800],
   );
 
   static const LinearGradient primaryButtonGradientDark = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [indigo400, indigo500],
+    colors: [navy300, navy400],
   );
 }
 
@@ -281,36 +266,34 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   }
 }
 
-/// Colorblind-safe categorical palette for multi-series charts, expense
-/// categories, and stock-distribution segments so non-error business buckets
-/// never reuse alert/danger colors.
+/// Colorblind-safe categorical palette led by StitchFlow Navy & Teal for
+/// multi-series charts and distribution bars.
 abstract final class AppChartPalette {
   static const List<Color> light = <Color>[
-    Color(0xFF4F46E5), // Indigo
-    Color(0xFF0D9488), // Teal
-    Color(0xFFC25E08), // Rich Ochre (>= 3.5:1 vs all light canvases)
-    Color(0xFF7C3AED), // Plum-Violet
-    Color(0xFF0284C7), // Ocean Sky
-    Color(0xFFBE185D), // Berry Rose
-    Color(0xFF4D7C0F), // Moss Olive
+    AppColors.brandNavy, // Primary Navy (#142D4E)
+    AppColors.brandTeal, // Secondary Teal (#159B91)
+    AppColors.navy500, // Mid Navy (#2E527F)
+    AppColors.teal700, // Deep Teal (#0B6B63)
+    AppColors.slate600, // Slate (#475569)
+    AppColors.navy600, // Navy 600 (#1D3B63)
+    AppColors.teal600, // Teal 600 (#0F7E75)
   ];
 
   static const List<Color> dark = <Color>[
-    Color(0xFF818CF8), // Soft Indigo
-    Color(0xFF2DD4BF), // Aqua Teal
-    Color(0xFFFBBF24), // Saffron Gold
-    Color(0xFFA78BFA), // Lavender Plum
-    Color(0xFF38BDF8), // Sky Blue
-    Color(0xFFF472B6), // Blossom Rose
-    Color(0xFFA3E635), // Lime Olive
+    AppColors.navy300, // Soft Navy (#7F9CC2)
+    AppColors.teal300, // Bright Teal (#4EC5BA)
+    AppColors.navy200, // Pale Navy (#AEBFD8)
+    AppColors.teal400, // Teal 400 (#26AFA4)
+    AppColors.slate300, // Slate 300 (#CBD5E1)
+    AppColors.navy400, // Navy 400 (#587CA8)
+    AppColors.teal200, // Teal 200 (#8FDAD2)
   ];
 
   static List<Color> categorical(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 }
 
-/// Surface tokens for StitchFlow's Next-Gen adaptive glass & soft-elevation
-/// system (`Classic Solid`, `Modern Frosted Glass`, `Liquid Glass`).
+/// Surface tokens for StitchFlow's adaptive glass & surface system.
 @immutable
 final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
   const AppSurfaceTokens({
@@ -340,7 +323,7 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
   factory AppSurfaceTokens.resolve({
     required Brightness brightness,
     AppSurfaceStyle style = AppSurfaceStyle.modernGlass,
-    AppThemePreset preset = AppThemePreset.indigoThread,
+    AppThemePreset preset = AppThemePreset.navyTeal,
   }) {
     final isDark = brightness == Brightness.dark;
     final palette = AppPresetPalette.of(preset);
@@ -352,10 +335,10 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
     final isAurora = style == AppSurfaceStyle.liquidAurora;
     if (isDark) {
       final darkFill = palette.surfaceContainerDark.withValues(
-        alpha: isAurora ? 0.34 : 0.82,
+        alpha: isAurora ? 0.34 : 0.86,
       );
       final darkFillStrong = palette.surfaceHighDark.withValues(
-        alpha: isAurora ? 0.86 : 0.94,
+        alpha: isAurora ? 0.88 : 0.96,
       );
       return AppSurfaceTokens(
         surfaceStyle: style,
@@ -363,11 +346,11 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
         glassFill: darkFill,
         glassFillStrong: darkFillStrong,
         glassBorder: Color.alphaBlend(
-          Colors.white.withValues(alpha: isAurora ? 0.28 : 0.16),
+          Colors.white.withValues(alpha: isAurora ? 0.24 : 0.14),
           palette.borderDark,
         ),
         glassHighlightTop: Color.alphaBlend(
-          Colors.white.withValues(alpha: isAurora ? 0.14 : 0.06),
+          Colors.white.withValues(alpha: isAurora ? 0.12 : 0.05),
           darkFill,
         ),
         glassHighlightBottom: Color.alphaBlend(
@@ -377,23 +360,23 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
         cardShadow: const Color(
           0xFF020617,
         ).withValues(alpha: isAurora ? 0.36 : 0.44),
-        ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.22 : 0.12),
-        subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.14 : 0.09),
+        ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.20 : 0.10),
+        subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.14 : 0.08),
         navGlassFill: palette.surfaceLowDark.withValues(
-          alpha: isAurora ? 0.62 : 0.84,
+          alpha: isAurora ? 0.64 : 0.88,
         ),
         navGlassBorder: Color.alphaBlend(
-          Colors.white.withValues(alpha: isAurora ? 0.24 : 0.14),
+          Colors.white.withValues(alpha: isAurora ? 0.22 : 0.12),
           palette.borderDark,
         ),
         inputGlassFill: palette.surfaceLowDark.withValues(
-          alpha: isAurora ? 0.36 : 0.78,
+          alpha: isAurora ? 0.38 : 0.82,
         ),
         dialogGlassFill: palette.surfaceHighDark.withValues(
-          alpha: isAurora ? 0.82 : 0.94,
+          alpha: isAurora ? 0.84 : 0.96,
         ),
         backdropTop: Color.alphaBlend(
-          primaryAccent.withValues(alpha: isAurora ? 0.22 : 0.10),
+          primaryAccent.withValues(alpha: isAurora ? 0.20 : 0.09),
           palette.canvasDark,
         ),
         backdropMid: Color.alphaBlend(
@@ -401,17 +384,17 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
           palette.canvasDark,
         ),
         backdropBottom: palette.canvasDark,
-        orbPrimary: orb1.withValues(alpha: isAurora ? 0.22 : 0.10),
+        orbPrimary: orb1.withValues(alpha: isAurora ? 0.20 : 0.09),
         orbSecondary: orb2.withValues(alpha: isAurora ? 0.16 : 0.07),
         orbAccent: orb3.withValues(alpha: isAurora ? 0.08 : 0.0),
       );
     }
 
     final lightFill = palette.cardSurfaceLight.withValues(
-      alpha: isAurora ? 0.42 : 0.88,
+      alpha: isAurora ? 0.42 : 0.92,
     );
     final lightFillStrong = palette.cardSurfaceLight.withValues(
-      alpha: isAurora ? 0.90 : 0.97,
+      alpha: isAurora ? 0.92 : 0.98,
     );
     return AppSurfaceTokens(
       surfaceStyle: style,
@@ -423,31 +406,31 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
               Colors.white.withValues(alpha: 0.55),
               palette.borderStrongLight.withValues(alpha: 0.78),
             )
-          : palette.borderStrongLight.withValues(alpha: 0.84),
+          : palette.borderStrongLight.withValues(alpha: 0.86),
       glassHighlightTop: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.68 : 0.96,
+        alpha: isAurora ? 0.70 : 0.98,
       ),
       glassHighlightBottom: Color.alphaBlend(
-        palette.surfaceContainerLight.withValues(alpha: isAurora ? 0.24 : 0.35),
+        palette.surfaceContainerLight.withValues(alpha: isAurora ? 0.22 : 0.30),
         lightFill,
       ),
-      cardShadow: AppColors.shadowInk.withValues(alpha: isAurora ? 0.10 : 0.12),
-      ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.14 : 0.08),
-      subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.11 : 0.07),
+      cardShadow: AppColors.shadowInk.withValues(alpha: isAurora ? 0.09 : 0.10),
+      ambientGlow: primaryAccent.withValues(alpha: isAurora ? 0.12 : 0.06),
+      subtleTint: primaryAccent.withValues(alpha: isAurora ? 0.10 : 0.06),
       navGlassFill: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.68 : 0.88,
+        alpha: isAurora ? 0.72 : 0.92,
       ),
       navGlassBorder: palette.borderStrongLight.withValues(
-        alpha: isAurora ? 0.58 : 0.75,
+        alpha: isAurora ? 0.58 : 0.78,
       ),
       inputGlassFill: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.44 : 0.90,
+        alpha: isAurora ? 0.48 : 0.94,
       ),
       dialogGlassFill: palette.cardSurfaceLight.withValues(
-        alpha: isAurora ? 0.86 : 0.97,
+        alpha: isAurora ? 0.88 : 0.98,
       ),
       backdropTop: Color.alphaBlend(
-        primaryAccent.withValues(alpha: isAurora ? 0.13 : 0.07),
+        primaryAccent.withValues(alpha: isAurora ? 0.10 : 0.05),
         palette.canvasLight,
       ),
       backdropMid: Color.alphaBlend(
@@ -455,9 +438,9 @@ final class AppSurfaceTokens extends ThemeExtension<AppSurfaceTokens> {
         palette.canvasLight,
       ),
       backdropBottom: palette.canvasLight,
-      orbPrimary: orb1.withValues(alpha: isAurora ? 0.18 : 0.09),
+      orbPrimary: orb1.withValues(alpha: isAurora ? 0.15 : 0.07),
       orbSecondary: orb2.withValues(alpha: isAurora ? 0.12 : 0.06),
-      orbAccent: orb3.withValues(alpha: isAurora ? 0.07 : 0.0),
+      orbAccent: orb3.withValues(alpha: isAurora ? 0.06 : 0.0),
     );
   }
 
@@ -611,7 +594,7 @@ extension AppSemanticColorsX on BuildContext {
       AppPresetPalette.of(surfaceTokens.preset);
 
   /// [color] scaled cleanly with the active glass translucency so tinted cards
-  /// match neighboring Modern Frosted Glass / Liquid Glass panels.
+  /// match neighboring frosted/glass panels.
   Color glassTint(Color color) {
     final tokens = surfaceTokens;
     return color.withValues(alpha: color.a * tokens.glassFill.a);

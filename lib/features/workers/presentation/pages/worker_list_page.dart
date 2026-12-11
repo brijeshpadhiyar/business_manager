@@ -6,6 +6,7 @@ import 'package:business_manager/core/router/route_paths.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/workers/domain/entities/worker_entities.dart';
 import 'package:business_manager/features/workers/presentation/bloc/worker_detail_cubit.dart';
 import 'package:business_manager/features/workers/presentation/bloc/worker_list_cubit.dart';
@@ -73,6 +74,19 @@ final class _WorkerListViewState extends State<_WorkerListView> {
   }
 
   Future<void> _openCreateWorker(BuildContext context) async {
+    final activeWorkers = context
+        .read<WorkerListCubit>()
+        .state
+        .workers
+        .where((w) => w.isActive)
+        .length;
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      currentWorkersCount: activeWorkers,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     await pushThenSettle(context, RoutePaths.workerCreate);
     if (context.mounted) {
       await context.read<WorkerListCubit>().loadWorkers();

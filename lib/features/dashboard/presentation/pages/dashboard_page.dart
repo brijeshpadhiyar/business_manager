@@ -16,6 +16,7 @@ import 'package:business_manager/features/dashboard/presentation/widgets/setup_c
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/first_time_welcome_card.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/trial_status_banner.dart';
 import 'package:business_manager/features/search/presentation/quick_actions.dart';
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
 import 'package:flutter/foundation.dart';
@@ -248,6 +249,9 @@ final class _DashboardViewState extends State<_DashboardView> {
                     ),
                   ),
                   const AppGap.md(),
+
+                  const TrialStatusBanner(),
+                  const AppGap.sm(),
 
                   if (snap != null) FirstTimeWelcomeCard(snapshot: snap),
 

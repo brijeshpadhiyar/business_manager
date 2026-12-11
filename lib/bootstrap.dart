@@ -9,6 +9,7 @@ import 'package:business_manager/core/di/injection.dart';
 import 'package:business_manager/core/platform/platform_env.dart';
 import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
 import 'package:business_manager/features/notifications/data/services/notification_refresh_coordinator.dart';
 import 'package:business_manager/features/notifications/domain/services/local_notification_service.dart';
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
@@ -49,6 +50,8 @@ Future<void> bootstrap(AppConfig config) async {
 
   await configureDependencies(config);
   await getIt<DatabaseInitializer>().initialize();
+  // Activate or load 30-day free trial / subscription entitlement first.
+  await getIt<EntitlementCubit>().initialize();
   // Read the first-launch setup flag before the router builds.
   await getIt<BusinessSetupStatus>().refresh();
   await getIt<AuthCubit>().initialize();

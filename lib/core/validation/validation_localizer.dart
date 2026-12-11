@@ -158,6 +158,9 @@ abstract final class ValidationLocalizer {
       'mobile_invalid_international' =>
         l10n.validationMobileInvalidInternational,
       'text_too_long' => l10n.validationTextTooLong,
+      'INVALID_TRIAL_EXTEND_KEY' => l10n.trialExtendInvalidKeyError,
+      'INVALID_TRIAL_EXTEND_DAYS' => l10n.trialExtendInvalidDaysError,
+      'TRIAL_EXTEND_NOT_CONFIGURED' => l10n.trialExtendNotConfiguredError,
       'worker_not_found' => l10n.validationWorkerNotFound,
       'worker_inactive' ||
       'inactive_worker' => l10n.assignmentsInactiveWorkerError,

@@ -12,6 +12,8 @@ import 'package:business_manager/features/auth/domain/services/rbac_policy.dart'
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
+import 'package:business_manager/features/licensing/domain/entities/entitlement_entities.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One everyday task the user can start in a single tap.
@@ -275,6 +277,18 @@ final class _QuickActionPill extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () async {
+            final feature = switch (action.id) {
+              'dispatch' => AppFeature.partiesAndPnl,
+              'expense' => AppFeature.cashbookAndExpenses,
+              _ => AppFeature.createOrEditData,
+            };
+            if (!await EntitlementGuard.ensureAllowed(
+              context,
+              feature: feature,
+            )) {
+              return;
+            }
+            if (!context.mounted) return;
             if (getIt.isRegistered<FormDraftService>()) {
               await getIt<FormDraftService>().recordQuickActionUse(action.id);
             }

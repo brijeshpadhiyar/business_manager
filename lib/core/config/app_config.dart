@@ -13,7 +13,15 @@ final class AppConfig {
     this.supabaseAnonKey = '',
     this.googleWebClientId = '',
     this.googleIosClientId = '',
+    this.trialExtendKeyHash = '',
+    this.trialExtendKeySalt = '',
+    this.razorpayKeyId = '',
   });
+
+  /// SHA-256('sf_dev_salt_2026:STITCHFLOW-DEV-EXTEND') for dev QA & tests only.
+  static const String devDefaultTrialExtendKeySalt = 'sf_dev_salt_2026';
+  static const String devDefaultTrialExtendKeyHash =
+      '7786368590a146d3447a53eff2eb95893b33325e21bfb645d169b3f35b4524bc';
 
   factory AppConfig.dev() {
     const dbName = String.fromEnvironment(
@@ -40,6 +48,18 @@ final class AppConfig {
       'GOOGLE_IOS_CLIENT_ID',
       defaultValue: '',
     );
+    const trialExtendKeyHash = String.fromEnvironment(
+      'TRIAL_EXTEND_KEY_HASH',
+      defaultValue: devDefaultTrialExtendKeyHash,
+    );
+    const trialExtendKeySalt = String.fromEnvironment(
+      'TRIAL_EXTEND_KEY_SALT',
+      defaultValue: devDefaultTrialExtendKeySalt,
+    );
+    const razorpayKeyId = String.fromEnvironment(
+      'RAZORPAY_KEY_ID',
+      defaultValue: '',
+    );
     return const AppConfig(
       flavor: AppFlavor.dev,
       databaseName: dbName,
@@ -49,6 +69,9 @@ final class AppConfig {
       supabaseAnonKey: supabaseAnonKey,
       googleWebClientId: googleWebClientId,
       googleIosClientId: googleIosClientId,
+      trialExtendKeyHash: trialExtendKeyHash,
+      trialExtendKeySalt: trialExtendKeySalt,
+      razorpayKeyId: razorpayKeyId,
     );
   }
 
@@ -77,6 +100,18 @@ final class AppConfig {
       'GOOGLE_IOS_CLIENT_ID',
       defaultValue: '',
     );
+    const trialExtendKeyHash = String.fromEnvironment(
+      'TRIAL_EXTEND_KEY_HASH',
+      defaultValue: '',
+    );
+    const trialExtendKeySalt = String.fromEnvironment(
+      'TRIAL_EXTEND_KEY_SALT',
+      defaultValue: '',
+    );
+    const razorpayKeyId = String.fromEnvironment(
+      'RAZORPAY_KEY_ID',
+      defaultValue: '',
+    );
     return const AppConfig(
       flavor: AppFlavor.prod,
       databaseName: dbName,
@@ -87,6 +122,9 @@ final class AppConfig {
       supabaseAnonKey: supabaseAnonKey,
       googleWebClientId: googleWebClientId,
       googleIosClientId: googleIosClientId,
+      trialExtendKeyHash: trialExtendKeyHash,
+      trialExtendKeySalt: trialExtendKeySalt,
+      razorpayKeyId: razorpayKeyId,
     );
   }
 
@@ -114,6 +152,15 @@ final class AppConfig {
   final String supabaseAnonKey;
   final String googleWebClientId;
   final String googleIosClientId;
+  final String trialExtendKeyHash;
+  final String trialExtendKeySalt;
+  final String razorpayKeyId;
+
+  bool get isTrialExtendKeyConfigured =>
+      trialExtendKeyHash.trim().isNotEmpty &&
+      trialExtendKeySalt.trim().isNotEmpty;
+
+  bool get isRazorpayConfigured => razorpayKeyId.trim().isNotEmpty;
 
   bool get isDev => flavor.isDev;
   bool get isProd => flavor.isProd;

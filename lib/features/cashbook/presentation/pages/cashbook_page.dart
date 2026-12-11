@@ -19,6 +19,8 @@ import 'package:business_manager/features/cashbook/domain/entities/cashbook_enti
 import 'package:business_manager/features/cashbook/presentation/bloc/cashbook_cubit.dart';
 import 'package:business_manager/features/cashbook/presentation/widgets/cashbook_opening_balance_dialog.dart';
 import 'package:business_manager/features/cashbook/presentation/widgets/expense_detail_sheet.dart';
+import 'package:business_manager/features/licensing/domain/entities/entitlement_entities.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/reports/domain/entities/report_filter.dart';
 import 'package:business_manager/l10n/generated/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +50,13 @@ final class _CashbookView extends StatelessWidget {
   const _CashbookView();
 
   Future<void> _openCreateExpense(BuildContext context) async {
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      feature: AppFeature.cashbookAndExpenses,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     final saved = await pushThenSettle<bool>(context, RoutePaths.expenseCreate);
     if (saved == true && context.mounted) {
       await context.read<CashbookCubit>().load();
@@ -55,6 +64,13 @@ final class _CashbookView extends StatelessWidget {
   }
 
   Future<void> _openCreateTransfer(BuildContext context) async {
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      feature: AppFeature.cashbookAndExpenses,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     final saved = await pushThenSettle<bool>(context, RoutePaths.cashbookTransferCreate);
     if (saved == true && context.mounted) {
       await context.read<CashbookCubit>().load();
@@ -92,6 +108,13 @@ final class _CashbookView extends StatelessWidget {
     BuildContext context,
     CashbookSummary summary,
   ) async {
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      feature: AppFeature.cashbookAndExpenses,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     final l10n = context.l10n;
     final cubit = context.read<CashbookCubit>();
     final res = await CashbookOpeningBalanceDialog.show(

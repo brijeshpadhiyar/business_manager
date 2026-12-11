@@ -86,6 +86,12 @@ import 'package:business_manager/features/guidance/presentation/bloc/guide_cubit
     as _i1048;
 import 'package:business_manager/features/inventory/presentation/bloc/inventory_overview_cubit.dart'
     as _i931;
+import 'package:business_manager/features/licensing/data/repositories/entitlement_repository_impl.dart'
+    as _i895;
+import 'package:business_manager/features/licensing/domain/repositories/entitlement_repository.dart'
+    as _i140;
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart'
+    as _i628;
 import 'package:business_manager/features/lots/data/repositories/colour_master_repository_impl.dart'
     as _i1065;
 import 'package:business_manager/features/lots/data/repositories/lot_repository_impl.dart'
@@ -182,6 +188,20 @@ import 'package:business_manager/features/stock_movements/domain/repositories/st
     as _i306;
 import 'package:business_manager/features/stock_movements/presentation/bloc/stock_movements_cubit.dart'
     as _i971;
+import 'package:business_manager/features/subscriptions/data/repositories/plan_catalog_repository_impl.dart'
+    as _i829;
+import 'package:business_manager/features/subscriptions/data/repositories/subscription_repository_impl.dart'
+    as _i205;
+import 'package:business_manager/features/subscriptions/data/services/razorpay_checkout_gateway.dart'
+    as _i637;
+import 'package:business_manager/features/subscriptions/domain/repositories/plan_catalog_repository.dart'
+    as _i178;
+import 'package:business_manager/features/subscriptions/domain/repositories/subscription_repository.dart'
+    as _i38;
+import 'package:business_manager/features/subscriptions/domain/services/payment_gateway.dart'
+    as _i298;
+import 'package:business_manager/features/subscriptions/presentation/bloc/subscription_cubit.dart'
+    as _i927;
 import 'package:business_manager/features/sync/data/repositories/sync_repository_impl.dart'
     as _i1059;
 import 'package:business_manager/features/sync/data/services/supabase_cloud_sync_gateway.dart'
@@ -253,6 +273,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i790.AppLogger>(),
       ),
     );
+    gh.lazySingleton<_i298.PaymentGateway>(
+      () => _i637.RazorpayCheckoutGateway(gh<_i516.AppConfig>()),
+    );
     gh.lazySingleton<_i391.WindowSecurityService>(
       () => _i128.MethodChannelWindowSecurityService(),
     );
@@ -264,6 +287,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i516.AppConfig>(),
         gh<_i177.AppDatabase>(),
         gh<_i656.IdGenerator>(),
+      ),
+    );
+    gh.lazySingleton<_i178.PlanCatalogRepository>(
+      () => _i829.PlanCatalogRepositoryImpl(
+        gh<_i516.AppConfig>(),
+        gh<_i177.AppDatabase>(),
+        gh<_i790.AppLogger>(),
       ),
     );
     gh.lazySingleton<_i588.LocaleCubit>(
@@ -293,6 +323,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.mediaStorageService(
         gh<_i516.AppConfig>(),
         gh<_i656.IdGenerator>(),
+      ),
+    );
+    gh.lazySingleton<_i140.EntitlementRepository>(
+      () => _i895.EntitlementRepositoryImpl(
+        gh<_i516.AppConfig>(),
+        gh<_i177.AppDatabase>(),
+        gh<_i656.IdGenerator>(),
+        gh<_i790.AppLogger>(),
       ),
     );
     gh.lazySingleton<_i744.BackupRestoreService>(
@@ -386,6 +424,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i790.AppLogger>(),
       ),
     );
+    gh.lazySingleton<_i628.EntitlementCubit>(
+      () => _i628.EntitlementCubit(gh<_i140.EntitlementRepository>()),
+    );
     gh.factory<_i253.CashbookCubit>(
       () => _i253.CashbookCubit(gh<_i183.CashbookRepository>()),
     );
@@ -434,6 +475,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i398.GuideVoiceService>(),
       ),
     );
+    gh.lazySingleton<_i38.SubscriptionRepository>(
+      () => _i205.SubscriptionRepositoryImpl(
+        gh<_i516.AppConfig>(),
+        gh<_i177.AppDatabase>(),
+        gh<_i656.IdGenerator>(),
+        gh<_i178.PlanCatalogRepository>(),
+        gh<_i298.PaymentGateway>(),
+        gh<_i140.EntitlementRepository>(),
+        gh<_i790.AppLogger>(),
+      ),
+    );
     gh.lazySingleton<_i995.ProductionHistoryRepository>(
       () => _i25.ProductionHistoryRepositoryImpl(
         gh<_i177.AppDatabase>(),
@@ -476,6 +528,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i666.PartyDetailCubit>(
       () => _i666.PartyDetailCubit(gh<_i669.PartyRepository>()),
+    );
+    gh.factory<_i927.SubscriptionCubit>(
+      () => _i927.SubscriptionCubit(
+        gh<_i38.SubscriptionRepository>(),
+        gh<_i628.EntitlementCubit>(),
+      ),
     );
     gh.lazySingleton<_i617.ReportsRepository>(
       () => _i546.ReportsRepositoryImpl(
@@ -567,14 +625,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i497.SyncRepository>(),
       ),
     );
-    gh.lazySingleton<_i570.SyncCubit>(
-      () => _i570.SyncCubit(
-        gh<_i497.SyncRepository>(),
-        gh<_i1043.CloudSyncGateway>(),
-        gh<_i154.AuthCubit>(),
-        gh<_i790.AppLogger>(),
-      ),
-    );
     gh.factory<_i685.JobRoutingCubit>(
       () => _i685.JobRoutingCubit(
         gh<_i1058.ProcessRoutingRepository>(),
@@ -624,6 +674,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i648.AiAssistantRepository>(),
         gh<_i398.GuideVoiceService>(),
         gh<_i656.IdGenerator>(),
+      ),
+    );
+    gh.lazySingleton<_i570.SyncCubit>(
+      () => _i570.SyncCubit(
+        gh<_i497.SyncRepository>(),
+        gh<_i1043.CloudSyncGateway>(),
+        gh<_i154.AuthCubit>(),
+        gh<_i790.AppLogger>(),
+        gh<_i628.EntitlementCubit>(),
       ),
     );
     return this;

@@ -225,13 +225,13 @@ void main() {
                       AppProportionSegment(
                         label: 'Good',
                         value: 75,
-                        color: AppColors.emerald600,
+                        color: AppColors.brandTeal,
                         displayValue: '75',
                       ),
                       AppProportionSegment(
                         label: 'Pending',
                         value: 25,
-                        color: AppColors.saffron500,
+                        color: AppColors.lightPending,
                         displayValue: '25',
                       ),
                     ],
@@ -241,7 +241,7 @@ void main() {
                       AppProportionSegment(
                         label: 'Empty',
                         value: 0,
-                        color: AppColors.indigo600,
+                        color: AppColors.brandNavy,
                       ),
                     ],
                   ),

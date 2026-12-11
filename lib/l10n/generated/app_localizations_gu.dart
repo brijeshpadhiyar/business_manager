@@ -5910,4 +5910,328 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get aiSettingsPrivacySummaryBody =>
       'તમારા રોલ મુજબ મંજૂર થયેલ સારાંશ આંકડા જ Gemini ને મોકલાય છે. ફોન નંબર, બેંક વિગતો કે મૂળ રેકોર્ડ ક્યારેય શેર થતા નથી.';
+
+  @override
+  String get trialWelcomeTitle => 'StitchFlow માં આપનું સ્વાગત છે';
+
+  @override
+  String get trialWelcomeSubtitle =>
+      'તમારો 30-દિવસનો મફત ટ્રાયલ શરૂ થઈ ગયો છે. ફરજિયાત લોગિન વગર 100% ઓફલાઇન કામ કરો.';
+
+  @override
+  String trialActivatedBadge(int days) {
+    return '30-દિવસ મફત ટ્રાયલ સક્રિય ($days દિવસ બાકી)';
+  }
+
+  @override
+  String get trialDetailsHeading => 'ટ્રાયલ વિગતો';
+
+  @override
+  String get trialStartDateLabel => 'શરૂઆતની તારીખ';
+
+  @override
+  String get trialExpiryDateLabel => 'સમાપ્તિ તારીખ';
+
+  @override
+  String get trialRemainingDaysLabel => 'બાકી સમય';
+
+  @override
+  String trialDaysRemainingBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days દિવસ બાકી',
+      one: '1 દિવસ બાકી',
+      zero: 'આજે સમાપ્ત',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trialExpiresTodayLabel => 'ટ્રાયલ આજે સમાપ્ત થાય છે';
+
+  @override
+  String get trialWelcomeStartAction => 'StitchFlow વાપરવાનું શરૂ કરો';
+
+  @override
+  String get trialOfflineGuaranteeTitle => '100% ઓફલાઇન અને ડેટા સુરક્ષિત';
+
+  @override
+  String get trialOfflineGuaranteeBody =>
+      'બધા લોટ, કારીગરો, ઉત્પાદન અને ખાતા તમારા ફોનમાં સુરક્ષિત રહે છે. ટ્રાયલ પૂરો થવાથી તમારો ડેટા ક્યારેય ડિલીટ થતો નથી.';
+
+  @override
+  String get trialFreeTrialTitle => '30-દિવસ મફત ટ્રાયલ';
+
+  @override
+  String get trialLocalModeSubtitle =>
+      'આ ડિવાઇસ પર બધી લોકલ વર્કશોપ સુવિધાઓ ચાલુ છે.';
+
+  @override
+  String trialApproachingExpiryNotice(String date) {
+    return 'તમારો ટ્રાયલ $date ના રોજ સમાપ્ત થાય છે. કામ ચાલુ રાખવા ગમે ત્યારે પ્લાન પસંદ કરો.';
+  }
+
+  @override
+  String get trialDismissReminderAction => 'આજે બંધ કરો';
+
+  @override
+  String get trialExtendWithKeyAction => 'ટ્રાયલ લંબાવો (Key)';
+
+  @override
+  String get trialExtendSheetTitle => 'મફત ટ્રાયલ લંબાવો';
+
+  @override
+  String get trialExtendKeyStepSubtitle =>
+      'ટ્રાયલના દિવસો વધારવા માટે અધિકૃત StitchFlow સિક્રેટ કી દાખલ કરો.';
+
+  @override
+  String get trialExtendKeyLabel => 'સિક્રેટ એક્સ્ટેન્શન કી';
+
+  @override
+  String get trialExtendKeyHint => 'સિક્રેટ કી દાખલ કરો';
+
+  @override
+  String get trialExtendKeyRequiredError =>
+      'કૃપા કરીને સિક્રેટ એક્સ્ટેન્શન કી દાખલ કરો.';
+
+  @override
+  String get trialExtendVerifyKeyAction => 'કી ચકાસો';
+
+  @override
+  String get trialExtendInvalidKeyError =>
+      'અમાન્ય સિક્રેટ કી. કૃપા કરીને ફરી તપાસીને પ્રયાસ કરો.';
+
+  @override
+  String get trialExtendNotConfiguredError =>
+      'આ બિલ્ડ માટે ટ્રાયલ એક્સ્ટેન્શન કી સેટ કરેલ નથી.';
+
+  @override
+  String get trialExtendKeyVerifiedBadge =>
+      'કી માન્ય થઈ — લંબાવવાના દિવસો પસંદ કરો';
+
+  @override
+  String get trialExtendDaysPrompt => 'તમે કેટલા દિવસ ટ્રાયલ લંબાવવા માંગો છો?';
+
+  @override
+  String trialDaysShortChip(int days) {
+    return '$days દિવસ';
+  }
+
+  @override
+  String get trialExtendDaysLabel => 'લંબાવવાના દિવસો (1–365)';
+
+  @override
+  String get trialExtendDaysHint => 'દા.ત. 15 અથવા 30';
+
+  @override
+  String get trialExtendInvalidDaysError => '1 થી 365 વચ્ચેના દિવસો દાખલ કરો.';
+
+  @override
+  String get trialExtendPreserveDataHint =>
+      'તમારા બધા લોટ, કારીગરો અને હિસાબ 100% સુરક્ષિત રહેશે.';
+
+  @override
+  String get trialExtendConfirmAction => 'ટ્રાયલ લંબાવો';
+
+  @override
+  String trialExtendSuccessMessage(int days, String date) {
+    return 'ટ્રાયલ $days દિવસ લંબાવવામાં આવ્યો ($date સુધી).';
+  }
+
+  @override
+  String get licenseClockTamperTitle => 'ડિવાઇસ તારીખ અને સમય ચકાસો';
+
+  @override
+  String get licenseClockTamperMessage =>
+      'ડિવાઇસનો સમય પહેલાની એન્ટ્રી કરતાં પાછળ હોય તેવું જણાય છે. એડિટિંગ ચાલુ કરવા ઓટોમેટિક તારીખ-સમય ચાલુ કરો.';
+
+  @override
+  String get licenseExpiredDialogTitle => 'ટ્રાયલ અથવા સબ્સ્ક્રિપ્શન સમાપ્ત';
+
+  @override
+  String get licenseExpiredDialogMessage =>
+      'StitchFlow હાલ Read-Only મોડમાં છે. તમારો બધો વર્કશોપ ડેટા સુરક્ષિત છે અને તમે રિપોર્ટ્સ જોઈ કે એક્સપોર્ટ કરી શકો છો.';
+
+  @override
+  String get licenseExpiredBannerTitle => 'Read-Only મોડ — ટ્રાયલ સમાપ્ત';
+
+  @override
+  String get licenseExpiredBannerSubtitle =>
+      'તમારો ડેટા 100% સુરક્ષિત છે. રિપોર્ટ/બેકઅપ ગમે ત્યારે લો, અથવા નવો પ્લાન / ટ્રાયલ કી દાખલ કરો.';
+
+  @override
+  String get licenseQuotaReachedTitle => 'પ્લાન મર્યાદા પૂર્ણ';
+
+  @override
+  String get licenseQuotaReachedMessage =>
+      'તમારા હાલના પ્લાનની કારીગર અથવા સક્રિય લોટની મર્યાદા પૂરી થઈ છે. અમર્યાદિત ક્ષમતા માટે Professional અથવા Business પ્લાન લો.';
+
+  @override
+  String get licenseFeatureLockedTitle => 'અપગ્રેડ જરૂરી';
+
+  @override
+  String get licenseFeatureLockedMessage =>
+      'આ સુવિધા માટે Professional અથવા Business પ્લાન જરૂરી છે.';
+
+  @override
+  String get licenseStatusExpired => 'સમાપ્ત (Read-Only)';
+
+  @override
+  String get subscriptionPlansHeading => 'સબ્સ્ક્રિપ્શન અને પ્લાન્સ';
+
+  @override
+  String get subscriptionCurrentStatusLabel => 'હાલની પ્લાન સ્થિતિ';
+
+  @override
+  String get subscriptionActiveLabel => 'સક્રિય સબ્સ્ક્રિપ્શન';
+
+  @override
+  String subscriptionValidUntilLabel(String date) {
+    return '$date સુધી માન્ય';
+  }
+
+  @override
+  String get subscriptionViewPlansAction => 'પ્લાન જુઓ';
+
+  @override
+  String get subscriptionChoosePlanAction => 'પ્લાન પસંદ કરો';
+
+  @override
+  String get subscriptionRenewPlanAction => 'પ્લાન રિન્યૂ કરો';
+
+  @override
+  String get subscriptionChooseCycleLabel => 'બિલિંગ સમયગાળો';
+
+  @override
+  String get subscriptionYearlySavingsBadge =>
+      'વાર્ષિક પ્લાનમાં ~2 મહિના બચાવો';
+
+  @override
+  String get subscriptionMonthlyLabel => 'માસિક';
+
+  @override
+  String get subscriptionYearlyLabel => 'વાર્ષિક';
+
+  @override
+  String get subscriptionRecommendedBadge => 'લોકપ્રિય';
+
+  @override
+  String get subscriptionCurrentBadge => 'હાલનો પ્લાન';
+
+  @override
+  String get subscriptionPerMonthLabel => '/ મહિનો';
+
+  @override
+  String get subscriptionPerYearLabel => '/ વર્ષ';
+
+  @override
+  String get subscriptionComparisonHeading => 'પ્લાન સરખામણી';
+
+  @override
+  String get subscriptionComparisonFeatureCol => 'સુવિધા';
+
+  @override
+  String get subscriptionTransactionsHeading => 'પેમેન્ટ ઇતિહાસ';
+
+  @override
+  String get subscriptionNoTransactionsLabel =>
+      'આ ડિવાઇસ પર હજુ સુધી કોઈ સબ્સ્ક્રિપ્શન પેમેન્ટ નોંધાયેલ નથી.';
+
+  @override
+  String get subscriptionActivatedSuccess =>
+      'સબ્સ્ક્રિપ્શન સફળતાપૂર્વક સક્રિય થયું!';
+
+  @override
+  String get paymentGatewayPendingConfigNotice =>
+      'ઓનલાઇન Razorpay પેમેન્ટ માટે Supabase Edge Functions અને RAZORPAY_KEY_ID સેટ કરવું જરૂરી છે. લોકલ ડેટા અને બેકઅપ સુરક્ષિત છે.';
+
+  @override
+  String get paymentBackendRequiredMessage =>
+      'આ બિલ્ડ માટે પેમેન્ટ બેકએન્ડ હજુ સેટ કરેલ નથી. REMAINING_BACKEND_REQUIREMENTS.md જુઓ.';
+
+  @override
+  String get paymentCancelledMessage =>
+      'પેમેન્ટ રદ કરવામાં આવ્યું. કોઈ ફેરફાર થયો નથી.';
+
+  @override
+  String get paymentFailedMessage =>
+      'પેમેન્ટ ચકાસણી નિષ્ફળ ગઈ અથવા પૂર્ણ થઈ શકી નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.';
+
+  @override
+  String get paymentStatusVerified => 'ચકાસાયેલ';
+
+  @override
+  String get paymentStatusPending => 'પ્રક્રિયામાં';
+
+  @override
+  String get paymentStatusCreated => 'શરૂ કરેલ';
+
+  @override
+  String get paymentStatusFailed => 'નિષ્ફળ';
+
+  @override
+  String get paymentStatusCancelled => 'રદ';
+
+  @override
+  String get planFeatureUnlimitedWorkers =>
+      'અમર્યાદિત કારીગરો અને રેટ હિસ્ટ્રી';
+
+  @override
+  String planFeatureMaxWorkers(int count) {
+    return 'વધુમાં વધુ $count સક્રિય કારીગરો';
+  }
+
+  @override
+  String get planFeatureUnlimitedLots => 'અમર્યાદિત સક્રિય લોટ';
+
+  @override
+  String planFeatureMaxLots(int count) {
+    return 'વધુમાં વધુ $count સક્રિય લોટ';
+  }
+
+  @override
+  String get planFeatureCoreWorkshop =>
+      'લોટ, ડિઝાઇન, પ્રોસેસ, સ્ટોક અને કારીગર ખાતું';
+
+  @override
+  String get planFeaturePartiesAndPnl =>
+      'પાર્ટી ખાતા, ડિસ્પેચ ચલણ અને લોટ નફો-નુકસાન';
+
+  @override
+  String get planFeatureCashbook => 'વર્કશોપ ખર્ચ અને રોકડ/બેંક બુક';
+
+  @override
+  String get planFeatureAdvancedReports =>
+      'એડવાન્સ એનાલિટિક્સ અને Excel/PDF રિપોર્ટ';
+
+  @override
+  String get planFeatureCloudSync => 'ઓટોમેટિક મલ્ટી-ડિવાઇસ ક્લાઉડ સિંક';
+
+  @override
+  String get planFeatureTeamRbac => 'ટીમ સભ્યો અને રોલ આધારિત એક્સેસ';
+
+  @override
+  String get cloudSyncConsentTitle => 'ક્લાઉડ સિંક ચાલુ કરવું છે?';
+
+  @override
+  String get cloudSyncConsentBody =>
+      'તમારા Business પ્લાનમાં સુરક્ષિત ક્લાઉડ સિંક સામેલ છે. તમારી સંમતિથી StitchFlow તમારા વર્કશોપનો ડેટા અને ફોટા તમારા અધિકૃત ડિવાઇસ પર સિંક કરશે.';
+
+  @override
+  String get cloudSyncConsentConfirmAction => 'ક્લાઉડ સિંક ચાલુ કરો';
+
+  @override
+  String get cloudSyncConsentKeepLocalAction => 'ફક્ત લોકલ રાખો';
+
+  @override
+  String get cloudSyncRequiresBusinessTitle => 'Business પ્લાન જરૂરી છે';
+
+  @override
+  String get cloudSyncRequiresBusinessBody =>
+      'મફત ટ્રાયલ, Starter અને Professional પ્લાનમાં તમારો ડેટા ફક્ત આ ફોનમાં ઓફલાઇન રહે છે. ક્લાઉડ સિંક માટે Business પ્લાન પર અપગ્રેડ કરો.';
+
+  @override
+  String get teamRequiresBusinessBody =>
+      'મલ્ટી-યુઝર ટીમ રોલ્સ અને ઇન્વાઇટ સુવિધા Business સબ્સ્ક્રિપ્શન પ્લાનમાં ઉપલબ્ધ છે.';
 }

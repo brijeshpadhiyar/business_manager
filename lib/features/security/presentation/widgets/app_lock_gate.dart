@@ -132,7 +132,7 @@ final class _PrivacyShieldOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.indigo950,
+      color: AppColors.navy950,
       child: Container(
         width: double.infinity,
         height: double.infinity,

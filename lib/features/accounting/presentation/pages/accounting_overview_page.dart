@@ -15,6 +15,7 @@ import 'package:business_manager/features/accounting/domain/entities/accounting_
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/accounting/domain/repositories/accounting_repository.dart';
 import 'package:business_manager/features/accounting/presentation/bloc/accounting_overview_cubit.dart';
 import 'package:business_manager/features/cashbook/domain/repositories/cashbook_repository.dart';
@@ -76,6 +77,8 @@ final class _AccountingOverviewViewState
   }
 
   Future<void> _openRecordPayment({String? workerId}) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     final saved = await pushThenSettle<bool>(context, 
       RoutePaths.paymentCreate(workerId: workerId),
     );
@@ -92,6 +95,8 @@ final class _AccountingOverviewViewState
   }
 
   Future<void> _confirmReversePayment(PaymentView view) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     final l10n = context.l10n;
     final reasonCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();

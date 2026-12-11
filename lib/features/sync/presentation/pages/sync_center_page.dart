@@ -7,6 +7,9 @@ import 'package:business_manager/core/utils/ist_datetime_helper.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:business_manager/features/auth/domain/entities/auth_entities.dart';
+import 'package:business_manager/features/licensing/domain/entities/entitlement_entities.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
+import 'package:business_manager/features/subscriptions/presentation/widgets/cloud_sync_consent_dialog.dart';
 import 'package:business_manager/features/sync/domain/entities/sync_entities.dart';
 import 'package:business_manager/features/sync/presentation/bloc/sync_cubit.dart';
 import 'package:business_manager/features/sync/presentation/widgets/first_login_merge_dialog.dart';
@@ -85,6 +88,12 @@ final class SyncCenterPage extends StatelessWidget {
             },
             builder: (context, state) {
               final authState = context.watch<AuthCubit>().state;
+              final entState = context.watch<EntitlementCubit?>()?.state;
+              final snap = entState?.snapshot;
+              final syncFeatureAllowed =
+                  snap == null || snap.hasFeature(AppFeature.cloudSync);
+              final syncConsented =
+                  snap == null || snap.cloudSyncConsented;
               final isSyncing = state.phase == SyncPhase.syncing;
               final d = context.density;
 
@@ -97,7 +106,54 @@ final class SyncCenterPage extends StatelessWidget {
                     subtitle: l10n.syncCenterSubtitle,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  if (!authState.isAuthenticated) ...[
+                  if (!syncFeatureAllowed) ...[
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                AppIcons.subscription,
+                                color: colorScheme.primary,
+                              ),
+                              const AppGap.hSm(),
+                              Expanded(
+                                child: AppText(
+                                  l10n.cloudSyncRequiresBusinessTitle,
+                                  variant: AppTextVariant.bodyLarge,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const AppGap.xs(),
+                          AppText(
+                            l10n.cloudSyncRequiresBusinessBody,
+                            variant: AppTextVariant.bodySmall,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          const AppGap.md(),
+                          AppButton(
+                            label: l10n.subscriptionViewPlansAction,
+                            icon: AppIcons.subscription,
+                            isExpanded: true,
+                            onPressed: () =>
+                                context.push(RoutePaths.subscriptionPlans),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else if (!syncConsented) ...[
+                    CloudSyncConsentDialog.buildConsentCard(
+                      context,
+                      onEnableConsent: () async {
+                        await context
+                            .read<EntitlementCubit>()
+                            .setCloudSyncConsent(true);
+                      },
+                    ),
+                  ] else if (!authState.isAuthenticated) ...[
                     AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

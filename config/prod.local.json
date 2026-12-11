@@ -6,5 +6,8 @@
   "SUPABASE_URL": "https://gtjznjboupwqrupxncub.supabase.co",
   "SUPABASE_ANON_KEY": "sb_publishable_uuQYLkJzjIsM1r7iQDx_ww_7xHCBkji",
   "GOOGLE_WEB_CLIENT_ID": "",
-  "GOOGLE_IOS_CLIENT_ID": ""
+  "GOOGLE_IOS_CLIENT_ID": "",
+  "TRIAL_EXTEND_KEY_SALT": "sf_prod_a87e16f532c01ecd",
+  "TRIAL_EXTEND_KEY_HASH": "5b2ce9056d9b459ac597c7513d60f48b35f30acdf33e44cecd838ddd3b614206",
+  "RAZORPAY_KEY_ID": ""
 }

@@ -9,6 +9,7 @@ import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
 import 'package:business_manager/features/lots/presentation/bloc/lot_detail_cubit.dart';
 import 'package:business_manager/features/lots/presentation/bloc/lot_list_cubit.dart';
@@ -80,6 +81,19 @@ final class _LotListViewState extends State<_LotListView> {
   }
 
   Future<void> _openCreateLotPage(BuildContext context) async {
+    final activeLots = context
+        .read<LotListCubit>()
+        .state
+        .lots
+        .where((l) => l.status == LotStatus.active)
+        .length;
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      currentActiveLotsCount: activeLots,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     final created = await pushThenSettle<bool>(context, RoutePaths.lotCreate);
     if (created == true && context.mounted) {
       await context.read<LotListCubit>().loadLots();
@@ -106,6 +120,8 @@ final class _LotListViewState extends State<_LotListView> {
   }
 
   Future<void> _confirmAndRestoreLot(BuildContext context, LotEntity lot) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     final l10n = context.l10n;
     final confirmed = await AppDialog.showConfirmation(
       context,

@@ -23,9 +23,9 @@ void main() {
   });
 
   test(
-    'Fresh database is the v14 schema with all tables, seeds and indexes',
+    'Fresh database is the v15 schema with all tables, seeds and indexes',
     () async {
-      expect(DatabaseMigrationManager.currentSchemaVersion, 14);
+      expect(DatabaseMigrationManager.currentSchemaVersion, 15);
       expect(DatabaseMigrationManager.minimumSupportedSchemaVersion, 11);
 
       final tables = await db
@@ -34,7 +34,7 @@ void main() {
             "AND name NOT LIKE 'sqlite_%'",
           )
           .get();
-      expect(tables, hasLength(37));
+      expect(tables, hasLength(40));
 
       final session = await db.syncDao.getSessionState();
       expect(session.activeRole, 'OWNER');

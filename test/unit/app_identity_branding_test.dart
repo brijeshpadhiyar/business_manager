@@ -33,10 +33,11 @@ void main() {
   });
 
   group('StitchFlow brand color tokens & theme integration', () {
-    test('uses the v1.4 Indigo Thread brand color tokens', () {
-      expect(AppColors.brandPrimary, const Color(0xFF4F46E5));
-      expect(AppColors.brandSecondary, const Color(0xFF059669));
-      expect(AppColors.brandAccent, const Color(0xFFF59E0B));
+    test('uses the unified Navy (#142D4E) & Teal (#159B91) brand color tokens', () {
+      expect(AppColors.brandPrimary, const Color(0xFF142D4E));
+      expect(AppColors.brandSecondary, const Color(0xFF159B91));
+      expect(AppColors.brandNavy, const Color(0xFF142D4E));
+      expect(AppColors.brandTeal, const Color(0xFF159B91));
       expect(AppColors.brandSurface, const Color(0xFFF8FAFC));
     });
 
@@ -44,14 +45,15 @@ void main() {
       final light = AppTheme.light();
       final dark = AppTheme.dark();
 
-      expect(light.colorScheme.primary, AppColors.brandPrimary);
-      // Light theme uses emerald700 for WCAG 2.2 AA contrast (>= 4.5:1 with white).
-      expect(light.colorScheme.secondary, AppColors.emerald700);
-      expect(light.colorScheme.tertiary, AppColors.brandAccent);
+      expect(light.colorScheme.primary, AppColors.brandNavy);
+      // Light theme uses teal700 for WCAG 2.2 AA contrast (>= 4.5:1 with white).
+      expect(light.colorScheme.secondary, AppColors.teal700);
+      expect(light.colorScheme.tertiary, AppColors.brandTeal);
       expect(light.colorScheme.surface, AppColors.brandSurface);
 
       expect(dark.brightness, Brightness.dark);
-      expect(dark.colorScheme.primary, AppColors.indigo400);
+      expect(dark.colorScheme.primary, AppColors.navy300);
+      expect(dark.colorScheme.secondary, AppColors.teal400);
       expect(dark.colorScheme.surface, AppColors.darkSurface);
 
       // Existing semantic status tokens remain intact

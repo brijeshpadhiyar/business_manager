@@ -151,15 +151,16 @@ final class AppShadows {
       s2: -4,
       a2: 0.11,
     ),
+    /// Keyboard focus ring (3px Teal halo).
     focus: [
       BoxShadow(
-        color: AppColors.indigo500.withValues(alpha: 0.35),
+        color: AppColors.brandTeal.withValues(alpha: 0.35),
         spreadRadius: 3,
       ),
     ],
     brandGlow: [
       BoxShadow(
-        color: AppColors.indigo600.withValues(alpha: 0.28),
+        color: AppColors.brandNavy.withValues(alpha: 0.24),
         offset: const Offset(0, 6),
         blurRadius: 18,
         spreadRadius: -2,
@@ -230,13 +231,13 @@ final class AppShadows {
     ),
     focus: [
       BoxShadow(
-        color: AppColors.indigo400.withValues(alpha: 0.45),
+        color: AppColors.teal400.withValues(alpha: 0.42),
         spreadRadius: 3,
       ),
     ],
     brandGlow: [
       BoxShadow(
-        color: AppColors.indigo500.withValues(alpha: 0.34),
+        color: AppColors.navy400.withValues(alpha: 0.32),
         offset: const Offset(0, 6),
         blurRadius: 18,
         spreadRadius: -2,

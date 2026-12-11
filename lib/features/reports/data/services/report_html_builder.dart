@@ -106,7 +106,7 @@ final class ReportHtmlBuilder {
     line-height: 1.45;
   }
   .header {
-    border-bottom: 2px solid #4F46E5;
+    border-bottom: 2px solid #142D4E;
     padding-bottom: 10px;
     margin-bottom: 14px;
     display: flex;
@@ -114,10 +114,10 @@ final class ReportHtmlBuilder {
     align-items: flex-end;
     gap: 12px;
   }
-  .brand { font-size: 18px; font-weight: 700; color: #312E81; margin: 0; }
-  .tagline { font-size: 10px; color: #059669; font-weight: 700; margin-top: 2px; }
+  .brand { font-size: 18px; font-weight: 700; color: #142D4E; margin: 0; }
+  .tagline { font-size: 10px; color: #159B91; font-weight: 700; margin-top: 2px; }
   .meta { text-align: right; font-size: 10px; color: #475569; }
-  .report-title { font-size: 14px; font-weight: 700; color: #312E81; margin: 0 0 8px 0; }
+  .report-title { font-size: 14px; font-weight: 700; color: #142D4E; margin: 0 0 8px 0; }
   .kpi-grid {
     display: flex;
     flex-wrap: wrap;
@@ -127,15 +127,15 @@ final class ReportHtmlBuilder {
   .kpi {
     flex: 1 1 115px;
     border: 1px solid #CBD5E1;
-    border-left: 3px solid #4F46E5;
+    border-left: 3px solid #142D4E;
     border-radius: 6px;
     padding: 7px 9px;
     background: #F8FAFC;
   }
-  .kpi.warn { border-left-color: #F59E0B; }
+  .kpi.warn { border-left-color: #B45309; }
   .kpi-label { font-size: 9.5px; color: #475569; margin-bottom: 2px; }
   .kpi-val { font-size: 13px; font-weight: 700; color: #0F172A; font-variant-numeric: tabular-nums; }
-  h3 { font-size: 12px; font-weight: 700; color: #312E81; margin: 14px 0 6px 0; }
+  h3 { font-size: 12px; font-weight: 700; color: #142D4E; margin: 14px 0 6px 0; }
   table {
     width: 100%;
     border-collapse: collapse;
@@ -149,7 +149,7 @@ final class ReportHtmlBuilder {
     vertical-align: top;
   }
   th {
-    background: #4F46E5;
+    background: #142D4E;
     color: #FFFFFF;
     font-weight: 700;
     font-size: 10px;

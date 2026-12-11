@@ -1,8 +1,5 @@
-import 'package:business_manager/core/design_system/app_colors.dart';
 import 'package:business_manager/core/design_system/app_icons.dart';
 import 'package:business_manager/core/design_system/app_motion.dart';
-import 'package:business_manager/core/design_system/app_radius.dart';
-import 'package:business_manager/core/design_system/app_theme_presets.dart';
 import 'package:business_manager/core/localization/l10n_extensions.dart';
 import 'package:business_manager/core/localization/locale_cubit.dart';
 import 'package:business_manager/core/localization/locale_state.dart';
@@ -15,20 +12,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Appearance settings: Theme mode (System / Light / Dark), Surface Style
-/// (Modern Frosted Glass / Liquid Glass), Color Theme presets, App language
-/// (System / English / Gujarati), and live glass preview.
+/// (Modern Frosted Glass / Liquid Glass), App language (System / English /
+/// Gujarati), Density, and live contrast preview.
 final class AppearanceSettingsPage extends StatelessWidget {
   const AppearanceSettingsPage({super.key});
-
-  String _presetLabel(BuildContext context, AppThemePreset preset) {
-    final l10n = context.l10n;
-    return switch (preset) {
-      AppThemePreset.indigoThread => l10n.appearancePresetIndigoThread,
-      AppThemePreset.emeraldMint => l10n.appearancePresetEmeraldMint,
-      AppThemePreset.midnightCyan => l10n.appearancePresetMidnightCyan,
-      AppThemePreset.royalSaffron => l10n.appearancePresetRoyalSaffron,
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,52 +109,6 @@ final class AppearanceSettingsPage extends StatelessWidget {
           const AppGap.md(),
           AppMotionEntrance(
             index: 2,
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppHeading(
-                    l10n.appearanceColorPresetTitle,
-                    level: AppHeadingLevel.h3,
-                  ),
-                  const AppGap.sm(),
-                  BlocBuilder<ThemeCubit, ThemeState>(
-                    buildWhen: (prev, curr) => prev.preset != curr.preset,
-                    builder: (context, themeState) => Wrap(
-                      spacing: d.sm,
-                      runSpacing: d.sm,
-                      children: [
-                        for (final preset in AppThemePreset.values)
-                          AppChip(
-                            label: _presetLabel(context, preset),
-                            selected: themeState.preset == preset,
-                            showCheckmark: false,
-                            avatar: SizedBox.square(
-                              dimension: d.iconSm,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: AppPresetPalette.of(preset).swatchColor,
-                                  borderRadius: AppRadius.fullBorder,
-                                  border: Border.all(
-                                    color: AppColors.onHero,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            onSelected: (_) =>
-                                context.read<ThemeCubit>().setPreset(preset),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const AppGap.md(),
-          AppMotionEntrance(
-            index: 3,
             child: AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -11,6 +11,7 @@ import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/lots/domain/repositories/lot_repository.dart';
 import 'package:business_manager/features/lots/presentation/widgets/lot_create_form_models.dart';
 import 'package:business_manager/features/lots/presentation/widgets/lot_create_variant_cards.dart';
@@ -435,6 +436,8 @@ final class _LotCreatePageState extends State<LotCreatePage> {
 
   Future<void> _saveLot() async {
     if (_isSaving) return;
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     final l10n = context.l10n;
     if (!_submittedOnce) {
       setState(() => _submittedOnce = true);

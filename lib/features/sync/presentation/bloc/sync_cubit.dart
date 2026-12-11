@@ -4,6 +4,7 @@ import 'package:business_manager/core/config/app_logger.dart';
 import 'package:business_manager/core/platform/platform_env.dart';
 import 'package:business_manager/features/auth/domain/entities/auth_entities.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
 import 'package:business_manager/features/sync/domain/entities/sync_entities.dart';
 import 'package:business_manager/features/sync/domain/repositories/cloud_sync_gateway.dart';
 import 'package:business_manager/features/sync/domain/repositories/sync_repository.dart';
@@ -22,21 +23,32 @@ final class SyncCubit extends Cubit<SyncState> {
     this._syncRepository,
     this._gateway,
     this._authCubit,
-    this._logger,
-  ) : super(const SyncState());
+    this._logger, [
+    this._entitlementCubit,
+  ]) : super(const SyncState());
 
   final SyncRepository _syncRepository;
   final CloudSyncGateway _gateway;
   final AuthCubit _authCubit;
   final AppLogger _logger;
+  final EntitlementCubit? _entitlementCubit;
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   StreamSubscription<AuthState>? _authSub;
+  StreamSubscription<EntitlementState>? _entitlementSub;
   StreamSubscription<int>? _outboxSub;
   StreamSubscription<int>? _mediaSub;
   Timer? _debounceTimer;
   String? _lastHandledUserId;
   bool _initialized = false;
+
+  bool get isCloudSyncEntitled {
+    final cubit = _entitlementCubit;
+    if (cubit == null) return true;
+    final snap = cubit.state.snapshot;
+    if (snap == null) return false;
+    return snap.canUseCloudSync && snap.cloudSyncConsented;
+  }
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -72,10 +84,19 @@ final class SyncCubit extends Cubit<SyncState> {
     }
 
     _authSub = _authCubit.stream.listen(_onAuthStateChanged);
+    _entitlementSub = _entitlementCubit?.stream.listen((_) {
+      if (_canAutoSync && _authCubit.state.isAuthenticated) {
+        unawaited(_onAuthStateChanged(_authCubit.state));
+      } else if (!isCloudSyncEntitled) {
+        unawaited(_gateway.unsubscribeFromSyncNotifications());
+        emit(state.copyWith(phase: SyncPhase.localOnly));
+      }
+    });
     await _onAuthStateChanged(_authCubit.state);
   }
 
   bool get _canAutoSync =>
+      isCloudSyncEntitled &&
       _authCubit.state.isAuthenticated &&
       _syncRepository.isCloudConfigured &&
       state.isOnline &&
@@ -101,6 +122,19 @@ final class SyncCubit extends Cubit<SyncState> {
   }
 
   Future<void> _onAuthStateChanged(AuthState authState) async {
+    if (!isCloudSyncEntitled) {
+      _lastHandledUserId = null;
+      await _gateway.unsubscribeFromSyncNotifications();
+      emit(
+        state.copyWith(
+          phase: SyncPhase.localOnly,
+          clearPendingMerge: true,
+          clearError: true,
+        ),
+      );
+      return;
+    }
+
     if (!authState.isAuthenticated || authState.user == null) {
       _lastHandledUserId = null;
       await _gateway.unsubscribeFromSyncNotifications();
@@ -218,6 +252,10 @@ final class SyncCubit extends Cubit<SyncState> {
   }
 
   Future<void> syncNow() async {
+    if (!isCloudSyncEntitled) {
+      emit(state.copyWith(phase: SyncPhase.localOnly));
+      return;
+    }
     final user = _authCubit.state.user;
     if (user == null || !_syncRepository.isCloudConfigured) {
       emit(state.copyWith(phase: SyncPhase.localOnly));
@@ -283,6 +321,7 @@ final class SyncCubit extends Cubit<SyncState> {
     _debounceTimer?.cancel();
     _connectivitySub?.cancel();
     _authSub?.cancel();
+    _entitlementSub?.cancel();
     _outboxSub?.cancel();
     _mediaSub?.cancel();
     return super.close();

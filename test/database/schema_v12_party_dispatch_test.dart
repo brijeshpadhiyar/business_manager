@@ -10,13 +10,13 @@ import 'package:sqlite3/sqlite3.dart' as sq;
 
 void main() {
   test(
-    'Fresh v14 database installs all 37 tables, v12/v13 indexes and sync triggers',
+    'Fresh v15 database installs all 40 tables, v12/v13 indexes and sync triggers',
     () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
       await db.customSelect('SELECT 1').getSingle();
-      expect(DatabaseMigrationManager.currentSchemaVersion, 14);
+      expect(DatabaseMigrationManager.currentSchemaVersion, 15);
 
       final tables = await db
           .customSelect(
@@ -24,7 +24,7 @@ void main() {
             "AND name NOT LIKE 'sqlite_%'",
           )
           .get();
-      expect(tables, hasLength(37));
+      expect(tables, hasLength(40));
 
       final now = DateTime.now().millisecondsSinceEpoch;
       await db.partyDispatchDao.insertParty(
@@ -49,7 +49,13 @@ void main() {
     () async {
       final tempDir = await Directory.systemTemp.createTemp('sf_v11_to_v12_');
       addTearDown(() async {
-        if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+        if (tempDir.existsSync()) {
+          try {
+            await tempDir.delete(recursive: true);
+          } catch (_) {
+            // Ignore transient Windows SQLite lock on temp cleanup.
+          }
+        }
       });
 
       final dbFile = File(p.join(tempDir.path, 'legacy_v11.sqlite'));
@@ -97,7 +103,7 @@ void main() {
             "AND name NOT LIKE 'sqlite_%'",
           )
           .get();
-      expect(tables, hasLength(37));
+      expect(tables, hasLength(40));
 
       final fk = await db.customSelect('PRAGMA foreign_key_check;').get();
       expect(fk, isEmpty);

@@ -63,6 +63,8 @@ abstract final class RoutePaths {
 
   // V1.5 — Cloud Auth (Google + Phone OTP) & Offline-First Sync Center
   static const String authLogin = '/auth/login';
+  static const String trialWelcome = '/trial-welcome';
+  static const String subscriptionPlans = '/subscription';
   static const String businessSetup = '/setup';
   static const String settingsAccount = '/settings/account';
   static const String settingsSync = '/settings/sync';

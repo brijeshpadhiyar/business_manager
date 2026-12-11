@@ -10,6 +10,7 @@ import 'package:business_manager/core/validation/validation.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/lots/domain/entities/lot_entities.dart';
 import 'package:business_manager/features/lots/domain/repositories/lot_repository.dart';
 import 'package:business_manager/features/lots/presentation/bloc/lot_detail_cubit.dart';
@@ -54,6 +55,8 @@ final class _LotDetailView extends StatelessWidget {
   final bool embedded;
 
   Future<void> _archiveLot(BuildContext context, LotDetailAggregate detail) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     final l10n = context.l10n;
     final confirmed = await AppDialog.showConfirmation(
       context,

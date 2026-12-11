@@ -258,7 +258,7 @@ final class _AppLockScreenState extends State<AppLockScreen> {
                           AppButton(
                             label: l10n.securityForgotPinAction,
                             variant: AppButtonVariant.text,
-                            foregroundColor: AppColors.saffron400,
+                            foregroundColor: AppColors.teal300,
                             onPressed: () {
                               setState(() {
                                 _pin = '';

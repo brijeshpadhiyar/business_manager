@@ -120,6 +120,8 @@ abstract final class AppIcons {
   static const IconData unlock = Icons.lock_open_rounded;
   static const IconData pin = Icons.pin_rounded;
   static const IconData recoveryKey = Icons.key_rounded;
+  static const IconData subscription = Icons.workspace_premium_rounded;
+  static const IconData trial = Icons.hourglass_bottom_rounded;
   static const IconData biometric = Icons.fingerprint_rounded;
   static const IconData security = Icons.verified_user_rounded;
   static const IconData shield = Icons.shield_rounded;

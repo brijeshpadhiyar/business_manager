@@ -6,6 +6,7 @@ import 'package:business_manager/core/database/daos/cashbook_dao.dart';
 import 'package:business_manager/core/database/daos/colour_master_dao.dart';
 import 'package:business_manager/core/database/daos/job_process_dao.dart';
 import 'package:business_manager/core/database/daos/labour_entry_dao.dart';
+import 'package:business_manager/core/database/daos/licensing_dao.dart';
 import 'package:business_manager/core/database/daos/lot_dao.dart';
 import 'package:business_manager/core/database/daos/party_dispatch_dao.dart';
 import 'package:business_manager/core/database/daos/payment_dao.dart';
@@ -22,6 +23,7 @@ import 'package:business_manager/core/database/tables/cashbook_tables.dart';
 import 'package:business_manager/core/database/tables/colour_master_table.dart';
 import 'package:business_manager/core/database/tables/job_process_tables.dart';
 import 'package:business_manager/core/database/tables/ledger_tables.dart';
+import 'package:business_manager/core/database/tables/licensing_tables.dart';
 import 'package:business_manager/core/database/tables/lot_tables.dart';
 import 'package:business_manager/core/database/tables/party_dispatch_tables.dart';
 import 'package:business_manager/core/database/tables/process_member_tables.dart';
@@ -31,7 +33,7 @@ import 'package:drift/drift.dart';
 
 part 'app_database.g.dart';
 
-/// Root offline-first Drift SQLite database (Schema v13: 37 tables, 14 DAOs).
+/// Root offline-first Drift SQLite database (Schema v15: 40 tables, 15 DAOs).
 @DriftDatabase(
   tables: [
     BusinessProfiles,
@@ -71,6 +73,9 @@ part 'app_database.g.dart';
     SyncCursors,
     SyncMediaQueues,
     CachedTeamMembers,
+    LocalEntitlements,
+    SubscriptionPlansCache,
+    PaymentTransactions,
   ],
   daos: [
     BusinessProfileDao,
@@ -87,6 +92,7 @@ part 'app_database.g.dart';
     PartyDispatchDao,
     CashbookDao,
     SyncDao,
+    LicensingDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {

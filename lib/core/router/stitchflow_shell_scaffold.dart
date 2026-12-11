@@ -13,6 +13,8 @@ import 'package:business_manager/features/auth/presentation/widgets/permission_g
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/guide_quick_menu_sheet.dart';
+import 'package:business_manager/features/licensing/domain/entities/entitlement_entities.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/search/presentation/global_search_dialog.dart';
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
 import 'package:business_manager/features/sync/domain/entities/sync_entities.dart';
@@ -313,34 +315,59 @@ List<ResponsiveNavSection> _buildGroupedSections(
   ];
 }
 
-void _triggerContextCreate(BuildContext context, String? location) {
+Future<void> _triggerContextCreate(
+  BuildContext context,
+  String? location,
+) async {
   final loc = location ?? '';
   if (loc.startsWith(RoutePaths.lots) &&
       PermissionGate.hasPermission(context, AppPermission.editLotsAndMasterData)) {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     context.push(RoutePaths.lotCreate);
     return;
   }
   if (loc.startsWith(RoutePaths.stockMovements) &&
       PermissionGate.hasPermission(context, AppPermission.issueAndRouteStock)) {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     context.push(RoutePaths.stockIssuePath);
     return;
   }
   if (loc.startsWith(RoutePaths.workers) &&
       PermissionGate.hasPermission(context, AppPermission.editLotsAndMasterData)) {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     context.push(RoutePaths.workerCreate);
     return;
   }
   if (loc.startsWith(RoutePaths.cashbook) &&
       PermissionGate.hasPermission(context, AppPermission.recordCashExpense)) {
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      feature: AppFeature.cashbookAndExpenses,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     context.push(RoutePaths.expenseCreate);
     return;
   }
   if (loc.startsWith(RoutePaths.parties) &&
       PermissionGate.hasPermission(context, AppPermission.editLotsAndMasterData)) {
+    if (!await EntitlementGuard.ensureAllowed(
+      context,
+      feature: AppFeature.partiesAndPnl,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
     context.push(RoutePaths.partyCreate);
     return;
   }
   if (PermissionGate.hasPermission(context, AppPermission.issueAndRouteStock)) {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     context.push(RoutePaths.stockIssuePath);
   }
 }
@@ -833,6 +860,11 @@ final class StitchFlowShellScaffold extends StatelessWidget {
       } else if (location == RoutePaths.settingsSyncConflicts) {
         items.add(AppBreadcrumbItem(label: l10n.syncConflictsTitle));
       }
+      return items;
+    }
+
+    if (location.startsWith(RoutePaths.subscriptionPlans)) {
+      items.add(AppBreadcrumbItem(label: l10n.subscriptionPlansHeading));
       return items;
     }
 

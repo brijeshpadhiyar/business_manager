@@ -11,6 +11,8 @@ import 'package:business_manager/features/auth/domain/entities/auth_entities.dar
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/licensing/domain/entities/entitlement_entities.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
 import 'package:business_manager/features/team/domain/entities/team_entities.dart';
 import 'package:business_manager/features/team/domain/repositories/team_repository.dart';
 import 'package:flutter/services.dart';
@@ -413,7 +415,41 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
           constraints: const BoxConstraints(
             maxWidth: AppSizing.narrowContentWidth,
           ),
-          child: !isAuthenticated
+          child: Builder(
+            builder: (context) {
+              final snap = context.watch<EntitlementCubit?>()?.state.snapshot;
+              if (snap != null && !snap.hasFeature(AppFeature.teamManagement)) {
+                return Padding(
+                  padding: AppSpacing.screenAll,
+                  child: AppCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppText(
+                          l10n.cloudSyncRequiresBusinessTitle,
+                          variant: AppTextVariant.bodyLarge,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        const AppGap.xs(),
+                        AppText(
+                          l10n.teamRequiresBusinessBody,
+                          variant: AppTextVariant.bodySmall,
+                        ),
+                        const AppGap.md(),
+                        AppButton(
+                          label: l10n.subscriptionViewPlansAction,
+                          icon: AppIcons.subscription,
+                          isExpanded: true,
+                          onPressed: () =>
+                              context.push(RoutePaths.subscriptionPlans),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              return !isAuthenticated
               ? Padding(
                   padding: AppSpacing.screenAll,
                   child: AppCard(
@@ -724,7 +760,9 @@ final class _TeamManagementPageState extends State<TeamManagementPage> {
                       ),
                     ),
                   ],
-                ),
+                );
+            },
+          ),
         ),
       ),
     );

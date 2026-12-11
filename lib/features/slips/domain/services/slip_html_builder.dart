@@ -6,7 +6,8 @@ import 'package:business_manager/features/slips/domain/entities/slip_entities.da
 import 'package:business_manager/features/slips/domain/services/slip_text_formatter.dart';
 
 /// Pure-Dart bilingual EN/GU HTML generator for printable/PDF Karigar slips
-/// using StitchFlow's Indigo Thread palette and bundled `NotoSansGujarati`.
+/// using StitchFlow's Navy (#142D4E) & Teal (#159B91) palette and bundled
+/// `NotoSansGujarati`.
 final class SlipHtmlBuilder {
   const SlipHtmlBuilder();
 
@@ -122,12 +123,12 @@ final class SlipHtmlBuilder {
     line-height: 1.45;
   }
   .slip {
-    border: 1.5px solid #4F46E5;
+    border: 1.5px solid #142D4E;
     border-radius: 10px;
     overflow: hidden;
   }
   .banner {
-    background: #4F46E5;
+    background: #142D4E;
     color: #FFFFFF;
     padding: 12px 14px;
     display: flex;
@@ -147,13 +148,13 @@ final class SlipHtmlBuilder {
   .pay {
     margin-top: 8px;
     padding: 8px 10px;
-    border: 1px dashed #4F46E5;
+    border: 1px dashed #142D4E;
     border-radius: 6px;
     font-size: 10px;
   }
   .shop-meta { font-size: 9.5px; opacity: 0.9; margin-top: 2px; }
   .badge {
-    background: #059669;
+    background: #159B91;
     color: #FFFFFF;
     padding: 4px 10px;
     border-radius: 999px;
@@ -178,9 +179,9 @@ final class SlipHtmlBuilder {
     font-variant-numeric: tabular-nums;
   }
   th {
-    background: #EEF2FF;
-    color: #312E81;
-    border-bottom: 1.5px solid #4F46E5;
+    background: #EDF2F8;
+    color: #142D4E;
+    border-bottom: 1.5px solid #142D4E;
     padding: 6px;
     text-align: left;
     font-size: 10px;
@@ -195,7 +196,7 @@ final class SlipHtmlBuilder {
   .summary {
     background: #F8FAFC;
     border: 1px solid #CBD5E1;
-    border-left: 4px solid #059669;
+    border-left: 4px solid #159B91;
     border-radius: 6px;
     padding: 8px 10px;
     display: flex;
@@ -204,7 +205,7 @@ final class SlipHtmlBuilder {
     margin-top: 8px;
   }
   .summary.primary {
-    border-left-color: #4F46E5;
+    border-left-color: #142D4E;
     margin-bottom: 6px;
   }
   .notes {

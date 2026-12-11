@@ -284,6 +284,14 @@ abstract final class SchemaIndexes {
         'WHERE client_request_id IS NOT NULL;',
   ];
 
+  /// v15: Local licensing & payment transaction indexes.
+  static const List<String> v15IndexStatements = [
+    'CREATE INDEX IF NOT EXISTS idx_ptx_created '
+        'ON payment_transactions(created_at DESC);',
+    'CREATE INDEX IF NOT EXISTS idx_ptx_status '
+        'ON payment_transactions(status, created_at DESC);',
+  ];
+
   static const List<String> allIndexStatements = [
     ...v1IndexStatements,
     ...v2IndexStatements,
@@ -297,5 +305,6 @@ abstract final class SchemaIndexes {
     ...v11IndexStatements,
     ...v12IndexStatements,
     ...v13IndexStatements,
+    ...v15IndexStatements,
   ];
 }

@@ -32828,6 +32828,2654 @@ class CachedTeamMembersCompanion extends UpdateCompanion<CachedTeamMemberRow> {
   }
 }
 
+class $LocalEntitlementsTable extends LocalEntitlements
+    with TableInfo<$LocalEntitlementsTable, LocalEntitlementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalEntitlementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _installationIdMeta = const VerificationMeta(
+    'installationId',
+  );
+  @override
+  late final GeneratedColumn<String> installationId = GeneratedColumn<String>(
+    'installation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accessStateMeta = const VerificationMeta(
+    'accessState',
+  );
+  @override
+  late final GeneratedColumn<String> accessState = GeneratedColumn<String>(
+    'access_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trialStartedAtUtcMeta = const VerificationMeta(
+    'trialStartedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> trialStartedAtUtc = GeneratedColumn<int>(
+    'trial_started_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trialExpiresAtUtcMeta = const VerificationMeta(
+    'trialExpiresAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> trialExpiresAtUtc = GeneratedColumn<int>(
+    'trial_expires_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trialExtendedDaysTotalMeta =
+      const VerificationMeta('trialExtendedDaysTotal');
+  @override
+  late final GeneratedColumn<int> trialExtendedDaysTotal = GeneratedColumn<int>(
+    'trial_extended_days_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _trialExtensionsCountMeta =
+      const VerificationMeta('trialExtensionsCount');
+  @override
+  late final GeneratedColumn<int> trialExtensionsCount = GeneratedColumn<int>(
+    'trial_extensions_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _activePlanIdMeta = const VerificationMeta(
+    'activePlanId',
+  );
+  @override
+  late final GeneratedColumn<String> activePlanId = GeneratedColumn<String>(
+    'active_plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _billingCycleMeta = const VerificationMeta(
+    'billingCycle',
+  );
+  @override
+  late final GeneratedColumn<String> billingCycle = GeneratedColumn<String>(
+    'billing_cycle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subscriptionStartedAtUtcMeta =
+      const VerificationMeta('subscriptionStartedAtUtc');
+  @override
+  late final GeneratedColumn<int> subscriptionStartedAtUtc =
+      GeneratedColumn<int>(
+        'subscription_started_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _subscriptionExpiresAtUtcMeta =
+      const VerificationMeta('subscriptionExpiresAtUtc');
+  @override
+  late final GeneratedColumn<int> subscriptionExpiresAtUtc =
+      GeneratedColumn<int>(
+        'subscription_expires_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _maxSeenUtcMsMeta = const VerificationMeta(
+    'maxSeenUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> maxSeenUtcMs = GeneratedColumn<int>(
+    'max_seen_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cloudSyncConsentedMeta =
+      const VerificationMeta('cloudSyncConsented');
+  @override
+  late final GeneratedColumn<int> cloudSyncConsented = GeneratedColumn<int>(
+    'cloud_sync_consented',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hasSeenTrialWelcomeMeta =
+      const VerificationMeta('hasSeenTrialWelcome');
+  @override
+  late final GeneratedColumn<int> hasSeenTrialWelcome = GeneratedColumn<int>(
+    'has_seen_trial_welcome',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastReminderDayBucketMeta =
+      const VerificationMeta('lastReminderDayBucket');
+  @override
+  late final GeneratedColumn<int> lastReminderDayBucket = GeneratedColumn<int>(
+    'last_reminder_day_bucket',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastVerifiedAtUtcMeta = const VerificationMeta(
+    'lastVerifiedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> lastVerifiedAtUtc = GeneratedColumn<int>(
+    'last_verified_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    installationId,
+    accessState,
+    trialStartedAtUtc,
+    trialExpiresAtUtc,
+    trialExtendedDaysTotal,
+    trialExtensionsCount,
+    activePlanId,
+    billingCycle,
+    subscriptionStartedAtUtc,
+    subscriptionExpiresAtUtc,
+    maxSeenUtcMs,
+    cloudSyncConsented,
+    hasSeenTrialWelcome,
+    lastReminderDayBucket,
+    lastVerifiedAtUtc,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_entitlement';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalEntitlementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('installation_id')) {
+      context.handle(
+        _installationIdMeta,
+        installationId.isAcceptableOrUnknown(
+          data['installation_id']!,
+          _installationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_installationIdMeta);
+    }
+    if (data.containsKey('access_state')) {
+      context.handle(
+        _accessStateMeta,
+        accessState.isAcceptableOrUnknown(
+          data['access_state']!,
+          _accessStateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_accessStateMeta);
+    }
+    if (data.containsKey('trial_started_at_utc')) {
+      context.handle(
+        _trialStartedAtUtcMeta,
+        trialStartedAtUtc.isAcceptableOrUnknown(
+          data['trial_started_at_utc']!,
+          _trialStartedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trialStartedAtUtcMeta);
+    }
+    if (data.containsKey('trial_expires_at_utc')) {
+      context.handle(
+        _trialExpiresAtUtcMeta,
+        trialExpiresAtUtc.isAcceptableOrUnknown(
+          data['trial_expires_at_utc']!,
+          _trialExpiresAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trialExpiresAtUtcMeta);
+    }
+    if (data.containsKey('trial_extended_days_total')) {
+      context.handle(
+        _trialExtendedDaysTotalMeta,
+        trialExtendedDaysTotal.isAcceptableOrUnknown(
+          data['trial_extended_days_total']!,
+          _trialExtendedDaysTotalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trial_extensions_count')) {
+      context.handle(
+        _trialExtensionsCountMeta,
+        trialExtensionsCount.isAcceptableOrUnknown(
+          data['trial_extensions_count']!,
+          _trialExtensionsCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active_plan_id')) {
+      context.handle(
+        _activePlanIdMeta,
+        activePlanId.isAcceptableOrUnknown(
+          data['active_plan_id']!,
+          _activePlanIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('billing_cycle')) {
+      context.handle(
+        _billingCycleMeta,
+        billingCycle.isAcceptableOrUnknown(
+          data['billing_cycle']!,
+          _billingCycleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('subscription_started_at_utc')) {
+      context.handle(
+        _subscriptionStartedAtUtcMeta,
+        subscriptionStartedAtUtc.isAcceptableOrUnknown(
+          data['subscription_started_at_utc']!,
+          _subscriptionStartedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('subscription_expires_at_utc')) {
+      context.handle(
+        _subscriptionExpiresAtUtcMeta,
+        subscriptionExpiresAtUtc.isAcceptableOrUnknown(
+          data['subscription_expires_at_utc']!,
+          _subscriptionExpiresAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_seen_utc_ms')) {
+      context.handle(
+        _maxSeenUtcMsMeta,
+        maxSeenUtcMs.isAcceptableOrUnknown(
+          data['max_seen_utc_ms']!,
+          _maxSeenUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_maxSeenUtcMsMeta);
+    }
+    if (data.containsKey('cloud_sync_consented')) {
+      context.handle(
+        _cloudSyncConsentedMeta,
+        cloudSyncConsented.isAcceptableOrUnknown(
+          data['cloud_sync_consented']!,
+          _cloudSyncConsentedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('has_seen_trial_welcome')) {
+      context.handle(
+        _hasSeenTrialWelcomeMeta,
+        hasSeenTrialWelcome.isAcceptableOrUnknown(
+          data['has_seen_trial_welcome']!,
+          _hasSeenTrialWelcomeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_reminder_day_bucket')) {
+      context.handle(
+        _lastReminderDayBucketMeta,
+        lastReminderDayBucket.isAcceptableOrUnknown(
+          data['last_reminder_day_bucket']!,
+          _lastReminderDayBucketMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_verified_at_utc')) {
+      context.handle(
+        _lastVerifiedAtUtcMeta,
+        lastVerifiedAtUtc.isAcceptableOrUnknown(
+          data['last_verified_at_utc']!,
+          _lastVerifiedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalEntitlementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalEntitlementRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      installationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}installation_id'],
+      )!,
+      accessState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}access_state'],
+      )!,
+      trialStartedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trial_started_at_utc'],
+      )!,
+      trialExpiresAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trial_expires_at_utc'],
+      )!,
+      trialExtendedDaysTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trial_extended_days_total'],
+      )!,
+      trialExtensionsCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trial_extensions_count'],
+      )!,
+      activePlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_plan_id'],
+      ),
+      billingCycle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}billing_cycle'],
+      ),
+      subscriptionStartedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}subscription_started_at_utc'],
+      ),
+      subscriptionExpiresAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}subscription_expires_at_utc'],
+      ),
+      maxSeenUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_seen_utc_ms'],
+      )!,
+      cloudSyncConsented: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cloud_sync_consented'],
+      )!,
+      hasSeenTrialWelcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}has_seen_trial_welcome'],
+      )!,
+      lastReminderDayBucket: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_reminder_day_bucket'],
+      ),
+      lastVerifiedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_verified_at_utc'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalEntitlementsTable createAlias(String alias) {
+    return $LocalEntitlementsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalEntitlementRow extends DataClass
+    implements Insertable<LocalEntitlementRow> {
+  final int id;
+  final String installationId;
+  final String accessState;
+  final int trialStartedAtUtc;
+  final int trialExpiresAtUtc;
+  final int trialExtendedDaysTotal;
+  final int trialExtensionsCount;
+  final String? activePlanId;
+  final String? billingCycle;
+  final int? subscriptionStartedAtUtc;
+  final int? subscriptionExpiresAtUtc;
+  final int maxSeenUtcMs;
+  final int cloudSyncConsented;
+  final int hasSeenTrialWelcome;
+  final int? lastReminderDayBucket;
+  final int? lastVerifiedAtUtc;
+  final int updatedAt;
+  const LocalEntitlementRow({
+    required this.id,
+    required this.installationId,
+    required this.accessState,
+    required this.trialStartedAtUtc,
+    required this.trialExpiresAtUtc,
+    required this.trialExtendedDaysTotal,
+    required this.trialExtensionsCount,
+    this.activePlanId,
+    this.billingCycle,
+    this.subscriptionStartedAtUtc,
+    this.subscriptionExpiresAtUtc,
+    required this.maxSeenUtcMs,
+    required this.cloudSyncConsented,
+    required this.hasSeenTrialWelcome,
+    this.lastReminderDayBucket,
+    this.lastVerifiedAtUtc,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['installation_id'] = Variable<String>(installationId);
+    map['access_state'] = Variable<String>(accessState);
+    map['trial_started_at_utc'] = Variable<int>(trialStartedAtUtc);
+    map['trial_expires_at_utc'] = Variable<int>(trialExpiresAtUtc);
+    map['trial_extended_days_total'] = Variable<int>(trialExtendedDaysTotal);
+    map['trial_extensions_count'] = Variable<int>(trialExtensionsCount);
+    if (!nullToAbsent || activePlanId != null) {
+      map['active_plan_id'] = Variable<String>(activePlanId);
+    }
+    if (!nullToAbsent || billingCycle != null) {
+      map['billing_cycle'] = Variable<String>(billingCycle);
+    }
+    if (!nullToAbsent || subscriptionStartedAtUtc != null) {
+      map['subscription_started_at_utc'] = Variable<int>(
+        subscriptionStartedAtUtc,
+      );
+    }
+    if (!nullToAbsent || subscriptionExpiresAtUtc != null) {
+      map['subscription_expires_at_utc'] = Variable<int>(
+        subscriptionExpiresAtUtc,
+      );
+    }
+    map['max_seen_utc_ms'] = Variable<int>(maxSeenUtcMs);
+    map['cloud_sync_consented'] = Variable<int>(cloudSyncConsented);
+    map['has_seen_trial_welcome'] = Variable<int>(hasSeenTrialWelcome);
+    if (!nullToAbsent || lastReminderDayBucket != null) {
+      map['last_reminder_day_bucket'] = Variable<int>(lastReminderDayBucket);
+    }
+    if (!nullToAbsent || lastVerifiedAtUtc != null) {
+      map['last_verified_at_utc'] = Variable<int>(lastVerifiedAtUtc);
+    }
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  LocalEntitlementsCompanion toCompanion(bool nullToAbsent) {
+    return LocalEntitlementsCompanion(
+      id: Value(id),
+      installationId: Value(installationId),
+      accessState: Value(accessState),
+      trialStartedAtUtc: Value(trialStartedAtUtc),
+      trialExpiresAtUtc: Value(trialExpiresAtUtc),
+      trialExtendedDaysTotal: Value(trialExtendedDaysTotal),
+      trialExtensionsCount: Value(trialExtensionsCount),
+      activePlanId: activePlanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activePlanId),
+      billingCycle: billingCycle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billingCycle),
+      subscriptionStartedAtUtc: subscriptionStartedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subscriptionStartedAtUtc),
+      subscriptionExpiresAtUtc: subscriptionExpiresAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subscriptionExpiresAtUtc),
+      maxSeenUtcMs: Value(maxSeenUtcMs),
+      cloudSyncConsented: Value(cloudSyncConsented),
+      hasSeenTrialWelcome: Value(hasSeenTrialWelcome),
+      lastReminderDayBucket: lastReminderDayBucket == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReminderDayBucket),
+      lastVerifiedAtUtc: lastVerifiedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastVerifiedAtUtc),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LocalEntitlementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalEntitlementRow(
+      id: serializer.fromJson<int>(json['id']),
+      installationId: serializer.fromJson<String>(json['installationId']),
+      accessState: serializer.fromJson<String>(json['accessState']),
+      trialStartedAtUtc: serializer.fromJson<int>(json['trialStartedAtUtc']),
+      trialExpiresAtUtc: serializer.fromJson<int>(json['trialExpiresAtUtc']),
+      trialExtendedDaysTotal: serializer.fromJson<int>(
+        json['trialExtendedDaysTotal'],
+      ),
+      trialExtensionsCount: serializer.fromJson<int>(
+        json['trialExtensionsCount'],
+      ),
+      activePlanId: serializer.fromJson<String?>(json['activePlanId']),
+      billingCycle: serializer.fromJson<String?>(json['billingCycle']),
+      subscriptionStartedAtUtc: serializer.fromJson<int?>(
+        json['subscriptionStartedAtUtc'],
+      ),
+      subscriptionExpiresAtUtc: serializer.fromJson<int?>(
+        json['subscriptionExpiresAtUtc'],
+      ),
+      maxSeenUtcMs: serializer.fromJson<int>(json['maxSeenUtcMs']),
+      cloudSyncConsented: serializer.fromJson<int>(json['cloudSyncConsented']),
+      hasSeenTrialWelcome: serializer.fromJson<int>(
+        json['hasSeenTrialWelcome'],
+      ),
+      lastReminderDayBucket: serializer.fromJson<int?>(
+        json['lastReminderDayBucket'],
+      ),
+      lastVerifiedAtUtc: serializer.fromJson<int?>(json['lastVerifiedAtUtc']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'installationId': serializer.toJson<String>(installationId),
+      'accessState': serializer.toJson<String>(accessState),
+      'trialStartedAtUtc': serializer.toJson<int>(trialStartedAtUtc),
+      'trialExpiresAtUtc': serializer.toJson<int>(trialExpiresAtUtc),
+      'trialExtendedDaysTotal': serializer.toJson<int>(trialExtendedDaysTotal),
+      'trialExtensionsCount': serializer.toJson<int>(trialExtensionsCount),
+      'activePlanId': serializer.toJson<String?>(activePlanId),
+      'billingCycle': serializer.toJson<String?>(billingCycle),
+      'subscriptionStartedAtUtc': serializer.toJson<int?>(
+        subscriptionStartedAtUtc,
+      ),
+      'subscriptionExpiresAtUtc': serializer.toJson<int?>(
+        subscriptionExpiresAtUtc,
+      ),
+      'maxSeenUtcMs': serializer.toJson<int>(maxSeenUtcMs),
+      'cloudSyncConsented': serializer.toJson<int>(cloudSyncConsented),
+      'hasSeenTrialWelcome': serializer.toJson<int>(hasSeenTrialWelcome),
+      'lastReminderDayBucket': serializer.toJson<int?>(lastReminderDayBucket),
+      'lastVerifiedAtUtc': serializer.toJson<int?>(lastVerifiedAtUtc),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  LocalEntitlementRow copyWith({
+    int? id,
+    String? installationId,
+    String? accessState,
+    int? trialStartedAtUtc,
+    int? trialExpiresAtUtc,
+    int? trialExtendedDaysTotal,
+    int? trialExtensionsCount,
+    Value<String?> activePlanId = const Value.absent(),
+    Value<String?> billingCycle = const Value.absent(),
+    Value<int?> subscriptionStartedAtUtc = const Value.absent(),
+    Value<int?> subscriptionExpiresAtUtc = const Value.absent(),
+    int? maxSeenUtcMs,
+    int? cloudSyncConsented,
+    int? hasSeenTrialWelcome,
+    Value<int?> lastReminderDayBucket = const Value.absent(),
+    Value<int?> lastVerifiedAtUtc = const Value.absent(),
+    int? updatedAt,
+  }) => LocalEntitlementRow(
+    id: id ?? this.id,
+    installationId: installationId ?? this.installationId,
+    accessState: accessState ?? this.accessState,
+    trialStartedAtUtc: trialStartedAtUtc ?? this.trialStartedAtUtc,
+    trialExpiresAtUtc: trialExpiresAtUtc ?? this.trialExpiresAtUtc,
+    trialExtendedDaysTotal:
+        trialExtendedDaysTotal ?? this.trialExtendedDaysTotal,
+    trialExtensionsCount: trialExtensionsCount ?? this.trialExtensionsCount,
+    activePlanId: activePlanId.present ? activePlanId.value : this.activePlanId,
+    billingCycle: billingCycle.present ? billingCycle.value : this.billingCycle,
+    subscriptionStartedAtUtc: subscriptionStartedAtUtc.present
+        ? subscriptionStartedAtUtc.value
+        : this.subscriptionStartedAtUtc,
+    subscriptionExpiresAtUtc: subscriptionExpiresAtUtc.present
+        ? subscriptionExpiresAtUtc.value
+        : this.subscriptionExpiresAtUtc,
+    maxSeenUtcMs: maxSeenUtcMs ?? this.maxSeenUtcMs,
+    cloudSyncConsented: cloudSyncConsented ?? this.cloudSyncConsented,
+    hasSeenTrialWelcome: hasSeenTrialWelcome ?? this.hasSeenTrialWelcome,
+    lastReminderDayBucket: lastReminderDayBucket.present
+        ? lastReminderDayBucket.value
+        : this.lastReminderDayBucket,
+    lastVerifiedAtUtc: lastVerifiedAtUtc.present
+        ? lastVerifiedAtUtc.value
+        : this.lastVerifiedAtUtc,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LocalEntitlementRow copyWithCompanion(LocalEntitlementsCompanion data) {
+    return LocalEntitlementRow(
+      id: data.id.present ? data.id.value : this.id,
+      installationId: data.installationId.present
+          ? data.installationId.value
+          : this.installationId,
+      accessState: data.accessState.present
+          ? data.accessState.value
+          : this.accessState,
+      trialStartedAtUtc: data.trialStartedAtUtc.present
+          ? data.trialStartedAtUtc.value
+          : this.trialStartedAtUtc,
+      trialExpiresAtUtc: data.trialExpiresAtUtc.present
+          ? data.trialExpiresAtUtc.value
+          : this.trialExpiresAtUtc,
+      trialExtendedDaysTotal: data.trialExtendedDaysTotal.present
+          ? data.trialExtendedDaysTotal.value
+          : this.trialExtendedDaysTotal,
+      trialExtensionsCount: data.trialExtensionsCount.present
+          ? data.trialExtensionsCount.value
+          : this.trialExtensionsCount,
+      activePlanId: data.activePlanId.present
+          ? data.activePlanId.value
+          : this.activePlanId,
+      billingCycle: data.billingCycle.present
+          ? data.billingCycle.value
+          : this.billingCycle,
+      subscriptionStartedAtUtc: data.subscriptionStartedAtUtc.present
+          ? data.subscriptionStartedAtUtc.value
+          : this.subscriptionStartedAtUtc,
+      subscriptionExpiresAtUtc: data.subscriptionExpiresAtUtc.present
+          ? data.subscriptionExpiresAtUtc.value
+          : this.subscriptionExpiresAtUtc,
+      maxSeenUtcMs: data.maxSeenUtcMs.present
+          ? data.maxSeenUtcMs.value
+          : this.maxSeenUtcMs,
+      cloudSyncConsented: data.cloudSyncConsented.present
+          ? data.cloudSyncConsented.value
+          : this.cloudSyncConsented,
+      hasSeenTrialWelcome: data.hasSeenTrialWelcome.present
+          ? data.hasSeenTrialWelcome.value
+          : this.hasSeenTrialWelcome,
+      lastReminderDayBucket: data.lastReminderDayBucket.present
+          ? data.lastReminderDayBucket.value
+          : this.lastReminderDayBucket,
+      lastVerifiedAtUtc: data.lastVerifiedAtUtc.present
+          ? data.lastVerifiedAtUtc.value
+          : this.lastVerifiedAtUtc,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEntitlementRow(')
+          ..write('id: $id, ')
+          ..write('installationId: $installationId, ')
+          ..write('accessState: $accessState, ')
+          ..write('trialStartedAtUtc: $trialStartedAtUtc, ')
+          ..write('trialExpiresAtUtc: $trialExpiresAtUtc, ')
+          ..write('trialExtendedDaysTotal: $trialExtendedDaysTotal, ')
+          ..write('trialExtensionsCount: $trialExtensionsCount, ')
+          ..write('activePlanId: $activePlanId, ')
+          ..write('billingCycle: $billingCycle, ')
+          ..write('subscriptionStartedAtUtc: $subscriptionStartedAtUtc, ')
+          ..write('subscriptionExpiresAtUtc: $subscriptionExpiresAtUtc, ')
+          ..write('maxSeenUtcMs: $maxSeenUtcMs, ')
+          ..write('cloudSyncConsented: $cloudSyncConsented, ')
+          ..write('hasSeenTrialWelcome: $hasSeenTrialWelcome, ')
+          ..write('lastReminderDayBucket: $lastReminderDayBucket, ')
+          ..write('lastVerifiedAtUtc: $lastVerifiedAtUtc, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    installationId,
+    accessState,
+    trialStartedAtUtc,
+    trialExpiresAtUtc,
+    trialExtendedDaysTotal,
+    trialExtensionsCount,
+    activePlanId,
+    billingCycle,
+    subscriptionStartedAtUtc,
+    subscriptionExpiresAtUtc,
+    maxSeenUtcMs,
+    cloudSyncConsented,
+    hasSeenTrialWelcome,
+    lastReminderDayBucket,
+    lastVerifiedAtUtc,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalEntitlementRow &&
+          other.id == this.id &&
+          other.installationId == this.installationId &&
+          other.accessState == this.accessState &&
+          other.trialStartedAtUtc == this.trialStartedAtUtc &&
+          other.trialExpiresAtUtc == this.trialExpiresAtUtc &&
+          other.trialExtendedDaysTotal == this.trialExtendedDaysTotal &&
+          other.trialExtensionsCount == this.trialExtensionsCount &&
+          other.activePlanId == this.activePlanId &&
+          other.billingCycle == this.billingCycle &&
+          other.subscriptionStartedAtUtc == this.subscriptionStartedAtUtc &&
+          other.subscriptionExpiresAtUtc == this.subscriptionExpiresAtUtc &&
+          other.maxSeenUtcMs == this.maxSeenUtcMs &&
+          other.cloudSyncConsented == this.cloudSyncConsented &&
+          other.hasSeenTrialWelcome == this.hasSeenTrialWelcome &&
+          other.lastReminderDayBucket == this.lastReminderDayBucket &&
+          other.lastVerifiedAtUtc == this.lastVerifiedAtUtc &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LocalEntitlementsCompanion extends UpdateCompanion<LocalEntitlementRow> {
+  final Value<int> id;
+  final Value<String> installationId;
+  final Value<String> accessState;
+  final Value<int> trialStartedAtUtc;
+  final Value<int> trialExpiresAtUtc;
+  final Value<int> trialExtendedDaysTotal;
+  final Value<int> trialExtensionsCount;
+  final Value<String?> activePlanId;
+  final Value<String?> billingCycle;
+  final Value<int?> subscriptionStartedAtUtc;
+  final Value<int?> subscriptionExpiresAtUtc;
+  final Value<int> maxSeenUtcMs;
+  final Value<int> cloudSyncConsented;
+  final Value<int> hasSeenTrialWelcome;
+  final Value<int?> lastReminderDayBucket;
+  final Value<int?> lastVerifiedAtUtc;
+  final Value<int> updatedAt;
+  const LocalEntitlementsCompanion({
+    this.id = const Value.absent(),
+    this.installationId = const Value.absent(),
+    this.accessState = const Value.absent(),
+    this.trialStartedAtUtc = const Value.absent(),
+    this.trialExpiresAtUtc = const Value.absent(),
+    this.trialExtendedDaysTotal = const Value.absent(),
+    this.trialExtensionsCount = const Value.absent(),
+    this.activePlanId = const Value.absent(),
+    this.billingCycle = const Value.absent(),
+    this.subscriptionStartedAtUtc = const Value.absent(),
+    this.subscriptionExpiresAtUtc = const Value.absent(),
+    this.maxSeenUtcMs = const Value.absent(),
+    this.cloudSyncConsented = const Value.absent(),
+    this.hasSeenTrialWelcome = const Value.absent(),
+    this.lastReminderDayBucket = const Value.absent(),
+    this.lastVerifiedAtUtc = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  LocalEntitlementsCompanion.insert({
+    this.id = const Value.absent(),
+    required String installationId,
+    required String accessState,
+    required int trialStartedAtUtc,
+    required int trialExpiresAtUtc,
+    this.trialExtendedDaysTotal = const Value.absent(),
+    this.trialExtensionsCount = const Value.absent(),
+    this.activePlanId = const Value.absent(),
+    this.billingCycle = const Value.absent(),
+    this.subscriptionStartedAtUtc = const Value.absent(),
+    this.subscriptionExpiresAtUtc = const Value.absent(),
+    required int maxSeenUtcMs,
+    this.cloudSyncConsented = const Value.absent(),
+    this.hasSeenTrialWelcome = const Value.absent(),
+    this.lastReminderDayBucket = const Value.absent(),
+    this.lastVerifiedAtUtc = const Value.absent(),
+    required int updatedAt,
+  }) : installationId = Value(installationId),
+       accessState = Value(accessState),
+       trialStartedAtUtc = Value(trialStartedAtUtc),
+       trialExpiresAtUtc = Value(trialExpiresAtUtc),
+       maxSeenUtcMs = Value(maxSeenUtcMs),
+       updatedAt = Value(updatedAt);
+  static Insertable<LocalEntitlementRow> custom({
+    Expression<int>? id,
+    Expression<String>? installationId,
+    Expression<String>? accessState,
+    Expression<int>? trialStartedAtUtc,
+    Expression<int>? trialExpiresAtUtc,
+    Expression<int>? trialExtendedDaysTotal,
+    Expression<int>? trialExtensionsCount,
+    Expression<String>? activePlanId,
+    Expression<String>? billingCycle,
+    Expression<int>? subscriptionStartedAtUtc,
+    Expression<int>? subscriptionExpiresAtUtc,
+    Expression<int>? maxSeenUtcMs,
+    Expression<int>? cloudSyncConsented,
+    Expression<int>? hasSeenTrialWelcome,
+    Expression<int>? lastReminderDayBucket,
+    Expression<int>? lastVerifiedAtUtc,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (installationId != null) 'installation_id': installationId,
+      if (accessState != null) 'access_state': accessState,
+      if (trialStartedAtUtc != null) 'trial_started_at_utc': trialStartedAtUtc,
+      if (trialExpiresAtUtc != null) 'trial_expires_at_utc': trialExpiresAtUtc,
+      if (trialExtendedDaysTotal != null)
+        'trial_extended_days_total': trialExtendedDaysTotal,
+      if (trialExtensionsCount != null)
+        'trial_extensions_count': trialExtensionsCount,
+      if (activePlanId != null) 'active_plan_id': activePlanId,
+      if (billingCycle != null) 'billing_cycle': billingCycle,
+      if (subscriptionStartedAtUtc != null)
+        'subscription_started_at_utc': subscriptionStartedAtUtc,
+      if (subscriptionExpiresAtUtc != null)
+        'subscription_expires_at_utc': subscriptionExpiresAtUtc,
+      if (maxSeenUtcMs != null) 'max_seen_utc_ms': maxSeenUtcMs,
+      if (cloudSyncConsented != null)
+        'cloud_sync_consented': cloudSyncConsented,
+      if (hasSeenTrialWelcome != null)
+        'has_seen_trial_welcome': hasSeenTrialWelcome,
+      if (lastReminderDayBucket != null)
+        'last_reminder_day_bucket': lastReminderDayBucket,
+      if (lastVerifiedAtUtc != null) 'last_verified_at_utc': lastVerifiedAtUtc,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  LocalEntitlementsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? installationId,
+    Value<String>? accessState,
+    Value<int>? trialStartedAtUtc,
+    Value<int>? trialExpiresAtUtc,
+    Value<int>? trialExtendedDaysTotal,
+    Value<int>? trialExtensionsCount,
+    Value<String?>? activePlanId,
+    Value<String?>? billingCycle,
+    Value<int?>? subscriptionStartedAtUtc,
+    Value<int?>? subscriptionExpiresAtUtc,
+    Value<int>? maxSeenUtcMs,
+    Value<int>? cloudSyncConsented,
+    Value<int>? hasSeenTrialWelcome,
+    Value<int?>? lastReminderDayBucket,
+    Value<int?>? lastVerifiedAtUtc,
+    Value<int>? updatedAt,
+  }) {
+    return LocalEntitlementsCompanion(
+      id: id ?? this.id,
+      installationId: installationId ?? this.installationId,
+      accessState: accessState ?? this.accessState,
+      trialStartedAtUtc: trialStartedAtUtc ?? this.trialStartedAtUtc,
+      trialExpiresAtUtc: trialExpiresAtUtc ?? this.trialExpiresAtUtc,
+      trialExtendedDaysTotal:
+          trialExtendedDaysTotal ?? this.trialExtendedDaysTotal,
+      trialExtensionsCount: trialExtensionsCount ?? this.trialExtensionsCount,
+      activePlanId: activePlanId ?? this.activePlanId,
+      billingCycle: billingCycle ?? this.billingCycle,
+      subscriptionStartedAtUtc:
+          subscriptionStartedAtUtc ?? this.subscriptionStartedAtUtc,
+      subscriptionExpiresAtUtc:
+          subscriptionExpiresAtUtc ?? this.subscriptionExpiresAtUtc,
+      maxSeenUtcMs: maxSeenUtcMs ?? this.maxSeenUtcMs,
+      cloudSyncConsented: cloudSyncConsented ?? this.cloudSyncConsented,
+      hasSeenTrialWelcome: hasSeenTrialWelcome ?? this.hasSeenTrialWelcome,
+      lastReminderDayBucket:
+          lastReminderDayBucket ?? this.lastReminderDayBucket,
+      lastVerifiedAtUtc: lastVerifiedAtUtc ?? this.lastVerifiedAtUtc,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (installationId.present) {
+      map['installation_id'] = Variable<String>(installationId.value);
+    }
+    if (accessState.present) {
+      map['access_state'] = Variable<String>(accessState.value);
+    }
+    if (trialStartedAtUtc.present) {
+      map['trial_started_at_utc'] = Variable<int>(trialStartedAtUtc.value);
+    }
+    if (trialExpiresAtUtc.present) {
+      map['trial_expires_at_utc'] = Variable<int>(trialExpiresAtUtc.value);
+    }
+    if (trialExtendedDaysTotal.present) {
+      map['trial_extended_days_total'] = Variable<int>(
+        trialExtendedDaysTotal.value,
+      );
+    }
+    if (trialExtensionsCount.present) {
+      map['trial_extensions_count'] = Variable<int>(trialExtensionsCount.value);
+    }
+    if (activePlanId.present) {
+      map['active_plan_id'] = Variable<String>(activePlanId.value);
+    }
+    if (billingCycle.present) {
+      map['billing_cycle'] = Variable<String>(billingCycle.value);
+    }
+    if (subscriptionStartedAtUtc.present) {
+      map['subscription_started_at_utc'] = Variable<int>(
+        subscriptionStartedAtUtc.value,
+      );
+    }
+    if (subscriptionExpiresAtUtc.present) {
+      map['subscription_expires_at_utc'] = Variable<int>(
+        subscriptionExpiresAtUtc.value,
+      );
+    }
+    if (maxSeenUtcMs.present) {
+      map['max_seen_utc_ms'] = Variable<int>(maxSeenUtcMs.value);
+    }
+    if (cloudSyncConsented.present) {
+      map['cloud_sync_consented'] = Variable<int>(cloudSyncConsented.value);
+    }
+    if (hasSeenTrialWelcome.present) {
+      map['has_seen_trial_welcome'] = Variable<int>(hasSeenTrialWelcome.value);
+    }
+    if (lastReminderDayBucket.present) {
+      map['last_reminder_day_bucket'] = Variable<int>(
+        lastReminderDayBucket.value,
+      );
+    }
+    if (lastVerifiedAtUtc.present) {
+      map['last_verified_at_utc'] = Variable<int>(lastVerifiedAtUtc.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEntitlementsCompanion(')
+          ..write('id: $id, ')
+          ..write('installationId: $installationId, ')
+          ..write('accessState: $accessState, ')
+          ..write('trialStartedAtUtc: $trialStartedAtUtc, ')
+          ..write('trialExpiresAtUtc: $trialExpiresAtUtc, ')
+          ..write('trialExtendedDaysTotal: $trialExtendedDaysTotal, ')
+          ..write('trialExtensionsCount: $trialExtensionsCount, ')
+          ..write('activePlanId: $activePlanId, ')
+          ..write('billingCycle: $billingCycle, ')
+          ..write('subscriptionStartedAtUtc: $subscriptionStartedAtUtc, ')
+          ..write('subscriptionExpiresAtUtc: $subscriptionExpiresAtUtc, ')
+          ..write('maxSeenUtcMs: $maxSeenUtcMs, ')
+          ..write('cloudSyncConsented: $cloudSyncConsented, ')
+          ..write('hasSeenTrialWelcome: $hasSeenTrialWelcome, ')
+          ..write('lastReminderDayBucket: $lastReminderDayBucket, ')
+          ..write('lastVerifiedAtUtc: $lastVerifiedAtUtc, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SubscriptionPlansCacheTable extends SubscriptionPlansCache
+    with TableInfo<$SubscriptionPlansCacheTable, SubscriptionPlanCacheRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SubscriptionPlansCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tierCodeMeta = const VerificationMeta(
+    'tierCode',
+  );
+  @override
+  late final GeneratedColumn<String> tierCode = GeneratedColumn<String>(
+    'tier_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameEnMeta = const VerificationMeta('nameEn');
+  @override
+  late final GeneratedColumn<String> nameEn = GeneratedColumn<String>(
+    'name_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameGuMeta = const VerificationMeta('nameGu');
+  @override
+  late final GeneratedColumn<String> nameGu = GeneratedColumn<String>(
+    'name_gu',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtitleEnMeta = const VerificationMeta(
+    'subtitleEn',
+  );
+  @override
+  late final GeneratedColumn<String> subtitleEn = GeneratedColumn<String>(
+    'subtitle_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtitleGuMeta = const VerificationMeta(
+    'subtitleGu',
+  );
+  @override
+  late final GeneratedColumn<String> subtitleGu = GeneratedColumn<String>(
+    'subtitle_gu',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthlyPricePaiseMeta = const VerificationMeta(
+    'monthlyPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> monthlyPricePaise = GeneratedColumn<int>(
+    'monthly_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yearlyPricePaiseMeta = const VerificationMeta(
+    'yearlyPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> yearlyPricePaise = GeneratedColumn<int>(
+    'yearly_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maxWorkersMeta = const VerificationMeta(
+    'maxWorkers',
+  );
+  @override
+  late final GeneratedColumn<int> maxWorkers = GeneratedColumn<int>(
+    'max_workers',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxActiveLotsMeta = const VerificationMeta(
+    'maxActiveLots',
+  );
+  @override
+  late final GeneratedColumn<int> maxActiveLots = GeneratedColumn<int>(
+    'max_active_lots',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _featuresJsonMeta = const VerificationMeta(
+    'featuresJson',
+  );
+  @override
+  late final GeneratedColumn<String> featuresJson = GeneratedColumn<String>(
+    'features_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<int> isActive = GeneratedColumn<int>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tierCode,
+    nameEn,
+    nameGu,
+    subtitleEn,
+    subtitleGu,
+    monthlyPricePaise,
+    yearlyPricePaise,
+    maxWorkers,
+    maxActiveLots,
+    featuresJson,
+    sortOrder,
+    isActive,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'subscription_plans_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SubscriptionPlanCacheRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tier_code')) {
+      context.handle(
+        _tierCodeMeta,
+        tierCode.isAcceptableOrUnknown(data['tier_code']!, _tierCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tierCodeMeta);
+    }
+    if (data.containsKey('name_en')) {
+      context.handle(
+        _nameEnMeta,
+        nameEn.isAcceptableOrUnknown(data['name_en']!, _nameEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameEnMeta);
+    }
+    if (data.containsKey('name_gu')) {
+      context.handle(
+        _nameGuMeta,
+        nameGu.isAcceptableOrUnknown(data['name_gu']!, _nameGuMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameGuMeta);
+    }
+    if (data.containsKey('subtitle_en')) {
+      context.handle(
+        _subtitleEnMeta,
+        subtitleEn.isAcceptableOrUnknown(data['subtitle_en']!, _subtitleEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subtitleEnMeta);
+    }
+    if (data.containsKey('subtitle_gu')) {
+      context.handle(
+        _subtitleGuMeta,
+        subtitleGu.isAcceptableOrUnknown(data['subtitle_gu']!, _subtitleGuMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subtitleGuMeta);
+    }
+    if (data.containsKey('monthly_price_paise')) {
+      context.handle(
+        _monthlyPricePaiseMeta,
+        monthlyPricePaise.isAcceptableOrUnknown(
+          data['monthly_price_paise']!,
+          _monthlyPricePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyPricePaiseMeta);
+    }
+    if (data.containsKey('yearly_price_paise')) {
+      context.handle(
+        _yearlyPricePaiseMeta,
+        yearlyPricePaise.isAcceptableOrUnknown(
+          data['yearly_price_paise']!,
+          _yearlyPricePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_yearlyPricePaiseMeta);
+    }
+    if (data.containsKey('max_workers')) {
+      context.handle(
+        _maxWorkersMeta,
+        maxWorkers.isAcceptableOrUnknown(data['max_workers']!, _maxWorkersMeta),
+      );
+    }
+    if (data.containsKey('max_active_lots')) {
+      context.handle(
+        _maxActiveLotsMeta,
+        maxActiveLots.isAcceptableOrUnknown(
+          data['max_active_lots']!,
+          _maxActiveLotsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('features_json')) {
+      context.handle(
+        _featuresJsonMeta,
+        featuresJson.isAcceptableOrUnknown(
+          data['features_json']!,
+          _featuresJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_featuresJsonMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SubscriptionPlanCacheRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SubscriptionPlanCacheRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      tierCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier_code'],
+      )!,
+      nameEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_en'],
+      )!,
+      nameGu: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_gu'],
+      )!,
+      subtitleEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtitle_en'],
+      )!,
+      subtitleGu: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtitle_gu'],
+      )!,
+      monthlyPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_price_paise'],
+      )!,
+      yearlyPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}yearly_price_paise'],
+      )!,
+      maxWorkers: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_workers'],
+      ),
+      maxActiveLots: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_active_lots'],
+      ),
+      featuresJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}features_json'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_active'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SubscriptionPlansCacheTable createAlias(String alias) {
+    return $SubscriptionPlansCacheTable(attachedDatabase, alias);
+  }
+}
+
+class SubscriptionPlanCacheRow extends DataClass
+    implements Insertable<SubscriptionPlanCacheRow> {
+  final String id;
+  final String tierCode;
+  final String nameEn;
+  final String nameGu;
+  final String subtitleEn;
+  final String subtitleGu;
+  final int monthlyPricePaise;
+  final int yearlyPricePaise;
+  final int? maxWorkers;
+  final int? maxActiveLots;
+  final String featuresJson;
+  final int sortOrder;
+  final int isActive;
+  final int updatedAt;
+  const SubscriptionPlanCacheRow({
+    required this.id,
+    required this.tierCode,
+    required this.nameEn,
+    required this.nameGu,
+    required this.subtitleEn,
+    required this.subtitleGu,
+    required this.monthlyPricePaise,
+    required this.yearlyPricePaise,
+    this.maxWorkers,
+    this.maxActiveLots,
+    required this.featuresJson,
+    required this.sortOrder,
+    required this.isActive,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tier_code'] = Variable<String>(tierCode);
+    map['name_en'] = Variable<String>(nameEn);
+    map['name_gu'] = Variable<String>(nameGu);
+    map['subtitle_en'] = Variable<String>(subtitleEn);
+    map['subtitle_gu'] = Variable<String>(subtitleGu);
+    map['monthly_price_paise'] = Variable<int>(monthlyPricePaise);
+    map['yearly_price_paise'] = Variable<int>(yearlyPricePaise);
+    if (!nullToAbsent || maxWorkers != null) {
+      map['max_workers'] = Variable<int>(maxWorkers);
+    }
+    if (!nullToAbsent || maxActiveLots != null) {
+      map['max_active_lots'] = Variable<int>(maxActiveLots);
+    }
+    map['features_json'] = Variable<String>(featuresJson);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_active'] = Variable<int>(isActive);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  SubscriptionPlansCacheCompanion toCompanion(bool nullToAbsent) {
+    return SubscriptionPlansCacheCompanion(
+      id: Value(id),
+      tierCode: Value(tierCode),
+      nameEn: Value(nameEn),
+      nameGu: Value(nameGu),
+      subtitleEn: Value(subtitleEn),
+      subtitleGu: Value(subtitleGu),
+      monthlyPricePaise: Value(monthlyPricePaise),
+      yearlyPricePaise: Value(yearlyPricePaise),
+      maxWorkers: maxWorkers == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxWorkers),
+      maxActiveLots: maxActiveLots == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxActiveLots),
+      featuresJson: Value(featuresJson),
+      sortOrder: Value(sortOrder),
+      isActive: Value(isActive),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SubscriptionPlanCacheRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SubscriptionPlanCacheRow(
+      id: serializer.fromJson<String>(json['id']),
+      tierCode: serializer.fromJson<String>(json['tierCode']),
+      nameEn: serializer.fromJson<String>(json['nameEn']),
+      nameGu: serializer.fromJson<String>(json['nameGu']),
+      subtitleEn: serializer.fromJson<String>(json['subtitleEn']),
+      subtitleGu: serializer.fromJson<String>(json['subtitleGu']),
+      monthlyPricePaise: serializer.fromJson<int>(json['monthlyPricePaise']),
+      yearlyPricePaise: serializer.fromJson<int>(json['yearlyPricePaise']),
+      maxWorkers: serializer.fromJson<int?>(json['maxWorkers']),
+      maxActiveLots: serializer.fromJson<int?>(json['maxActiveLots']),
+      featuresJson: serializer.fromJson<String>(json['featuresJson']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isActive: serializer.fromJson<int>(json['isActive']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tierCode': serializer.toJson<String>(tierCode),
+      'nameEn': serializer.toJson<String>(nameEn),
+      'nameGu': serializer.toJson<String>(nameGu),
+      'subtitleEn': serializer.toJson<String>(subtitleEn),
+      'subtitleGu': serializer.toJson<String>(subtitleGu),
+      'monthlyPricePaise': serializer.toJson<int>(monthlyPricePaise),
+      'yearlyPricePaise': serializer.toJson<int>(yearlyPricePaise),
+      'maxWorkers': serializer.toJson<int?>(maxWorkers),
+      'maxActiveLots': serializer.toJson<int?>(maxActiveLots),
+      'featuresJson': serializer.toJson<String>(featuresJson),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isActive': serializer.toJson<int>(isActive),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  SubscriptionPlanCacheRow copyWith({
+    String? id,
+    String? tierCode,
+    String? nameEn,
+    String? nameGu,
+    String? subtitleEn,
+    String? subtitleGu,
+    int? monthlyPricePaise,
+    int? yearlyPricePaise,
+    Value<int?> maxWorkers = const Value.absent(),
+    Value<int?> maxActiveLots = const Value.absent(),
+    String? featuresJson,
+    int? sortOrder,
+    int? isActive,
+    int? updatedAt,
+  }) => SubscriptionPlanCacheRow(
+    id: id ?? this.id,
+    tierCode: tierCode ?? this.tierCode,
+    nameEn: nameEn ?? this.nameEn,
+    nameGu: nameGu ?? this.nameGu,
+    subtitleEn: subtitleEn ?? this.subtitleEn,
+    subtitleGu: subtitleGu ?? this.subtitleGu,
+    monthlyPricePaise: monthlyPricePaise ?? this.monthlyPricePaise,
+    yearlyPricePaise: yearlyPricePaise ?? this.yearlyPricePaise,
+    maxWorkers: maxWorkers.present ? maxWorkers.value : this.maxWorkers,
+    maxActiveLots: maxActiveLots.present
+        ? maxActiveLots.value
+        : this.maxActiveLots,
+    featuresJson: featuresJson ?? this.featuresJson,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isActive: isActive ?? this.isActive,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SubscriptionPlanCacheRow copyWithCompanion(
+    SubscriptionPlansCacheCompanion data,
+  ) {
+    return SubscriptionPlanCacheRow(
+      id: data.id.present ? data.id.value : this.id,
+      tierCode: data.tierCode.present ? data.tierCode.value : this.tierCode,
+      nameEn: data.nameEn.present ? data.nameEn.value : this.nameEn,
+      nameGu: data.nameGu.present ? data.nameGu.value : this.nameGu,
+      subtitleEn: data.subtitleEn.present
+          ? data.subtitleEn.value
+          : this.subtitleEn,
+      subtitleGu: data.subtitleGu.present
+          ? data.subtitleGu.value
+          : this.subtitleGu,
+      monthlyPricePaise: data.monthlyPricePaise.present
+          ? data.monthlyPricePaise.value
+          : this.monthlyPricePaise,
+      yearlyPricePaise: data.yearlyPricePaise.present
+          ? data.yearlyPricePaise.value
+          : this.yearlyPricePaise,
+      maxWorkers: data.maxWorkers.present
+          ? data.maxWorkers.value
+          : this.maxWorkers,
+      maxActiveLots: data.maxActiveLots.present
+          ? data.maxActiveLots.value
+          : this.maxActiveLots,
+      featuresJson: data.featuresJson.present
+          ? data.featuresJson.value
+          : this.featuresJson,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubscriptionPlanCacheRow(')
+          ..write('id: $id, ')
+          ..write('tierCode: $tierCode, ')
+          ..write('nameEn: $nameEn, ')
+          ..write('nameGu: $nameGu, ')
+          ..write('subtitleEn: $subtitleEn, ')
+          ..write('subtitleGu: $subtitleGu, ')
+          ..write('monthlyPricePaise: $monthlyPricePaise, ')
+          ..write('yearlyPricePaise: $yearlyPricePaise, ')
+          ..write('maxWorkers: $maxWorkers, ')
+          ..write('maxActiveLots: $maxActiveLots, ')
+          ..write('featuresJson: $featuresJson, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    tierCode,
+    nameEn,
+    nameGu,
+    subtitleEn,
+    subtitleGu,
+    monthlyPricePaise,
+    yearlyPricePaise,
+    maxWorkers,
+    maxActiveLots,
+    featuresJson,
+    sortOrder,
+    isActive,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SubscriptionPlanCacheRow &&
+          other.id == this.id &&
+          other.tierCode == this.tierCode &&
+          other.nameEn == this.nameEn &&
+          other.nameGu == this.nameGu &&
+          other.subtitleEn == this.subtitleEn &&
+          other.subtitleGu == this.subtitleGu &&
+          other.monthlyPricePaise == this.monthlyPricePaise &&
+          other.yearlyPricePaise == this.yearlyPricePaise &&
+          other.maxWorkers == this.maxWorkers &&
+          other.maxActiveLots == this.maxActiveLots &&
+          other.featuresJson == this.featuresJson &&
+          other.sortOrder == this.sortOrder &&
+          other.isActive == this.isActive &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SubscriptionPlansCacheCompanion
+    extends UpdateCompanion<SubscriptionPlanCacheRow> {
+  final Value<String> id;
+  final Value<String> tierCode;
+  final Value<String> nameEn;
+  final Value<String> nameGu;
+  final Value<String> subtitleEn;
+  final Value<String> subtitleGu;
+  final Value<int> monthlyPricePaise;
+  final Value<int> yearlyPricePaise;
+  final Value<int?> maxWorkers;
+  final Value<int?> maxActiveLots;
+  final Value<String> featuresJson;
+  final Value<int> sortOrder;
+  final Value<int> isActive;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const SubscriptionPlansCacheCompanion({
+    this.id = const Value.absent(),
+    this.tierCode = const Value.absent(),
+    this.nameEn = const Value.absent(),
+    this.nameGu = const Value.absent(),
+    this.subtitleEn = const Value.absent(),
+    this.subtitleGu = const Value.absent(),
+    this.monthlyPricePaise = const Value.absent(),
+    this.yearlyPricePaise = const Value.absent(),
+    this.maxWorkers = const Value.absent(),
+    this.maxActiveLots = const Value.absent(),
+    this.featuresJson = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SubscriptionPlansCacheCompanion.insert({
+    required String id,
+    required String tierCode,
+    required String nameEn,
+    required String nameGu,
+    required String subtitleEn,
+    required String subtitleGu,
+    required int monthlyPricePaise,
+    required int yearlyPricePaise,
+    this.maxWorkers = const Value.absent(),
+    this.maxActiveLots = const Value.absent(),
+    required String featuresJson,
+    this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       tierCode = Value(tierCode),
+       nameEn = Value(nameEn),
+       nameGu = Value(nameGu),
+       subtitleEn = Value(subtitleEn),
+       subtitleGu = Value(subtitleGu),
+       monthlyPricePaise = Value(monthlyPricePaise),
+       yearlyPricePaise = Value(yearlyPricePaise),
+       featuresJson = Value(featuresJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<SubscriptionPlanCacheRow> custom({
+    Expression<String>? id,
+    Expression<String>? tierCode,
+    Expression<String>? nameEn,
+    Expression<String>? nameGu,
+    Expression<String>? subtitleEn,
+    Expression<String>? subtitleGu,
+    Expression<int>? monthlyPricePaise,
+    Expression<int>? yearlyPricePaise,
+    Expression<int>? maxWorkers,
+    Expression<int>? maxActiveLots,
+    Expression<String>? featuresJson,
+    Expression<int>? sortOrder,
+    Expression<int>? isActive,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tierCode != null) 'tier_code': tierCode,
+      if (nameEn != null) 'name_en': nameEn,
+      if (nameGu != null) 'name_gu': nameGu,
+      if (subtitleEn != null) 'subtitle_en': subtitleEn,
+      if (subtitleGu != null) 'subtitle_gu': subtitleGu,
+      if (monthlyPricePaise != null) 'monthly_price_paise': monthlyPricePaise,
+      if (yearlyPricePaise != null) 'yearly_price_paise': yearlyPricePaise,
+      if (maxWorkers != null) 'max_workers': maxWorkers,
+      if (maxActiveLots != null) 'max_active_lots': maxActiveLots,
+      if (featuresJson != null) 'features_json': featuresJson,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isActive != null) 'is_active': isActive,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SubscriptionPlansCacheCompanion copyWith({
+    Value<String>? id,
+    Value<String>? tierCode,
+    Value<String>? nameEn,
+    Value<String>? nameGu,
+    Value<String>? subtitleEn,
+    Value<String>? subtitleGu,
+    Value<int>? monthlyPricePaise,
+    Value<int>? yearlyPricePaise,
+    Value<int?>? maxWorkers,
+    Value<int?>? maxActiveLots,
+    Value<String>? featuresJson,
+    Value<int>? sortOrder,
+    Value<int>? isActive,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SubscriptionPlansCacheCompanion(
+      id: id ?? this.id,
+      tierCode: tierCode ?? this.tierCode,
+      nameEn: nameEn ?? this.nameEn,
+      nameGu: nameGu ?? this.nameGu,
+      subtitleEn: subtitleEn ?? this.subtitleEn,
+      subtitleGu: subtitleGu ?? this.subtitleGu,
+      monthlyPricePaise: monthlyPricePaise ?? this.monthlyPricePaise,
+      yearlyPricePaise: yearlyPricePaise ?? this.yearlyPricePaise,
+      maxWorkers: maxWorkers ?? this.maxWorkers,
+      maxActiveLots: maxActiveLots ?? this.maxActiveLots,
+      featuresJson: featuresJson ?? this.featuresJson,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isActive: isActive ?? this.isActive,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tierCode.present) {
+      map['tier_code'] = Variable<String>(tierCode.value);
+    }
+    if (nameEn.present) {
+      map['name_en'] = Variable<String>(nameEn.value);
+    }
+    if (nameGu.present) {
+      map['name_gu'] = Variable<String>(nameGu.value);
+    }
+    if (subtitleEn.present) {
+      map['subtitle_en'] = Variable<String>(subtitleEn.value);
+    }
+    if (subtitleGu.present) {
+      map['subtitle_gu'] = Variable<String>(subtitleGu.value);
+    }
+    if (monthlyPricePaise.present) {
+      map['monthly_price_paise'] = Variable<int>(monthlyPricePaise.value);
+    }
+    if (yearlyPricePaise.present) {
+      map['yearly_price_paise'] = Variable<int>(yearlyPricePaise.value);
+    }
+    if (maxWorkers.present) {
+      map['max_workers'] = Variable<int>(maxWorkers.value);
+    }
+    if (maxActiveLots.present) {
+      map['max_active_lots'] = Variable<int>(maxActiveLots.value);
+    }
+    if (featuresJson.present) {
+      map['features_json'] = Variable<String>(featuresJson.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<int>(isActive.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubscriptionPlansCacheCompanion(')
+          ..write('id: $id, ')
+          ..write('tierCode: $tierCode, ')
+          ..write('nameEn: $nameEn, ')
+          ..write('nameGu: $nameGu, ')
+          ..write('subtitleEn: $subtitleEn, ')
+          ..write('subtitleGu: $subtitleGu, ')
+          ..write('monthlyPricePaise: $monthlyPricePaise, ')
+          ..write('yearlyPricePaise: $yearlyPricePaise, ')
+          ..write('maxWorkers: $maxWorkers, ')
+          ..write('maxActiveLots: $maxActiveLots, ')
+          ..write('featuresJson: $featuresJson, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PaymentTransactionsTable extends PaymentTransactions
+    with TableInfo<$PaymentTransactionsTable, PaymentTransactionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentTransactionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _planIdMeta = const VerificationMeta('planId');
+  @override
+  late final GeneratedColumn<String> planId = GeneratedColumn<String>(
+    'plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _planNameMeta = const VerificationMeta(
+    'planName',
+  );
+  @override
+  late final GeneratedColumn<String> planName = GeneratedColumn<String>(
+    'plan_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _billingCycleMeta = const VerificationMeta(
+    'billingCycle',
+  );
+  @override
+  late final GeneratedColumn<String> billingCycle = GeneratedColumn<String>(
+    'billing_cycle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('INR'),
+  );
+  static const VerificationMeta _providerMeta = const VerificationMeta(
+    'provider',
+  );
+  @override
+  late final GeneratedColumn<String> provider = GeneratedColumn<String>(
+    'provider',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderIdMeta = const VerificationMeta(
+    'orderId',
+  );
+  @override
+  late final GeneratedColumn<String> orderId = GeneratedColumn<String>(
+    'order_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paymentIdMeta = const VerificationMeta(
+    'paymentId',
+  );
+  @override
+  late final GeneratedColumn<String> paymentId = GeneratedColumn<String>(
+    'payment_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _failureReasonMeta = const VerificationMeta(
+    'failureReason',
+  );
+  @override
+  late final GeneratedColumn<String> failureReason = GeneratedColumn<String>(
+    'failure_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verifiedAtMeta = const VerificationMeta(
+    'verifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> verifiedAt = GeneratedColumn<int>(
+    'verified_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    planId,
+    planName,
+    billingCycle,
+    amountPaise,
+    currency,
+    provider,
+    orderId,
+    paymentId,
+    status,
+    failureReason,
+    createdAt,
+    verifiedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payment_transactions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PaymentTransactionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plan_id')) {
+      context.handle(
+        _planIdMeta,
+        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_planIdMeta);
+    }
+    if (data.containsKey('plan_name')) {
+      context.handle(
+        _planNameMeta,
+        planName.isAcceptableOrUnknown(data['plan_name']!, _planNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_planNameMeta);
+    }
+    if (data.containsKey('billing_cycle')) {
+      context.handle(
+        _billingCycleMeta,
+        billingCycle.isAcceptableOrUnknown(
+          data['billing_cycle']!,
+          _billingCycleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_billingCycleMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('provider')) {
+      context.handle(
+        _providerMeta,
+        provider.isAcceptableOrUnknown(data['provider']!, _providerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_providerMeta);
+    }
+    if (data.containsKey('order_id')) {
+      context.handle(
+        _orderIdMeta,
+        orderId.isAcceptableOrUnknown(data['order_id']!, _orderIdMeta),
+      );
+    }
+    if (data.containsKey('payment_id')) {
+      context.handle(
+        _paymentIdMeta,
+        paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('failure_reason')) {
+      context.handle(
+        _failureReasonMeta,
+        failureReason.isAcceptableOrUnknown(
+          data['failure_reason']!,
+          _failureReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('verified_at')) {
+      context.handle(
+        _verifiedAtMeta,
+        verifiedAt.isAcceptableOrUnknown(data['verified_at']!, _verifiedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PaymentTransactionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PaymentTransactionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      planId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_id'],
+      )!,
+      planName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_name'],
+      )!,
+      billingCycle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}billing_cycle'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      provider: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}provider'],
+      )!,
+      orderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_id'],
+      ),
+      paymentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_id'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      failureReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}failure_reason'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      verifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}verified_at'],
+      ),
+    );
+  }
+
+  @override
+  $PaymentTransactionsTable createAlias(String alias) {
+    return $PaymentTransactionsTable(attachedDatabase, alias);
+  }
+}
+
+class PaymentTransactionRow extends DataClass
+    implements Insertable<PaymentTransactionRow> {
+  final String id;
+  final String planId;
+  final String planName;
+  final String billingCycle;
+  final int amountPaise;
+  final String currency;
+  final String provider;
+  final String? orderId;
+  final String? paymentId;
+  final String status;
+  final String? failureReason;
+  final int createdAt;
+  final int? verifiedAt;
+  const PaymentTransactionRow({
+    required this.id,
+    required this.planId,
+    required this.planName,
+    required this.billingCycle,
+    required this.amountPaise,
+    required this.currency,
+    required this.provider,
+    this.orderId,
+    this.paymentId,
+    required this.status,
+    this.failureReason,
+    required this.createdAt,
+    this.verifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['plan_id'] = Variable<String>(planId);
+    map['plan_name'] = Variable<String>(planName);
+    map['billing_cycle'] = Variable<String>(billingCycle);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['currency'] = Variable<String>(currency);
+    map['provider'] = Variable<String>(provider);
+    if (!nullToAbsent || orderId != null) {
+      map['order_id'] = Variable<String>(orderId);
+    }
+    if (!nullToAbsent || paymentId != null) {
+      map['payment_id'] = Variable<String>(paymentId);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || failureReason != null) {
+      map['failure_reason'] = Variable<String>(failureReason);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || verifiedAt != null) {
+      map['verified_at'] = Variable<int>(verifiedAt);
+    }
+    return map;
+  }
+
+  PaymentTransactionsCompanion toCompanion(bool nullToAbsent) {
+    return PaymentTransactionsCompanion(
+      id: Value(id),
+      planId: Value(planId),
+      planName: Value(planName),
+      billingCycle: Value(billingCycle),
+      amountPaise: Value(amountPaise),
+      currency: Value(currency),
+      provider: Value(provider),
+      orderId: orderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(orderId),
+      paymentId: paymentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentId),
+      status: Value(status),
+      failureReason: failureReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(failureReason),
+      createdAt: Value(createdAt),
+      verifiedAt: verifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verifiedAt),
+    );
+  }
+
+  factory PaymentTransactionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PaymentTransactionRow(
+      id: serializer.fromJson<String>(json['id']),
+      planId: serializer.fromJson<String>(json['planId']),
+      planName: serializer.fromJson<String>(json['planName']),
+      billingCycle: serializer.fromJson<String>(json['billingCycle']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      currency: serializer.fromJson<String>(json['currency']),
+      provider: serializer.fromJson<String>(json['provider']),
+      orderId: serializer.fromJson<String?>(json['orderId']),
+      paymentId: serializer.fromJson<String?>(json['paymentId']),
+      status: serializer.fromJson<String>(json['status']),
+      failureReason: serializer.fromJson<String?>(json['failureReason']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      verifiedAt: serializer.fromJson<int?>(json['verifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'planId': serializer.toJson<String>(planId),
+      'planName': serializer.toJson<String>(planName),
+      'billingCycle': serializer.toJson<String>(billingCycle),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'currency': serializer.toJson<String>(currency),
+      'provider': serializer.toJson<String>(provider),
+      'orderId': serializer.toJson<String?>(orderId),
+      'paymentId': serializer.toJson<String?>(paymentId),
+      'status': serializer.toJson<String>(status),
+      'failureReason': serializer.toJson<String?>(failureReason),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'verifiedAt': serializer.toJson<int?>(verifiedAt),
+    };
+  }
+
+  PaymentTransactionRow copyWith({
+    String? id,
+    String? planId,
+    String? planName,
+    String? billingCycle,
+    int? amountPaise,
+    String? currency,
+    String? provider,
+    Value<String?> orderId = const Value.absent(),
+    Value<String?> paymentId = const Value.absent(),
+    String? status,
+    Value<String?> failureReason = const Value.absent(),
+    int? createdAt,
+    Value<int?> verifiedAt = const Value.absent(),
+  }) => PaymentTransactionRow(
+    id: id ?? this.id,
+    planId: planId ?? this.planId,
+    planName: planName ?? this.planName,
+    billingCycle: billingCycle ?? this.billingCycle,
+    amountPaise: amountPaise ?? this.amountPaise,
+    currency: currency ?? this.currency,
+    provider: provider ?? this.provider,
+    orderId: orderId.present ? orderId.value : this.orderId,
+    paymentId: paymentId.present ? paymentId.value : this.paymentId,
+    status: status ?? this.status,
+    failureReason: failureReason.present
+        ? failureReason.value
+        : this.failureReason,
+    createdAt: createdAt ?? this.createdAt,
+    verifiedAt: verifiedAt.present ? verifiedAt.value : this.verifiedAt,
+  );
+  PaymentTransactionRow copyWithCompanion(PaymentTransactionsCompanion data) {
+    return PaymentTransactionRow(
+      id: data.id.present ? data.id.value : this.id,
+      planId: data.planId.present ? data.planId.value : this.planId,
+      planName: data.planName.present ? data.planName.value : this.planName,
+      billingCycle: data.billingCycle.present
+          ? data.billingCycle.value
+          : this.billingCycle,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      provider: data.provider.present ? data.provider.value : this.provider,
+      orderId: data.orderId.present ? data.orderId.value : this.orderId,
+      paymentId: data.paymentId.present ? data.paymentId.value : this.paymentId,
+      status: data.status.present ? data.status.value : this.status,
+      failureReason: data.failureReason.present
+          ? data.failureReason.value
+          : this.failureReason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      verifiedAt: data.verifiedAt.present
+          ? data.verifiedAt.value
+          : this.verifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentTransactionRow(')
+          ..write('id: $id, ')
+          ..write('planId: $planId, ')
+          ..write('planName: $planName, ')
+          ..write('billingCycle: $billingCycle, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('currency: $currency, ')
+          ..write('provider: $provider, ')
+          ..write('orderId: $orderId, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('status: $status, ')
+          ..write('failureReason: $failureReason, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('verifiedAt: $verifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    planId,
+    planName,
+    billingCycle,
+    amountPaise,
+    currency,
+    provider,
+    orderId,
+    paymentId,
+    status,
+    failureReason,
+    createdAt,
+    verifiedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PaymentTransactionRow &&
+          other.id == this.id &&
+          other.planId == this.planId &&
+          other.planName == this.planName &&
+          other.billingCycle == this.billingCycle &&
+          other.amountPaise == this.amountPaise &&
+          other.currency == this.currency &&
+          other.provider == this.provider &&
+          other.orderId == this.orderId &&
+          other.paymentId == this.paymentId &&
+          other.status == this.status &&
+          other.failureReason == this.failureReason &&
+          other.createdAt == this.createdAt &&
+          other.verifiedAt == this.verifiedAt);
+}
+
+class PaymentTransactionsCompanion
+    extends UpdateCompanion<PaymentTransactionRow> {
+  final Value<String> id;
+  final Value<String> planId;
+  final Value<String> planName;
+  final Value<String> billingCycle;
+  final Value<int> amountPaise;
+  final Value<String> currency;
+  final Value<String> provider;
+  final Value<String?> orderId;
+  final Value<String?> paymentId;
+  final Value<String> status;
+  final Value<String?> failureReason;
+  final Value<int> createdAt;
+  final Value<int?> verifiedAt;
+  final Value<int> rowid;
+  const PaymentTransactionsCompanion({
+    this.id = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.planName = const Value.absent(),
+    this.billingCycle = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.provider = const Value.absent(),
+    this.orderId = const Value.absent(),
+    this.paymentId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.failureReason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.verifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PaymentTransactionsCompanion.insert({
+    required String id,
+    required String planId,
+    required String planName,
+    required String billingCycle,
+    required int amountPaise,
+    this.currency = const Value.absent(),
+    required String provider,
+    this.orderId = const Value.absent(),
+    this.paymentId = const Value.absent(),
+    required String status,
+    this.failureReason = const Value.absent(),
+    required int createdAt,
+    this.verifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       planId = Value(planId),
+       planName = Value(planName),
+       billingCycle = Value(billingCycle),
+       amountPaise = Value(amountPaise),
+       provider = Value(provider),
+       status = Value(status),
+       createdAt = Value(createdAt);
+  static Insertable<PaymentTransactionRow> custom({
+    Expression<String>? id,
+    Expression<String>? planId,
+    Expression<String>? planName,
+    Expression<String>? billingCycle,
+    Expression<int>? amountPaise,
+    Expression<String>? currency,
+    Expression<String>? provider,
+    Expression<String>? orderId,
+    Expression<String>? paymentId,
+    Expression<String>? status,
+    Expression<String>? failureReason,
+    Expression<int>? createdAt,
+    Expression<int>? verifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (planId != null) 'plan_id': planId,
+      if (planName != null) 'plan_name': planName,
+      if (billingCycle != null) 'billing_cycle': billingCycle,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (currency != null) 'currency': currency,
+      if (provider != null) 'provider': provider,
+      if (orderId != null) 'order_id': orderId,
+      if (paymentId != null) 'payment_id': paymentId,
+      if (status != null) 'status': status,
+      if (failureReason != null) 'failure_reason': failureReason,
+      if (createdAt != null) 'created_at': createdAt,
+      if (verifiedAt != null) 'verified_at': verifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PaymentTransactionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? planId,
+    Value<String>? planName,
+    Value<String>? billingCycle,
+    Value<int>? amountPaise,
+    Value<String>? currency,
+    Value<String>? provider,
+    Value<String?>? orderId,
+    Value<String?>? paymentId,
+    Value<String>? status,
+    Value<String?>? failureReason,
+    Value<int>? createdAt,
+    Value<int?>? verifiedAt,
+    Value<int>? rowid,
+  }) {
+    return PaymentTransactionsCompanion(
+      id: id ?? this.id,
+      planId: planId ?? this.planId,
+      planName: planName ?? this.planName,
+      billingCycle: billingCycle ?? this.billingCycle,
+      amountPaise: amountPaise ?? this.amountPaise,
+      currency: currency ?? this.currency,
+      provider: provider ?? this.provider,
+      orderId: orderId ?? this.orderId,
+      paymentId: paymentId ?? this.paymentId,
+      status: status ?? this.status,
+      failureReason: failureReason ?? this.failureReason,
+      createdAt: createdAt ?? this.createdAt,
+      verifiedAt: verifiedAt ?? this.verifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (planId.present) {
+      map['plan_id'] = Variable<String>(planId.value);
+    }
+    if (planName.present) {
+      map['plan_name'] = Variable<String>(planName.value);
+    }
+    if (billingCycle.present) {
+      map['billing_cycle'] = Variable<String>(billingCycle.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (provider.present) {
+      map['provider'] = Variable<String>(provider.value);
+    }
+    if (orderId.present) {
+      map['order_id'] = Variable<String>(orderId.value);
+    }
+    if (paymentId.present) {
+      map['payment_id'] = Variable<String>(paymentId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (failureReason.present) {
+      map['failure_reason'] = Variable<String>(failureReason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (verifiedAt.present) {
+      map['verified_at'] = Variable<int>(verifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentTransactionsCompanion(')
+          ..write('id: $id, ')
+          ..write('planId: $planId, ')
+          ..write('planName: $planName, ')
+          ..write('billingCycle: $billingCycle, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('currency: $currency, ')
+          ..write('provider: $provider, ')
+          ..write('orderId: $orderId, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('status: $status, ')
+          ..write('failureReason: $failureReason, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('verifiedAt: $verifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -32896,6 +35544,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CachedTeamMembersTable cachedTeamMembers =
       $CachedTeamMembersTable(this);
+  late final $LocalEntitlementsTable localEntitlements =
+      $LocalEntitlementsTable(this);
+  late final $SubscriptionPlansCacheTable subscriptionPlansCache =
+      $SubscriptionPlansCacheTable(this);
+  late final $PaymentTransactionsTable paymentTransactions =
+      $PaymentTransactionsTable(this);
   late final BusinessProfileDao businessProfileDao = BusinessProfileDao(
     this as AppDatabase,
   );
@@ -32927,6 +35581,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final CashbookDao cashbookDao = CashbookDao(this as AppDatabase);
   late final SyncDao syncDao = SyncDao(this as AppDatabase);
+  late final LicensingDao licensingDao = LicensingDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -32969,6 +35624,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncCursors,
     syncMediaQueues,
     cachedTeamMembers,
+    localEntitlements,
+    subscriptionPlansCache,
+    paymentTransactions,
   ];
 }
 
@@ -65866,6 +68524,1285 @@ typedef $$CachedTeamMembersTableProcessedTableManager =
       CachedTeamMemberRow,
       PrefetchHooks Function()
     >;
+typedef $$LocalEntitlementsTableCreateCompanionBuilder =
+    LocalEntitlementsCompanion Function({
+      Value<int> id,
+      required String installationId,
+      required String accessState,
+      required int trialStartedAtUtc,
+      required int trialExpiresAtUtc,
+      Value<int> trialExtendedDaysTotal,
+      Value<int> trialExtensionsCount,
+      Value<String?> activePlanId,
+      Value<String?> billingCycle,
+      Value<int?> subscriptionStartedAtUtc,
+      Value<int?> subscriptionExpiresAtUtc,
+      required int maxSeenUtcMs,
+      Value<int> cloudSyncConsented,
+      Value<int> hasSeenTrialWelcome,
+      Value<int?> lastReminderDayBucket,
+      Value<int?> lastVerifiedAtUtc,
+      required int updatedAt,
+    });
+typedef $$LocalEntitlementsTableUpdateCompanionBuilder =
+    LocalEntitlementsCompanion Function({
+      Value<int> id,
+      Value<String> installationId,
+      Value<String> accessState,
+      Value<int> trialStartedAtUtc,
+      Value<int> trialExpiresAtUtc,
+      Value<int> trialExtendedDaysTotal,
+      Value<int> trialExtensionsCount,
+      Value<String?> activePlanId,
+      Value<String?> billingCycle,
+      Value<int?> subscriptionStartedAtUtc,
+      Value<int?> subscriptionExpiresAtUtc,
+      Value<int> maxSeenUtcMs,
+      Value<int> cloudSyncConsented,
+      Value<int> hasSeenTrialWelcome,
+      Value<int?> lastReminderDayBucket,
+      Value<int?> lastVerifiedAtUtc,
+      Value<int> updatedAt,
+    });
+
+class $$LocalEntitlementsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalEntitlementsTable> {
+  $$LocalEntitlementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get installationId => $composableBuilder(
+    column: $table.installationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accessState => $composableBuilder(
+    column: $table.accessState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trialStartedAtUtc => $composableBuilder(
+    column: $table.trialStartedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trialExpiresAtUtc => $composableBuilder(
+    column: $table.trialExpiresAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trialExtendedDaysTotal => $composableBuilder(
+    column: $table.trialExtendedDaysTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get trialExtensionsCount => $composableBuilder(
+    column: $table.trialExtensionsCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activePlanId => $composableBuilder(
+    column: $table.activePlanId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get billingCycle => $composableBuilder(
+    column: $table.billingCycle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get subscriptionStartedAtUtc => $composableBuilder(
+    column: $table.subscriptionStartedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get subscriptionExpiresAtUtc => $composableBuilder(
+    column: $table.subscriptionExpiresAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxSeenUtcMs => $composableBuilder(
+    column: $table.maxSeenUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cloudSyncConsented => $composableBuilder(
+    column: $table.cloudSyncConsented,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hasSeenTrialWelcome => $composableBuilder(
+    column: $table.hasSeenTrialWelcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastReminderDayBucket => $composableBuilder(
+    column: $table.lastReminderDayBucket,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastVerifiedAtUtc => $composableBuilder(
+    column: $table.lastVerifiedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalEntitlementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalEntitlementsTable> {
+  $$LocalEntitlementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get installationId => $composableBuilder(
+    column: $table.installationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accessState => $composableBuilder(
+    column: $table.accessState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trialStartedAtUtc => $composableBuilder(
+    column: $table.trialStartedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trialExpiresAtUtc => $composableBuilder(
+    column: $table.trialExpiresAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trialExtendedDaysTotal => $composableBuilder(
+    column: $table.trialExtendedDaysTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get trialExtensionsCount => $composableBuilder(
+    column: $table.trialExtensionsCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activePlanId => $composableBuilder(
+    column: $table.activePlanId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get billingCycle => $composableBuilder(
+    column: $table.billingCycle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get subscriptionStartedAtUtc => $composableBuilder(
+    column: $table.subscriptionStartedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get subscriptionExpiresAtUtc => $composableBuilder(
+    column: $table.subscriptionExpiresAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxSeenUtcMs => $composableBuilder(
+    column: $table.maxSeenUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cloudSyncConsented => $composableBuilder(
+    column: $table.cloudSyncConsented,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hasSeenTrialWelcome => $composableBuilder(
+    column: $table.hasSeenTrialWelcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastReminderDayBucket => $composableBuilder(
+    column: $table.lastReminderDayBucket,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastVerifiedAtUtc => $composableBuilder(
+    column: $table.lastVerifiedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalEntitlementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalEntitlementsTable> {
+  $$LocalEntitlementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get installationId => $composableBuilder(
+    column: $table.installationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accessState => $composableBuilder(
+    column: $table.accessState,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trialStartedAtUtc => $composableBuilder(
+    column: $table.trialStartedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trialExpiresAtUtc => $composableBuilder(
+    column: $table.trialExpiresAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trialExtendedDaysTotal => $composableBuilder(
+    column: $table.trialExtendedDaysTotal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get trialExtensionsCount => $composableBuilder(
+    column: $table.trialExtensionsCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activePlanId => $composableBuilder(
+    column: $table.activePlanId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get billingCycle => $composableBuilder(
+    column: $table.billingCycle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get subscriptionStartedAtUtc => $composableBuilder(
+    column: $table.subscriptionStartedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get subscriptionExpiresAtUtc => $composableBuilder(
+    column: $table.subscriptionExpiresAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxSeenUtcMs => $composableBuilder(
+    column: $table.maxSeenUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cloudSyncConsented => $composableBuilder(
+    column: $table.cloudSyncConsented,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get hasSeenTrialWelcome => $composableBuilder(
+    column: $table.hasSeenTrialWelcome,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastReminderDayBucket => $composableBuilder(
+    column: $table.lastReminderDayBucket,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastVerifiedAtUtc => $composableBuilder(
+    column: $table.lastVerifiedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LocalEntitlementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalEntitlementsTable,
+          LocalEntitlementRow,
+          $$LocalEntitlementsTableFilterComposer,
+          $$LocalEntitlementsTableOrderingComposer,
+          $$LocalEntitlementsTableAnnotationComposer,
+          $$LocalEntitlementsTableCreateCompanionBuilder,
+          $$LocalEntitlementsTableUpdateCompanionBuilder,
+          (
+            LocalEntitlementRow,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalEntitlementsTable,
+              LocalEntitlementRow
+            >,
+          ),
+          LocalEntitlementRow,
+          PrefetchHooks Function()
+        > {
+  $$LocalEntitlementsTableTableManager(
+    _$AppDatabase db,
+    $LocalEntitlementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalEntitlementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalEntitlementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalEntitlementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> installationId = const Value.absent(),
+                Value<String> accessState = const Value.absent(),
+                Value<int> trialStartedAtUtc = const Value.absent(),
+                Value<int> trialExpiresAtUtc = const Value.absent(),
+                Value<int> trialExtendedDaysTotal = const Value.absent(),
+                Value<int> trialExtensionsCount = const Value.absent(),
+                Value<String?> activePlanId = const Value.absent(),
+                Value<String?> billingCycle = const Value.absent(),
+                Value<int?> subscriptionStartedAtUtc = const Value.absent(),
+                Value<int?> subscriptionExpiresAtUtc = const Value.absent(),
+                Value<int> maxSeenUtcMs = const Value.absent(),
+                Value<int> cloudSyncConsented = const Value.absent(),
+                Value<int> hasSeenTrialWelcome = const Value.absent(),
+                Value<int?> lastReminderDayBucket = const Value.absent(),
+                Value<int?> lastVerifiedAtUtc = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+              }) => LocalEntitlementsCompanion(
+                id: id,
+                installationId: installationId,
+                accessState: accessState,
+                trialStartedAtUtc: trialStartedAtUtc,
+                trialExpiresAtUtc: trialExpiresAtUtc,
+                trialExtendedDaysTotal: trialExtendedDaysTotal,
+                trialExtensionsCount: trialExtensionsCount,
+                activePlanId: activePlanId,
+                billingCycle: billingCycle,
+                subscriptionStartedAtUtc: subscriptionStartedAtUtc,
+                subscriptionExpiresAtUtc: subscriptionExpiresAtUtc,
+                maxSeenUtcMs: maxSeenUtcMs,
+                cloudSyncConsented: cloudSyncConsented,
+                hasSeenTrialWelcome: hasSeenTrialWelcome,
+                lastReminderDayBucket: lastReminderDayBucket,
+                lastVerifiedAtUtc: lastVerifiedAtUtc,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String installationId,
+                required String accessState,
+                required int trialStartedAtUtc,
+                required int trialExpiresAtUtc,
+                Value<int> trialExtendedDaysTotal = const Value.absent(),
+                Value<int> trialExtensionsCount = const Value.absent(),
+                Value<String?> activePlanId = const Value.absent(),
+                Value<String?> billingCycle = const Value.absent(),
+                Value<int?> subscriptionStartedAtUtc = const Value.absent(),
+                Value<int?> subscriptionExpiresAtUtc = const Value.absent(),
+                required int maxSeenUtcMs,
+                Value<int> cloudSyncConsented = const Value.absent(),
+                Value<int> hasSeenTrialWelcome = const Value.absent(),
+                Value<int?> lastReminderDayBucket = const Value.absent(),
+                Value<int?> lastVerifiedAtUtc = const Value.absent(),
+                required int updatedAt,
+              }) => LocalEntitlementsCompanion.insert(
+                id: id,
+                installationId: installationId,
+                accessState: accessState,
+                trialStartedAtUtc: trialStartedAtUtc,
+                trialExpiresAtUtc: trialExpiresAtUtc,
+                trialExtendedDaysTotal: trialExtendedDaysTotal,
+                trialExtensionsCount: trialExtensionsCount,
+                activePlanId: activePlanId,
+                billingCycle: billingCycle,
+                subscriptionStartedAtUtc: subscriptionStartedAtUtc,
+                subscriptionExpiresAtUtc: subscriptionExpiresAtUtc,
+                maxSeenUtcMs: maxSeenUtcMs,
+                cloudSyncConsented: cloudSyncConsented,
+                hasSeenTrialWelcome: hasSeenTrialWelcome,
+                lastReminderDayBucket: lastReminderDayBucket,
+                lastVerifiedAtUtc: lastVerifiedAtUtc,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalEntitlementsTable, LocalEntitlementRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalEntitlementsTable,
+                    LocalEntitlementRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalEntitlementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalEntitlementsTable,
+      LocalEntitlementRow,
+      $$LocalEntitlementsTableFilterComposer,
+      $$LocalEntitlementsTableOrderingComposer,
+      $$LocalEntitlementsTableAnnotationComposer,
+      $$LocalEntitlementsTableCreateCompanionBuilder,
+      $$LocalEntitlementsTableUpdateCompanionBuilder,
+      (
+        LocalEntitlementRow,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalEntitlementsTable,
+          LocalEntitlementRow
+        >,
+      ),
+      LocalEntitlementRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SubscriptionPlansCacheTableCreateCompanionBuilder =
+    SubscriptionPlansCacheCompanion Function({
+      required String id,
+      required String tierCode,
+      required String nameEn,
+      required String nameGu,
+      required String subtitleEn,
+      required String subtitleGu,
+      required int monthlyPricePaise,
+      required int yearlyPricePaise,
+      Value<int?> maxWorkers,
+      Value<int?> maxActiveLots,
+      required String featuresJson,
+      Value<int> sortOrder,
+      Value<int> isActive,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SubscriptionPlansCacheTableUpdateCompanionBuilder =
+    SubscriptionPlansCacheCompanion Function({
+      Value<String> id,
+      Value<String> tierCode,
+      Value<String> nameEn,
+      Value<String> nameGu,
+      Value<String> subtitleEn,
+      Value<String> subtitleGu,
+      Value<int> monthlyPricePaise,
+      Value<int> yearlyPricePaise,
+      Value<int?> maxWorkers,
+      Value<int?> maxActiveLots,
+      Value<String> featuresJson,
+      Value<int> sortOrder,
+      Value<int> isActive,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SubscriptionPlansCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $SubscriptionPlansCacheTable> {
+  $$SubscriptionPlansCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tierCode => $composableBuilder(
+    column: $table.tierCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameEn => $composableBuilder(
+    column: $table.nameEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameGu => $composableBuilder(
+    column: $table.nameGu,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtitleEn => $composableBuilder(
+    column: $table.subtitleEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtitleGu => $composableBuilder(
+    column: $table.subtitleGu,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get monthlyPricePaise => $composableBuilder(
+    column: $table.monthlyPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get yearlyPricePaise => $composableBuilder(
+    column: $table.yearlyPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxWorkers => $composableBuilder(
+    column: $table.maxWorkers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxActiveLots => $composableBuilder(
+    column: $table.maxActiveLots,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get featuresJson => $composableBuilder(
+    column: $table.featuresJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SubscriptionPlansCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $SubscriptionPlansCacheTable> {
+  $$SubscriptionPlansCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tierCode => $composableBuilder(
+    column: $table.tierCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameEn => $composableBuilder(
+    column: $table.nameEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameGu => $composableBuilder(
+    column: $table.nameGu,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtitleEn => $composableBuilder(
+    column: $table.subtitleEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtitleGu => $composableBuilder(
+    column: $table.subtitleGu,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get monthlyPricePaise => $composableBuilder(
+    column: $table.monthlyPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get yearlyPricePaise => $composableBuilder(
+    column: $table.yearlyPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxWorkers => $composableBuilder(
+    column: $table.maxWorkers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxActiveLots => $composableBuilder(
+    column: $table.maxActiveLots,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get featuresJson => $composableBuilder(
+    column: $table.featuresJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SubscriptionPlansCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SubscriptionPlansCacheTable> {
+  $$SubscriptionPlansCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tierCode =>
+      $composableBuilder(column: $table.tierCode, builder: (column) => column);
+
+  GeneratedColumn<String> get nameEn =>
+      $composableBuilder(column: $table.nameEn, builder: (column) => column);
+
+  GeneratedColumn<String> get nameGu =>
+      $composableBuilder(column: $table.nameGu, builder: (column) => column);
+
+  GeneratedColumn<String> get subtitleEn => $composableBuilder(
+    column: $table.subtitleEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subtitleGu => $composableBuilder(
+    column: $table.subtitleGu,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get monthlyPricePaise => $composableBuilder(
+    column: $table.monthlyPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get yearlyPricePaise => $composableBuilder(
+    column: $table.yearlyPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxWorkers => $composableBuilder(
+    column: $table.maxWorkers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxActiveLots => $composableBuilder(
+    column: $table.maxActiveLots,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get featuresJson => $composableBuilder(
+    column: $table.featuresJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SubscriptionPlansCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SubscriptionPlansCacheTable,
+          SubscriptionPlanCacheRow,
+          $$SubscriptionPlansCacheTableFilterComposer,
+          $$SubscriptionPlansCacheTableOrderingComposer,
+          $$SubscriptionPlansCacheTableAnnotationComposer,
+          $$SubscriptionPlansCacheTableCreateCompanionBuilder,
+          $$SubscriptionPlansCacheTableUpdateCompanionBuilder,
+          (
+            SubscriptionPlanCacheRow,
+            BaseReferences<
+              _$AppDatabase,
+              $SubscriptionPlansCacheTable,
+              SubscriptionPlanCacheRow
+            >,
+          ),
+          SubscriptionPlanCacheRow,
+          PrefetchHooks Function()
+        > {
+  $$SubscriptionPlansCacheTableTableManager(
+    _$AppDatabase db,
+    $SubscriptionPlansCacheTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SubscriptionPlansCacheTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$SubscriptionPlansCacheTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SubscriptionPlansCacheTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> tierCode = const Value.absent(),
+                Value<String> nameEn = const Value.absent(),
+                Value<String> nameGu = const Value.absent(),
+                Value<String> subtitleEn = const Value.absent(),
+                Value<String> subtitleGu = const Value.absent(),
+                Value<int> monthlyPricePaise = const Value.absent(),
+                Value<int> yearlyPricePaise = const Value.absent(),
+                Value<int?> maxWorkers = const Value.absent(),
+                Value<int?> maxActiveLots = const Value.absent(),
+                Value<String> featuresJson = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> isActive = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubscriptionPlansCacheCompanion(
+                id: id,
+                tierCode: tierCode,
+                nameEn: nameEn,
+                nameGu: nameGu,
+                subtitleEn: subtitleEn,
+                subtitleGu: subtitleGu,
+                monthlyPricePaise: monthlyPricePaise,
+                yearlyPricePaise: yearlyPricePaise,
+                maxWorkers: maxWorkers,
+                maxActiveLots: maxActiveLots,
+                featuresJson: featuresJson,
+                sortOrder: sortOrder,
+                isActive: isActive,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String tierCode,
+                required String nameEn,
+                required String nameGu,
+                required String subtitleEn,
+                required String subtitleGu,
+                required int monthlyPricePaise,
+                required int yearlyPricePaise,
+                Value<int?> maxWorkers = const Value.absent(),
+                Value<int?> maxActiveLots = const Value.absent(),
+                required String featuresJson,
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> isActive = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SubscriptionPlansCacheCompanion.insert(
+                id: id,
+                tierCode: tierCode,
+                nameEn: nameEn,
+                nameGu: nameGu,
+                subtitleEn: subtitleEn,
+                subtitleGu: subtitleGu,
+                monthlyPricePaise: monthlyPricePaise,
+                yearlyPricePaise: yearlyPricePaise,
+                maxWorkers: maxWorkers,
+                maxActiveLots: maxActiveLots,
+                featuresJson: featuresJson,
+                sortOrder: sortOrder,
+                isActive: isActive,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $SubscriptionPlansCacheTable,
+                    SubscriptionPlanCacheRow
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SubscriptionPlansCacheTable,
+                    SubscriptionPlanCacheRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SubscriptionPlansCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SubscriptionPlansCacheTable,
+      SubscriptionPlanCacheRow,
+      $$SubscriptionPlansCacheTableFilterComposer,
+      $$SubscriptionPlansCacheTableOrderingComposer,
+      $$SubscriptionPlansCacheTableAnnotationComposer,
+      $$SubscriptionPlansCacheTableCreateCompanionBuilder,
+      $$SubscriptionPlansCacheTableUpdateCompanionBuilder,
+      (
+        SubscriptionPlanCacheRow,
+        BaseReferences<
+          _$AppDatabase,
+          $SubscriptionPlansCacheTable,
+          SubscriptionPlanCacheRow
+        >,
+      ),
+      SubscriptionPlanCacheRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PaymentTransactionsTableCreateCompanionBuilder =
+    PaymentTransactionsCompanion Function({
+      required String id,
+      required String planId,
+      required String planName,
+      required String billingCycle,
+      required int amountPaise,
+      Value<String> currency,
+      required String provider,
+      Value<String?> orderId,
+      Value<String?> paymentId,
+      required String status,
+      Value<String?> failureReason,
+      required int createdAt,
+      Value<int?> verifiedAt,
+      Value<int> rowid,
+    });
+typedef $$PaymentTransactionsTableUpdateCompanionBuilder =
+    PaymentTransactionsCompanion Function({
+      Value<String> id,
+      Value<String> planId,
+      Value<String> planName,
+      Value<String> billingCycle,
+      Value<int> amountPaise,
+      Value<String> currency,
+      Value<String> provider,
+      Value<String?> orderId,
+      Value<String?> paymentId,
+      Value<String> status,
+      Value<String?> failureReason,
+      Value<int> createdAt,
+      Value<int?> verifiedAt,
+      Value<int> rowid,
+    });
+
+class $$PaymentTransactionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PaymentTransactionsTable> {
+  $$PaymentTransactionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planName => $composableBuilder(
+    column: $table.planName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get billingCycle => $composableBuilder(
+    column: $table.billingCycle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get provider => $composableBuilder(
+    column: $table.provider,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderId => $composableBuilder(
+    column: $table.orderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paymentId => $composableBuilder(
+    column: $table.paymentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get failureReason => $composableBuilder(
+    column: $table.failureReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PaymentTransactionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PaymentTransactionsTable> {
+  $$PaymentTransactionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get planName => $composableBuilder(
+    column: $table.planName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get billingCycle => $composableBuilder(
+    column: $table.billingCycle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get provider => $composableBuilder(
+    column: $table.provider,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderId => $composableBuilder(
+    column: $table.orderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paymentId => $composableBuilder(
+    column: $table.paymentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get failureReason => $composableBuilder(
+    column: $table.failureReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PaymentTransactionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PaymentTransactionsTable> {
+  $$PaymentTransactionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => column);
+
+  GeneratedColumn<String> get planName =>
+      $composableBuilder(column: $table.planName, builder: (column) => column);
+
+  GeneratedColumn<String> get billingCycle => $composableBuilder(
+    column: $table.billingCycle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get provider =>
+      $composableBuilder(column: $table.provider, builder: (column) => column);
+
+  GeneratedColumn<String> get orderId =>
+      $composableBuilder(column: $table.orderId, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentId =>
+      $composableBuilder(column: $table.paymentId, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get failureReason => $composableBuilder(
+    column: $table.failureReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$PaymentTransactionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PaymentTransactionsTable,
+          PaymentTransactionRow,
+          $$PaymentTransactionsTableFilterComposer,
+          $$PaymentTransactionsTableOrderingComposer,
+          $$PaymentTransactionsTableAnnotationComposer,
+          $$PaymentTransactionsTableCreateCompanionBuilder,
+          $$PaymentTransactionsTableUpdateCompanionBuilder,
+          (
+            PaymentTransactionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PaymentTransactionsTable,
+              PaymentTransactionRow
+            >,
+          ),
+          PaymentTransactionRow,
+          PrefetchHooks Function()
+        > {
+  $$PaymentTransactionsTableTableManager(
+    _$AppDatabase db,
+    $PaymentTransactionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentTransactionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PaymentTransactionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PaymentTransactionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> planId = const Value.absent(),
+                Value<String> planName = const Value.absent(),
+                Value<String> billingCycle = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> provider = const Value.absent(),
+                Value<String?> orderId = const Value.absent(),
+                Value<String?> paymentId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> failureReason = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int?> verifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentTransactionsCompanion(
+                id: id,
+                planId: planId,
+                planName: planName,
+                billingCycle: billingCycle,
+                amountPaise: amountPaise,
+                currency: currency,
+                provider: provider,
+                orderId: orderId,
+                paymentId: paymentId,
+                status: status,
+                failureReason: failureReason,
+                createdAt: createdAt,
+                verifiedAt: verifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String planId,
+                required String planName,
+                required String billingCycle,
+                required int amountPaise,
+                Value<String> currency = const Value.absent(),
+                required String provider,
+                Value<String?> orderId = const Value.absent(),
+                Value<String?> paymentId = const Value.absent(),
+                required String status,
+                Value<String?> failureReason = const Value.absent(),
+                required int createdAt,
+                Value<int?> verifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentTransactionsCompanion.insert(
+                id: id,
+                planId: planId,
+                planName: planName,
+                billingCycle: billingCycle,
+                amountPaise: amountPaise,
+                currency: currency,
+                provider: provider,
+                orderId: orderId,
+                paymentId: paymentId,
+                status: status,
+                failureReason: failureReason,
+                createdAt: createdAt,
+                verifiedAt: verifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PaymentTransactionsTable, PaymentTransactionRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PaymentTransactionsTable,
+                    PaymentTransactionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PaymentTransactionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PaymentTransactionsTable,
+      PaymentTransactionRow,
+      $$PaymentTransactionsTableFilterComposer,
+      $$PaymentTransactionsTableOrderingComposer,
+      $$PaymentTransactionsTableAnnotationComposer,
+      $$PaymentTransactionsTableCreateCompanionBuilder,
+      $$PaymentTransactionsTableUpdateCompanionBuilder,
+      (
+        PaymentTransactionRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PaymentTransactionsTable,
+          PaymentTransactionRow
+        >,
+      ),
+      PaymentTransactionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -65949,4 +69886,13 @@ class $AppDatabaseManager {
       $$SyncMediaQueuesTableTableManager(_db, _db.syncMediaQueues);
   $$CachedTeamMembersTableTableManager get cachedTeamMembers =>
       $$CachedTeamMembersTableTableManager(_db, _db.cachedTeamMembers);
+  $$LocalEntitlementsTableTableManager get localEntitlements =>
+      $$LocalEntitlementsTableTableManager(_db, _db.localEntitlements);
+  $$SubscriptionPlansCacheTableTableManager get subscriptionPlansCache =>
+      $$SubscriptionPlansCacheTableTableManager(
+        _db,
+        _db.subscriptionPlansCache,
+      );
+  $$PaymentTransactionsTableTableManager get paymentTransactions =>
+      $$PaymentTransactionsTableTableManager(_db, _db.paymentTransactions);
 }

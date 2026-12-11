@@ -1,7 +1,10 @@
+import 'package:business_manager/core/design_system/app_button_styles.dart';
+import 'package:business_manager/core/design_system/app_card_styles.dart';
 import 'package:business_manager/core/design_system/app_colors.dart';
+import 'package:business_manager/core/design_system/app_input_styles.dart';
+import 'package:business_manager/core/design_system/app_navigation_styles.dart';
 import 'package:business_manager/core/design_system/app_page_transitions.dart';
 import 'package:business_manager/core/design_system/app_density.dart';
-import 'package:business_manager/core/design_system/app_elevation.dart';
 import 'package:business_manager/core/design_system/app_radius.dart';
 import 'package:business_manager/core/design_system/app_theme_presets.dart';
 import 'package:business_manager/core/design_system/app_typography.dart';
@@ -10,9 +13,9 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
-/// Centralized Material 3 light and dark themes for StitchFlow's Next-Gen
-/// adaptive glass & preset system with WCAG 2.2 AA contrast for bilingual
-/// (Gujarati/English) readability.
+/// Centralized Material 3 light and dark themes for StitchFlow's unified
+/// Navy (`#142D4E`) & Teal (`#159B91`) brand system with WCAG 2.2 AA contrast
+/// for bilingual (Gujarati/English) readability.
 abstract final class AppTheme {
   static final Map<
     (Brightness, VisualDensity, AppSurfaceStyle, AppThemePreset, String?),
@@ -23,7 +26,7 @@ abstract final class AppTheme {
   static ThemeData light({
     VisualDensity? visualDensity,
     AppSurfaceStyle surfaceStyle = AppSurfaceStyle.modernGlass,
-    AppThemePreset preset = AppThemePreset.indigoThread,
+    AppThemePreset preset = AppThemePreset.navyTeal,
     Locale? locale,
   }) {
     final vd = visualDensity ?? VisualDensity.standard;
@@ -43,7 +46,7 @@ abstract final class AppTheme {
   static ThemeData dark({
     VisualDensity? visualDensity,
     AppSurfaceStyle surfaceStyle = AppSurfaceStyle.modernGlass,
-    AppThemePreset preset = AppThemePreset.indigoThread,
+    AppThemePreset preset = AppThemePreset.navyTeal,
     Locale? locale,
   }) {
     final vd = visualDensity ?? VisualDensity.standard;
@@ -64,7 +67,7 @@ abstract final class AppTheme {
     Brightness brightness, {
     VisualDensity visualDensity = VisualDensity.standard,
     AppSurfaceStyle surfaceStyle = AppSurfaceStyle.modernGlass,
-    AppThemePreset preset = AppThemePreset.indigoThread,
+    AppThemePreset preset = AppThemePreset.navyTeal,
     String? languageCode,
   }) {
     final isDark = brightness == Brightness.dark;
@@ -156,13 +159,6 @@ abstract final class AppTheme {
       preset: preset,
     );
 
-    final glassInputBorderColor = surfaceTokens.glassBorder;
-
-    final outlineBorder = OutlineInputBorder(
-      borderRadius: density.radiusMdBorder,
-      borderSide: BorderSide(color: glassInputBorderColor),
-    );
-
     final tapTarget = isCompact
         ? MaterialTapTargetSize.shrinkWrap
         : MaterialTapTargetSize.padded;
@@ -192,24 +188,14 @@ abstract final class AppTheme {
       ),
       focusColor: colorScheme.primary.withValues(alpha: isDark ? 0.24 : 0.14),
       hoverColor: colorScheme.primary.withValues(alpha: isDark ? 0.10 : 0.05),
-      appBarTheme: AppBarTheme(
-        toolbarHeight: density.appBarHeight,
-        elevation: AppElevation.none,
-        scrolledUnderElevation: AppElevation.none,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: false,
-        backgroundColor: Colors.transparent,
-        foregroundColor: colorScheme.onSurface,
-        titleTextStyle: textTheme.titleLarge,
+      appBarTheme: AppNavigationStyles.appBarTheme(
+        colorScheme: colorScheme,
+        density: density,
+        textTheme: textTheme,
       ),
-      cardTheme: CardThemeData(
-        elevation: AppElevation.none,
-        margin: EdgeInsets.zero,
-        color: surfaceTokens.glassFill,
-        shape: RoundedRectangleBorder(
-          borderRadius: density.radiusLgBorder,
-          side: BorderSide(color: surfaceTokens.glassBorder),
-        ),
+      cardTheme: AppCardStyles.cardTheme(
+        surfaceTokens: surfaceTokens,
+        density: density,
       ),
       listTileTheme: ListTileThemeData(
         dense: isCompact,
@@ -218,53 +204,19 @@ abstract final class AppTheme {
         minLeadingWidth: isCompact ? 24 : null,
         horizontalTitleGap: isCompact ? 8 : null,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        height: density.navBarHeight,
-        backgroundColor: Colors.transparent,
-        indicatorColor: colorScheme.primaryContainer,
-        indicatorShape: const RoundedRectangleBorder(
-          borderRadius: AppRadius.fullBorder,
-        ),
-        surfaceTintColor: Colors.transparent,
-        elevation: AppElevation.none,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return textTheme.labelSmall?.copyWith(
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected
-                ? colorScheme.primary
-                : colorScheme.onSurfaceVariant,
-          );
-        }),
+      navigationBarTheme: AppNavigationStyles.navigationBarTheme(
+        colorScheme: colorScheme,
+        density: density,
+        textTheme: textTheme,
       ),
-      navigationRailTheme: NavigationRailThemeData(
-        minWidth: density.navigationRailWidth,
-        backgroundColor: Colors.transparent,
-        indicatorColor: colorScheme.primaryContainer,
-        selectedIconTheme: IconThemeData(
-          color: colorScheme.onPrimaryContainer,
-          size: density.iconMd,
-        ),
-        unselectedIconTheme: IconThemeData(
-          color: colorScheme.onSurfaceVariant,
-          size: density.iconMd,
-        ),
-        selectedLabelTextStyle: textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: colorScheme.primary,
-        ),
-        unselectedLabelTextStyle: textTheme.labelSmall?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
+      navigationRailTheme: AppNavigationStyles.navigationRailTheme(
+        colorScheme: colorScheme,
+        density: density,
+        textTheme: textTheme,
       ),
-      navigationDrawerTheme: NavigationDrawerThemeData(
-        tileHeight: isCompact ? 38 : null,
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: colorScheme.primaryContainer,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: density.radiusMdBorder,
-        ),
+      navigationDrawerTheme: AppNavigationStyles.navigationDrawerTheme(
+        colorScheme: colorScheme,
+        density: density,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: surfaceTokens.glassFill,
@@ -299,97 +251,42 @@ abstract final class AppTheme {
           textStyle: WidgetStatePropertyAll(textTheme.labelMedium),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        isDense: isCompact,
-        fillColor: surfaceTokens.inputGlassFill,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: density.inputHorizontal,
-          vertical: density.inputVertical,
-        ),
-        constraints: BoxConstraints(minHeight: density.inputHeight),
-        labelStyle: textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
-        floatingLabelStyle: textTheme.bodySmall?.copyWith(
-          color: colorScheme.primary,
-          fontWeight: FontWeight.w600,
-        ),
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72),
-        ),
-        helperMaxLines: 3,
-        errorMaxLines: 3,
-        errorStyle: textTheme.bodySmall?.copyWith(
-          color: colorScheme.error,
-          fontWeight: FontWeight.w500,
-        ),
-        border: outlineBorder,
-        enabledBorder: outlineBorder,
-        focusedBorder: OutlineInputBorder(
-          borderRadius: density.radiusMdBorder,
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: density.radiusMdBorder,
-          borderSide: BorderSide(color: colorScheme.error, width: 1.3),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: density.radiusMdBorder,
-          borderSide: BorderSide(color: colorScheme.error, width: 1.8),
-        ),
+      inputDecorationTheme: AppInputStyles.inputDecorationTheme(
+        colorScheme: colorScheme,
+        surfaceTokens: surfaceTokens,
+        density: density,
+        textTheme: textTheme,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: Size(0, density.buttonHeight),
+        style: AppButtonStyles.filled(
+          density: density,
+          textTheme: textTheme,
           tapTargetSize: tapTarget,
-          padding: EdgeInsets.symmetric(
-            horizontal: density.lg,
-            vertical: density.buttonVertical,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: density.radiusMdBorder),
-          textStyle: textTheme.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size(0, density.buttonHeight),
-          tapTargetSize: tapTarget,
+        style: AppButtonStyles.outlined(
+          density: density,
+          textTheme: textTheme,
+          colorScheme: colorScheme,
           backgroundColor: surfaceTokens.glassFill,
-          padding: EdgeInsets.symmetric(
-            horizontal: density.lg,
-            vertical: density.buttonVertical,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: density.radiusMdBorder),
-          side: BorderSide(color: colorScheme.outline),
-          textStyle: textTheme.labelLarge,
+          tapTargetSize: tapTarget,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          minimumSize: Size(0, density.buttonHeight),
+        style: AppButtonStyles.text(
+          density: density,
+          textTheme: textTheme,
           tapTargetSize: tapTarget,
-          padding: EdgeInsets.symmetric(
-            horizontal: density.md,
-            vertical: density.buttonVertical,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: density.radiusMdBorder),
-          textStyle: textTheme.labelLarge,
         ),
       ),
       iconTheme: IconThemeData(
         size: density.iconMd,
         color: colorScheme.onSurfaceVariant,
       ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: surfaceTokens.dialogGlassFill,
-        surfaceTintColor: Colors.transparent,
-        elevation: 10,
-        shadowColor: surfaceTokens.cardShadow,
-        shape: RoundedRectangleBorder(
-          borderRadius: density.radiusXlBorder,
-          side: BorderSide(color: surfaceTokens.glassBorder),
-        ),
+      dialogTheme: AppCardStyles.dialogTheme(
+        surfaceTokens: surfaceTokens,
+        density: density,
       ),
       // Menus, dropdowns and pickers follow the glass tokens so they match
       // AppDialog / AppBottomSheet across both Modern & Liquid Glass.

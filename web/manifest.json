@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F8FAFC",
-    "theme_color": "#4F46E5",
+    "theme_color": "#142D4E",
     "description": "StitchFlow — From Fabric to Finished. Offline-first Garment & Production Management.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,

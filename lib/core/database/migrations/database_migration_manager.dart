@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 /// not upgraded: opening one fails with [UnsupportedSchemaException], and the
 /// app must be reinstalled or restored from a current backup.
 abstract final class DatabaseMigrationManager {
-  static const int currentSchemaVersion = 14;
+  static const int currentSchemaVersion = 15;
 
   /// Oldest schema this build can open or restore from a backup.
   static const int minimumSupportedSchemaVersion = 11;
@@ -61,6 +61,12 @@ abstract final class DatabaseMigrationManager {
 
     if (from < 14) {
       await _upgradeBusinessProfileToV14(m, db);
+    }
+
+    if (from < 15) {
+      await m.createTable(db.localEntitlements);
+      await m.createTable(db.subscriptionPlansCache);
+      await m.createTable(db.paymentTransactions);
     }
 
     // Keep idempotent indexes, seeds and sync triggers current.

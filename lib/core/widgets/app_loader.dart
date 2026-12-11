@@ -13,10 +13,8 @@ import 'package:material_ui/material_ui.dart';
 /// StitchFlow's single, branded animated loading indicator — "the thread".
 ///
 /// A rotating arc that grows and shrinks like thread being pulled, drawn with
-/// an Emerald → Indigo sweep and a Saffron knot at its leading end (the same
-/// three colours as the logo). Every loading state in the app uses this
-/// widget, directly or through [AppLoader] / [AppLoadingOverlay], so loading
-/// looks identical on every screen.
+/// a Teal → Navy sweep and a crisp Teal knot at its leading end (matching the
+/// StitchFlow logo). Every loading state in the app uses this widget.
 ///
 /// Pass [color] to draw a single-colour thread on coloured surfaces (buttons,
 /// hero banners, toasts). Under reduced motion the arc keeps a fixed length
@@ -85,14 +83,14 @@ class _AppSpinnerState extends State<AppSpinner>
                 t: _controller.value,
                 stroke: stroke,
                 single: widget.color,
-                head: isDark ? AppColors.emerald400 : AppColors.emerald600,
-                tail: isDark ? AppColors.indigo400 : AppColors.indigo600,
-                knot: isDark ? AppColors.saffron400 : AppColors.saffron500,
+                head: isDark ? AppColors.teal400 : AppColors.brandTeal,
+                tail: isDark ? AppColors.navy300 : AppColors.brandNavy,
+                knot: isDark ? AppColors.teal300 : AppColors.brandTeal,
                 track:
                     (widget.color ??
                             (isDark
-                                ? AppColors.indigo400
-                                : AppColors.indigo600))
+                                ? AppColors.navy300
+                                : AppColors.brandNavy))
                         .withValues(alpha: 0.14),
                 reduceMotion: reduceMotion,
               ),

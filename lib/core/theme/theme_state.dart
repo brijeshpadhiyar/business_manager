@@ -27,14 +27,13 @@ enum AppThemePreference {
   }
 }
 
-/// Persisted surface rendering style for StitchFlow's glass system.
+/// Persisted surface rendering style for StitchFlow's surface system.
 enum AppSurfaceStyle {
-  /// Frosted translucent chrome & panels with crisp 1px specular borders and
+  /// Frosted translucent chrome & panels with crisp 1px borders and
   /// layered optical shadows.
   modernGlass('modern_glass'),
 
-  /// True iOS-style refractive Liquid Glass powered by `g1455` (`GlassHost` +
-  /// `GlassSurface` + `GlassScrollEdge`) over a cached aurora mesh canvas.
+  /// Refractive Liquid Glass powered by `g1455` (`GlassHost` + `GlassSurface`).
   liquidAurora('liquid_aurora');
 
   const AppSurfaceStyle(this.storageKey);
@@ -51,12 +50,12 @@ enum AppSurfaceStyle {
   }
 }
 
-/// Curated WCAG 2.2 AA brand palette presets.
+/// Unified StitchFlow Navy (`#142D4E`) & Teal (`#159B91`) brand palette.
+///
+/// Legacy preset storage keys map cleanly to [navyTeal] so existing installs
+/// upgrade without errors.
 enum AppThemePreset {
-  indigoThread('indigo_thread'),
-  emeraldMint('emerald_mint'),
-  midnightCyan('midnight_cyan'),
-  royalSaffron('royal_saffron');
+  navyTeal('navy_teal');
 
   const AppThemePreset(this.storageKey);
 
@@ -65,7 +64,7 @@ enum AppThemePreset {
   static AppThemePreset fromStorageKey(String? raw) {
     return AppThemePreset.values.firstWhere(
       (value) => value.storageKey == raw,
-      orElse: () => AppThemePreset.indigoThread,
+      orElse: () => AppThemePreset.navyTeal,
     );
   }
 }
@@ -75,6 +74,6 @@ sealed class ThemeState with _$ThemeState {
   const factory ThemeState({
     @Default(AppThemePreference.system) AppThemePreference preference,
     @Default(AppSurfaceStyle.modernGlass) AppSurfaceStyle surfaceStyle,
-    @Default(AppThemePreset.indigoThread) AppThemePreset preset,
+    @Default(AppThemePreset.navyTeal) AppThemePreset preset,
   }) = _ThemeState;
 }

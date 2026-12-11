@@ -54,9 +54,9 @@ final class _ReportTrendChartState extends State<ReportTrendChart> {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final issuedColor = isDark
-        ? AppColors.darkAdvanceCredit
-        : AppColors.indigo600;
-    final goodColor = isDark ? AppColors.darkGoodStock : AppColors.emerald600;
+        ? AppColors.navy300
+        : AppColors.brandNavy;
+    final goodColor = isDark ? AppColors.teal400 : AppColors.brandTeal;
     final gridColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final labelColor = colorScheme.onSurfaceVariant;
 

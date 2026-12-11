@@ -5,5 +5,8 @@
   "SUPABASE_URL": "https://<project-ref>.supabase.co",
   "SUPABASE_ANON_KEY": "<supabase-publishable-key>",
   "GOOGLE_WEB_CLIENT_ID": "",
-  "GOOGLE_IOS_CLIENT_ID": ""
+  "GOOGLE_IOS_CLIENT_ID": "",
+  "TRIAL_EXTEND_KEY_SALT": "<your-random-salt>",
+  "TRIAL_EXTEND_KEY_HASH": "<sha256-of-salt-colon-secret-key>",
+  "RAZORPAY_KEY_ID": ""
 }

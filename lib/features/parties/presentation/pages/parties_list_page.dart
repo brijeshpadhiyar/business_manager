@@ -8,6 +8,8 @@ import 'package:business_manager/core/validation/validation_localizer.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/auth/domain/services/rbac_policy.dart';
 import 'package:business_manager/features/auth/presentation/widgets/permission_gate.dart';
+import 'package:business_manager/features/licensing/domain/entities/entitlement_entities.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/parties/domain/entities/party_entities.dart';
 import 'package:business_manager/features/parties/presentation/bloc/parties_cubit.dart';
 import 'package:business_manager/features/parties/presentation/bloc/party_detail_cubit.dart';
@@ -105,6 +107,13 @@ final class _PartiesListViewState extends State<_PartiesListView> {
                       icon: AppIcons.partyAdd,
                       label: l10n.partyAddAction,
                       onPressed: () async {
+                        if (!await EntitlementGuard.ensureAllowed(
+                          context,
+                          feature: AppFeature.partiesAndPnl,
+                        )) {
+                          return;
+                        }
+                        if (!context.mounted) return;
                         await pushThenSettle(context, RoutePaths.partyCreate);
                         if (context.mounted) cubit.loadParties();
                       },

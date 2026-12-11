@@ -36,9 +36,9 @@ void main() {
         expect(
           AppTheme.light(
             surfaceStyle: AppSurfaceStyle.liquidAurora,
-            preset: AppThemePreset.emeraldMint,
+            preset: AppThemePreset.navyTeal,
           ).extension<AppSurfaceTokens>()?.preset,
-          AppThemePreset.emeraldMint,
+          AppThemePreset.navyTeal,
         );
       },
     );
@@ -86,21 +86,23 @@ void main() {
       prefs = await SharedPreferences.getInstance();
     });
 
-    test('defaults to System theme, Modern Glass, and Indigo Thread', () {
+    test('defaults to System theme, Modern Glass, and Navy & Teal', () {
       final cubit = ThemeCubit(prefs);
       expect(cubit.state.preference, AppThemePreference.system);
       expect(cubit.state.preference.themeMode, ThemeMode.system);
       expect(cubit.state.surfaceStyle, AppSurfaceStyle.modernGlass);
-      expect(cubit.state.preset, AppThemePreset.indigoThread);
+      expect(cubit.state.preset, AppThemePreset.navyTeal);
     });
 
-    test('migrates legacy classic_solid preference safely to modernGlass', () async {
+    test('migrates legacy preferences safely to modernGlass & navyTeal', () async {
       SharedPreferences.setMockInitialValues({
         'app_surface_style': 'classic_solid',
+        'app_theme_preset': 'emerald_mint',
       });
       final legacyPrefs = await SharedPreferences.getInstance();
       final cubit = ThemeCubit(legacyPrefs);
       expect(cubit.state.surfaceStyle, AppSurfaceStyle.modernGlass);
+      expect(cubit.state.preset, AppThemePreset.navyTeal);
     });
 
     blocTest<ThemeCubit, ThemeState>(
@@ -122,41 +124,32 @@ void main() {
     );
 
     blocTest<ThemeCubit, ThemeState>(
-      'persists surfaceStyle and color preset cleanly',
+      'persists surfaceStyle cleanly',
       build: () => ThemeCubit(prefs),
       act: (cubit) async {
         await cubit.setSurfaceStyle(AppSurfaceStyle.liquidAurora);
-        await cubit.setPreset(AppThemePreset.emeraldMint);
         await cubit.setSurfaceStyle(AppSurfaceStyle.modernGlass);
       },
       expect: () => const [
         ThemeState(surfaceStyle: AppSurfaceStyle.liquidAurora),
-        ThemeState(
-          surfaceStyle: AppSurfaceStyle.liquidAurora,
-          preset: AppThemePreset.emeraldMint,
-        ),
-        ThemeState(
-          surfaceStyle: AppSurfaceStyle.modernGlass,
-          preset: AppThemePreset.emeraldMint,
-        ),
+        ThemeState(surfaceStyle: AppSurfaceStyle.modernGlass),
       ],
       verify: (_) {
         expect(prefs.getString('app_surface_style'), 'modern_glass');
-        expect(prefs.getString('app_theme_preset'), 'emerald_mint');
       },
     );
 
-    test('restores saved theme, surface style, and preset across restarts', () async {
+    test('restores saved theme and surface style across restarts', () async {
       SharedPreferences.setMockInitialValues({
         'app_theme_preference': 'dark',
         'app_surface_style': 'liquid_aurora',
-        'app_theme_preset': 'midnight_cyan',
+        'app_theme_preset': 'navy_teal',
       });
       final restoredPrefs = await SharedPreferences.getInstance();
       final cubit = ThemeCubit(restoredPrefs);
       expect(cubit.state.preference, AppThemePreference.dark);
       expect(cubit.state.surfaceStyle, AppSurfaceStyle.liquidAurora);
-      expect(cubit.state.preset, AppThemePreset.midnightCyan);
+      expect(cubit.state.preset, AppThemePreset.navyTeal);
     });
   });
 }

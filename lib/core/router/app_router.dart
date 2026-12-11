@@ -66,6 +66,9 @@ import 'package:business_manager/features/workers/presentation/pages/worker_form
 import 'package:business_manager/features/workers/presentation/pages/worker_list_page.dart';
 import 'package:business_manager/features/business_profile/presentation/business_setup_status.dart';
 import 'package:business_manager/features/business_profile/presentation/pages/business_setup_page.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
+import 'package:business_manager/features/licensing/presentation/pages/trial_welcome_page.dart';
+import 'package:business_manager/features/subscriptions/presentation/pages/subscription_plans_page.dart';
 import 'package:business_manager/core/di/injection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,26 +82,50 @@ GoRouter createAppRouter(AppConfig config) {
   final tabRefreshBus = PrimaryTabRefreshBus();
   final setupStatus = getIt<BusinessSetupStatus>();
   if (setupStatus.isConfigured == null) setupStatus.refresh();
+  final entitlementCubit = getIt.isRegistered<EntitlementCubit>()
+      ? getIt<EntitlementCubit>()
+      : null;
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: RoutePaths.home,
-    refreshListenable: setupStatus,
-    // First launch: keep the user on business setup until a name is saved.
+    refreshListenable: entitlementCubit == null
+        ? setupStatus
+        : Listenable.merge([setupStatus, entitlementCubit.routerListenable]),
+    // First launch:
+    // 1. Show 30-day Free Trial Welcome screen until acknowledged.
+    // 2. Keep user on Business Setup until a business name is saved.
     // Sign-in stays open so an existing user can restore from the cloud.
     redirect: (context, state) {
+      final path = state.uri.path;
+      if (entitlementCubit != null &&
+          entitlementCubit.state.shouldShowTrialWelcome) {
+        return path == RoutePaths.trialWelcome || path == RoutePaths.authLogin
+            ? null
+            : RoutePaths.trialWelcome;
+      }
       final configured = setupStatus.isConfigured;
       if (configured == null) return null;
-      final path = state.uri.path;
       if (!configured) {
         return path == RoutePaths.businessSetup ||
                 path == RoutePaths.authLogin
             ? null
             : RoutePaths.businessSetup;
       }
-      return path == RoutePaths.businessSetup ? RoutePaths.home : null;
+      if (path == RoutePaths.businessSetup || path == RoutePaths.trialWelcome) {
+        return RoutePaths.home;
+      }
+      return null;
     },
     routes: [
+      GoRoute(
+        path: RoutePaths.trialWelcome,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => AppMotion.buildPage(
+          state: state,
+          child: const TrialWelcomePage(),
+        ),
+      ),
       GoRoute(
         path: RoutePaths.businessSetup,
         parentNavigatorKey: rootNavigatorKey,
@@ -663,6 +690,13 @@ GoRouter createAppRouter(AppConfig config) {
             pageBuilder: (context, state) => AppMotion.buildPage(
               state: state,
               child: AboutStitchFlowPage(config: config),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.subscriptionPlans,
+            pageBuilder: (context, state) => AppMotion.buildPage(
+              state: state,
+              child: const SubscriptionPlansPage(),
             ),
           ),
           // V1.5 — Cloud Auth & Sync Center

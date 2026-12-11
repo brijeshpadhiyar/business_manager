@@ -49,10 +49,10 @@ void main() {
       expect(guText, contains('બાકી ચૂકવવાપાત્ર'));
     });
 
-    test('renders Indigo Thread HTML with NotoSansGujarati and XSS escaping', () {
+    test('renders Navy & Teal HTML with NotoSansGujarati and XSS escaping', () {
       final htmlEn = htmlBuilder.buildHtml(sampleSlip, localeCode: 'en');
-      expect(htmlEn, contains('#4F46E5'));
-      expect(htmlEn, contains('#059669'));
+      expect(htmlEn, contains('#142D4E'));
+      expect(htmlEn, contains('#159B91'));
       expect(htmlEn, contains('NotoSansGujarati'));
       expect(htmlEn, contains('Shree Krishna Garments'));
 

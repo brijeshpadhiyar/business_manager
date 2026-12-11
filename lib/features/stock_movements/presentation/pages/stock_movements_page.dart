@@ -13,6 +13,7 @@ import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/stock_movements/domain/entities/stock_movement_entities.dart';
 import 'package:business_manager/features/stock_movements/domain/repositories/stock_movement_repository.dart';
 import 'package:business_manager/features/stock_movements/presentation/bloc/stock_movements_cubit.dart';
@@ -112,6 +113,8 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _openIssue({String? designColourId}) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     await pushThenSettle<bool>(context, 
       RoutePaths.stockIssue(designColourId: designColourId),
     );
@@ -121,6 +124,8 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _openReturnPicker() async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     await pushThenSettle(context, RoutePaths.stockReturnPicker);
     if (mounted) {
       await _reload();
@@ -128,6 +133,8 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _openReturn(String issueId) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     await pushThenSettle<bool>(context, RoutePaths.stockReturn(issueId));
     if (mounted) {
       await _reload();
@@ -135,6 +142,8 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _openRepair() async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     final saved = await pushThenSettle<bool>(context, RoutePaths.stockRepair);
     if (saved == true && mounted) {
       await _reload();
@@ -142,6 +151,8 @@ final class _StockMovementsViewState extends State<_StockMovementsView> {
   }
 
   Future<void> _confirmReverse(StockMovementView view) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     final l10n = context.l10n;
     final reasonCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();

@@ -208,7 +208,7 @@ return $default(_that.preference,_that.surfaceStyle,_that.preset);case _:
 
 
 class _ThemeState implements ThemeState {
-  const _ThemeState({this.preference = AppThemePreference.system, this.surfaceStyle = AppSurfaceStyle.modernGlass, this.preset = AppThemePreset.indigoThread});
+  const _ThemeState({this.preference = AppThemePreference.system, this.surfaceStyle = AppSurfaceStyle.modernGlass, this.preset = AppThemePreset.navyTeal});
   
 
 @override@JsonKey() final  AppThemePreference preference;

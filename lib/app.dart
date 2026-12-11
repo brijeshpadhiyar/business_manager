@@ -20,6 +20,7 @@ import 'package:business_manager/core/widgets/app_confirm_changes.dart';
 import 'package:business_manager/features/business_profile/presentation/business_setup_status.dart';
 import 'package:business_manager/features/guidance/presentation/bloc/guide_cubit.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/guide_spotlight_host.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
 import 'package:business_manager/features/security/domain/entities/security_entities.dart';
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
 import 'package:business_manager/features/security/presentation/widgets/app_lock_gate.dart';
@@ -66,8 +67,13 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && getIt.isRegistered<SyncCubit>()) {
-      getIt<SyncCubit>().onAppResumed();
+    if (state == AppLifecycleState.resumed) {
+      if (getIt.isRegistered<EntitlementCubit>()) {
+        getIt<EntitlementCubit>().refresh();
+      }
+      if (getIt.isRegistered<SyncCubit>()) {
+        getIt<SyncCubit>().onAppResumed();
+      }
     }
   }
 
@@ -108,6 +114,10 @@ final class _BusinessManagerAppState extends State<BusinessManagerApp>
           BlocProvider<AppLockCubit>.value(value: getIt<AppLockCubit>()),
           BlocProvider<AuthCubit>.value(value: getIt<AuthCubit>()),
           BlocProvider<SyncCubit>.value(value: getIt<SyncCubit>()),
+          if (getIt.isRegistered<EntitlementCubit>())
+            BlocProvider<EntitlementCubit>.value(
+              value: getIt<EntitlementCubit>(),
+            ),
           if (getIt.isRegistered<GuideCubit>())
             BlocProvider<GuideCubit>.value(value: getIt<GuideCubit>()),
         ],

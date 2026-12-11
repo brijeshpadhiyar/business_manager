@@ -8,6 +8,7 @@ import 'package:business_manager/core/utils/money_formatter.dart';
 import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/widgets/screen_first_visit_hint.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/processes/domain/entities/process_entities.dart';
 import 'package:business_manager/features/processes/presentation/bloc/process_list_cubit.dart';
 import 'package:flutter/foundation.dart';
@@ -86,6 +87,8 @@ final class _ProcessListViewState extends State<_ProcessListView> {
   }
 
   Future<void> _openCreateProcess(BuildContext context) async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!context.mounted) return;
     await pushThenSettle(context, RoutePaths.processCreate);
     if (context.mounted) {
       await context.read<ProcessListCubit>().loadProcesses();

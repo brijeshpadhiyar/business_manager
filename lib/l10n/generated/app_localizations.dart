@@ -10621,6 +10621,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only aggregated workshop totals allowed for your role are sent to Gemini. Phone numbers, bank references, and raw records are never shared.'**
   String get aiSettingsPrivacySummaryBody;
+
+  /// No description provided for @trialWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to StitchFlow'**
+  String get trialWelcomeTitle;
+
+  /// No description provided for @trialWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your complete 30-day free trial is active. Work 100% offline with zero mandatory login.'**
+  String get trialWelcomeSubtitle;
+
+  /// No description provided for @trialActivatedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'30-Day Free Trial Active ({days} days left)'**
+  String trialActivatedBadge(int days);
+
+  /// No description provided for @trialDetailsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial Details'**
+  String get trialDetailsHeading;
+
+  /// No description provided for @trialStartDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get trialStartDateLabel;
+
+  /// No description provided for @trialExpiryDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date'**
+  String get trialExpiryDateLabel;
+
+  /// No description provided for @trialRemainingDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get trialRemainingDaysLabel;
+
+  /// No description provided for @trialDaysRemainingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{1 day remaining} other{{days} days remaining}}'**
+  String trialDaysRemainingBadge(int days);
+
+  /// No description provided for @trialExpiresTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial expires today'**
+  String get trialExpiresTodayLabel;
+
+  /// No description provided for @trialWelcomeStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Using StitchFlow'**
+  String get trialWelcomeStartAction;
+
+  /// No description provided for @trialOfflineGuaranteeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Offline & Data-Safe'**
+  String get trialOfflineGuaranteeTitle;
+
+  /// No description provided for @trialOfflineGuaranteeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All lots, workers, production logs, and ledgers stay safely on your device. Trial expiry never deletes your business data.'**
+  String get trialOfflineGuaranteeBody;
+
+  /// No description provided for @trialFreeTrialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'30-Day Free Trial'**
+  String get trialFreeTrialTitle;
+
+  /// No description provided for @trialLocalModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All local workshop features active on this device.'**
+  String get trialLocalModeSubtitle;
+
+  /// No description provided for @trialApproachingExpiryNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trial ends on {date}. Choose a plan anytime to keep creating records.'**
+  String trialApproachingExpiryNotice(String date);
+
+  /// No description provided for @trialDismissReminderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss today'**
+  String get trialDismissReminderAction;
+
+  /// No description provided for @trialExtendWithKeyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend Trial Key'**
+  String get trialExtendWithKeyAction;
+
+  /// No description provided for @trialExtendSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend Free Trial'**
+  String get trialExtendSheetTitle;
+
+  /// No description provided for @trialExtendKeyStepSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your authorized StitchFlow extension key to unlock trial extension days.'**
+  String get trialExtendKeyStepSubtitle;
+
+  /// No description provided for @trialExtendKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret Extension Key'**
+  String get trialExtendKeyLabel;
+
+  /// No description provided for @trialExtendKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter secret key'**
+  String get trialExtendKeyHint;
+
+  /// No description provided for @trialExtendKeyRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the secret extension key.'**
+  String get trialExtendKeyRequiredError;
+
+  /// No description provided for @trialExtendVerifyKeyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Key'**
+  String get trialExtendVerifyKeyAction;
+
+  /// No description provided for @trialExtendInvalidKeyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid secret key. Please check and try again.'**
+  String get trialExtendInvalidKeyError;
+
+  /// No description provided for @trialExtendNotConfiguredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial extension key is not configured for this build.'**
+  String get trialExtendNotConfiguredError;
+
+  /// No description provided for @trialExtendKeyVerifiedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Key verified — choose extension duration'**
+  String get trialExtendKeyVerifiedBadge;
+
+  /// No description provided for @trialExtendDaysPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days would you like to extend?'**
+  String get trialExtendDaysPrompt;
+
+  /// No description provided for @trialDaysShortChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String trialDaysShortChip(int days);
+
+  /// No description provided for @trialExtendDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Extension Days (1–365)'**
+  String get trialExtendDaysLabel;
+
+  /// No description provided for @trialExtendDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 15 or 30'**
+  String get trialExtendDaysHint;
+
+  /// No description provided for @trialExtendInvalidDaysError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter between 1 and 365 days.'**
+  String get trialExtendInvalidDaysError;
+
+  /// No description provided for @trialExtendPreserveDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All existing lots, workers, and financial ledgers remain 100% preserved.'**
+  String get trialExtendPreserveDataHint;
+
+  /// No description provided for @trialExtendConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend Trial'**
+  String get trialExtendConfirmAction;
+
+  /// No description provided for @trialExtendSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial extended by {days} days until {date}.'**
+  String trialExtendSuccessMessage(int days, String date);
+
+  /// No description provided for @licenseClockTamperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Device Date & Time'**
+  String get licenseClockTamperTitle;
+
+  /// No description provided for @licenseClockTamperMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Device clock appears to be set earlier than previous activity. Restore automatic date & time to resume editing.'**
+  String get licenseClockTamperMessage;
+
+  /// No description provided for @licenseExpiredDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial or Subscription Expired'**
+  String get licenseExpiredDialogTitle;
+
+  /// No description provided for @licenseExpiredDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'StitchFlow is in Read-Only mode. All your workshop records are safely preserved and can still be viewed or exported.'**
+  String get licenseExpiredDialogMessage;
+
+  /// No description provided for @licenseExpiredBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-Only Mode — Trial Expired'**
+  String get licenseExpiredBannerTitle;
+
+  /// No description provided for @licenseExpiredBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is 100% safe. View reports or export backups anytime, or upgrade / enter a trial extension key to continue editing.'**
+  String get licenseExpiredBannerSubtitle;
+
+  /// No description provided for @licenseQuotaReachedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan Limit Reached'**
+  String get licenseQuotaReachedTitle;
+
+  /// No description provided for @licenseQuotaReachedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached your current plan\'s worker or active lot limit. Upgrade to Professional or Business for unlimited capacity.'**
+  String get licenseQuotaReachedMessage;
+
+  /// No description provided for @licenseFeatureLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade Required'**
+  String get licenseFeatureLockedTitle;
+
+  /// No description provided for @licenseFeatureLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature requires a Professional or Business subscription plan.'**
+  String get licenseFeatureLockedMessage;
+
+  /// No description provided for @licenseStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired (Read-Only)'**
+  String get licenseStatusExpired;
+
+  /// No description provided for @subscriptionPlansHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription & Plans'**
+  String get subscriptionPlansHeading;
+
+  /// No description provided for @subscriptionCurrentStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Plan Status'**
+  String get subscriptionCurrentStatusLabel;
+
+  /// No description provided for @subscriptionActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Subscription'**
+  String get subscriptionActiveLabel;
+
+  /// No description provided for @subscriptionValidUntilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String subscriptionValidUntilLabel(String date);
+
+  /// No description provided for @subscriptionViewPlansAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View Plans'**
+  String get subscriptionViewPlansAction;
+
+  /// No description provided for @subscriptionChoosePlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Plan'**
+  String get subscriptionChoosePlanAction;
+
+  /// No description provided for @subscriptionRenewPlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew Plan'**
+  String get subscriptionRenewPlanAction;
+
+  /// No description provided for @subscriptionChooseCycleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Cycle'**
+  String get subscriptionChooseCycleLabel;
+
+  /// No description provided for @subscriptionYearlySavingsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Save ~2 months yearly'**
+  String get subscriptionYearlySavingsBadge;
+
+  /// No description provided for @subscriptionMonthlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get subscriptionMonthlyLabel;
+
+  /// No description provided for @subscriptionYearlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get subscriptionYearlyLabel;
+
+  /// No description provided for @subscriptionRecommendedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get subscriptionRecommendedBadge;
+
+  /// No description provided for @subscriptionCurrentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get subscriptionCurrentBadge;
+
+  /// No description provided for @subscriptionPerMonthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get subscriptionPerMonthLabel;
+
+  /// No description provided for @subscriptionPerYearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'/ year'**
+  String get subscriptionPerYearLabel;
+
+  /// No description provided for @subscriptionComparisonHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan Comparison'**
+  String get subscriptionComparisonHeading;
+
+  /// No description provided for @subscriptionComparisonFeatureCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Capability'**
+  String get subscriptionComparisonFeatureCol;
+
+  /// No description provided for @subscriptionTransactionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment History'**
+  String get subscriptionTransactionsHeading;
+
+  /// No description provided for @subscriptionNoTransactionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription payments recorded on this device yet.'**
+  String get subscriptionNoTransactionsLabel;
+
+  /// No description provided for @subscriptionActivatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription activated successfully!'**
+  String get subscriptionActivatedSuccess;
+
+  /// No description provided for @paymentGatewayPendingConfigNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Online Razorpay checkout requires deploying the Supabase Edge Functions and setting RAZORPAY_KEY_ID. Local data and backups remain unaffected.'**
+  String get paymentGatewayPendingConfigNotice;
+
+  /// No description provided for @paymentBackendRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment gateway backend is not yet configured for this build. See REMAINING_BACKEND_REQUIREMENTS.md.'**
+  String get paymentBackendRequiredMessage;
+
+  /// No description provided for @paymentCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment was cancelled. No changes were made.'**
+  String get paymentCancelledMessage;
+
+  /// No description provided for @paymentFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment verification failed or could not be completed. Please try again.'**
+  String get paymentFailedMessage;
+
+  /// No description provided for @paymentStatusVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get paymentStatusVerified;
+
+  /// No description provided for @paymentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get paymentStatusPending;
+
+  /// No description provided for @paymentStatusCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Initiated'**
+  String get paymentStatusCreated;
+
+  /// No description provided for @paymentStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get paymentStatusFailed;
+
+  /// No description provided for @paymentStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get paymentStatusCancelled;
+
+  /// No description provided for @planFeatureUnlimitedWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited workers & rate history'**
+  String get planFeatureUnlimitedWorkers;
+
+  /// No description provided for @planFeatureMaxWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} active workers'**
+  String planFeatureMaxWorkers(int count);
+
+  /// No description provided for @planFeatureUnlimitedLots.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active lots'**
+  String get planFeatureUnlimitedLots;
+
+  /// No description provided for @planFeatureMaxLots.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} active lots'**
+  String planFeatureMaxLots(int count);
+
+  /// No description provided for @planFeatureCoreWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Lots, designs, processes, stock & worker ledger'**
+  String get planFeatureCoreWorkshop;
+
+  /// No description provided for @planFeaturePartiesAndPnl.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties, dispatch challans & lot P&L'**
+  String get planFeaturePartiesAndPnl;
+
+  /// No description provided for @planFeatureCashbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop expenses & cash/bank book'**
+  String get planFeatureCashbook;
+
+  /// No description provided for @planFeatureAdvancedReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced analytics & Excel/PDF exports'**
+  String get planFeatureAdvancedReports;
+
+  /// No description provided for @planFeatureCloudSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic multi-device Cloud Sync'**
+  String get planFeatureCloudSync;
+
+  /// No description provided for @planFeatureTeamRbac.
+  ///
+  /// In en, this message translates to:
+  /// **'Team members & role-based access'**
+  String get planFeatureTeamRbac;
+
+  /// No description provided for @cloudSyncConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Cloud Synchronization?'**
+  String get cloudSyncConsentTitle;
+
+  /// No description provided for @cloudSyncConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Business plan includes encrypted Cloud Sync. With your permission, StitchFlow will back up and sync your workshop records and photos across your authorized devices.'**
+  String get cloudSyncConsentBody;
+
+  /// No description provided for @cloudSyncConsentConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Cloud Sync'**
+  String get cloudSyncConsentConfirmAction;
+
+  /// No description provided for @cloudSyncConsentKeepLocalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Local Only'**
+  String get cloudSyncConsentKeepLocalAction;
+
+  /// No description provided for @cloudSyncRequiresBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Plan Required'**
+  String get cloudSyncRequiresBusinessTitle;
+
+  /// No description provided for @cloudSyncRequiresBusinessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'During your free trial, Starter, and Professional plans, all data stays safely offline on this device. Upgrade to the Business plan to unlock Cloud Sync.'**
+  String get cloudSyncRequiresBusinessBody;
+
+  /// No description provided for @teamRequiresBusinessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-user team roles and cloud invites unlock on the Business subscription plan.'**
+  String get teamRequiresBusinessBody;
 }
 
 class _AppLocalizationsDelegate

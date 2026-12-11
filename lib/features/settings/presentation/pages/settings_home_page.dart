@@ -14,6 +14,7 @@ import 'package:business_manager/features/auth/presentation/bloc/auth_cubit.dart
 import 'package:business_manager/features/business_profile/presentation/widgets/business_profile_percent.dart';
 import 'package:business_manager/features/guidance/domain/entities/guide_entities.dart';
 import 'package:business_manager/features/guidance/presentation/registry/guide_target_registry.dart';
+import 'package:business_manager/features/licensing/presentation/bloc/entitlement_cubit.dart';
 import 'package:business_manager/features/security/presentation/bloc/app_lock_cubit.dart';
 import 'package:business_manager/features/sync/domain/entities/sync_entities.dart';
 import 'package:business_manager/features/sync/presentation/bloc/sync_cubit.dart';
@@ -81,7 +82,42 @@ final class SettingsHomePage extends StatelessWidget {
               const AppGap.lg(),
             ],
 
-            // Section 0 (v1.5): Account & Cloud Sync
+            // Section 0: Subscription & Trial
+            if (context.read<EntitlementCubit?>() != null) ...[
+              BlocBuilder<EntitlementCubit, EntitlementState>(
+                builder: (context, entState) {
+                  final snap = entState.snapshot;
+                  final badge = snap == null
+                      ? null
+                      : (snap.isExpired
+                            ? l10n.licenseStatusExpired
+                            : l10n.trialDaysRemainingBadge(snap.remainingDays));
+                  return _SettingsSectionCard(
+                    children: [
+                      _SettingsTile(
+                        icon: AppIcons.subscription,
+                        iconBg: snap?.isExpired == true
+                            ? context.semanticColors.damagedContainer
+                            : colorScheme.primaryContainer,
+                        iconColor: snap?.isExpired == true
+                            ? context.semanticColors.damaged
+                            : colorScheme.onPrimaryContainer,
+                        title: l10n.subscriptionPlansHeading,
+                        subtitle: snap?.isSubscribed == true
+                            ? l10n.subscriptionActiveLabel
+                            : l10n.trialFreeTrialTitle,
+                        badgeText: badge,
+                        onTap: () =>
+                            context.push(RoutePaths.subscriptionPlans),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const AppGap.md(),
+            ],
+
+            // Section 0b (v1.5): Account & Cloud Sync
             if (context.read<AuthCubit?>() != null &&
                 context.read<SyncCubit?>() != null) ...[
               AppMotionEntrance(

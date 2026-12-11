@@ -5918,4 +5918,325 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiSettingsPrivacySummaryBody =>
       'Only aggregated workshop totals allowed for your role are sent to Gemini. Phone numbers, bank references, and raw records are never shared.';
+
+  @override
+  String get trialWelcomeTitle => 'Welcome to StitchFlow';
+
+  @override
+  String get trialWelcomeSubtitle =>
+      'Your complete 30-day free trial is active. Work 100% offline with zero mandatory login.';
+
+  @override
+  String trialActivatedBadge(int days) {
+    return '30-Day Free Trial Active ($days days left)';
+  }
+
+  @override
+  String get trialDetailsHeading => 'Trial Details';
+
+  @override
+  String get trialStartDateLabel => 'Start Date';
+
+  @override
+  String get trialExpiryDateLabel => 'Expiry Date';
+
+  @override
+  String get trialRemainingDaysLabel => 'Remaining';
+
+  @override
+  String trialDaysRemainingBadge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days remaining',
+      one: '1 day remaining',
+      zero: 'Expires today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trialExpiresTodayLabel => 'Trial expires today';
+
+  @override
+  String get trialWelcomeStartAction => 'Start Using StitchFlow';
+
+  @override
+  String get trialOfflineGuaranteeTitle => '100% Offline & Data-Safe';
+
+  @override
+  String get trialOfflineGuaranteeBody =>
+      'All lots, workers, production logs, and ledgers stay safely on your device. Trial expiry never deletes your business data.';
+
+  @override
+  String get trialFreeTrialTitle => '30-Day Free Trial';
+
+  @override
+  String get trialLocalModeSubtitle =>
+      'All local workshop features active on this device.';
+
+  @override
+  String trialApproachingExpiryNotice(String date) {
+    return 'Your trial ends on $date. Choose a plan anytime to keep creating records.';
+  }
+
+  @override
+  String get trialDismissReminderAction => 'Dismiss today';
+
+  @override
+  String get trialExtendWithKeyAction => 'Extend Trial Key';
+
+  @override
+  String get trialExtendSheetTitle => 'Extend Free Trial';
+
+  @override
+  String get trialExtendKeyStepSubtitle =>
+      'Enter your authorized StitchFlow extension key to unlock trial extension days.';
+
+  @override
+  String get trialExtendKeyLabel => 'Secret Extension Key';
+
+  @override
+  String get trialExtendKeyHint => 'Enter secret key';
+
+  @override
+  String get trialExtendKeyRequiredError =>
+      'Please enter the secret extension key.';
+
+  @override
+  String get trialExtendVerifyKeyAction => 'Verify Key';
+
+  @override
+  String get trialExtendInvalidKeyError =>
+      'Invalid secret key. Please check and try again.';
+
+  @override
+  String get trialExtendNotConfiguredError =>
+      'Trial extension key is not configured for this build.';
+
+  @override
+  String get trialExtendKeyVerifiedBadge =>
+      'Key verified — choose extension duration';
+
+  @override
+  String get trialExtendDaysPrompt => 'How many days would you like to extend?';
+
+  @override
+  String trialDaysShortChip(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get trialExtendDaysLabel => 'Extension Days (1–365)';
+
+  @override
+  String get trialExtendDaysHint => 'e.g. 15 or 30';
+
+  @override
+  String get trialExtendInvalidDaysError => 'Enter between 1 and 365 days.';
+
+  @override
+  String get trialExtendPreserveDataHint =>
+      'All existing lots, workers, and financial ledgers remain 100% preserved.';
+
+  @override
+  String get trialExtendConfirmAction => 'Extend Trial';
+
+  @override
+  String trialExtendSuccessMessage(int days, String date) {
+    return 'Trial extended by $days days until $date.';
+  }
+
+  @override
+  String get licenseClockTamperTitle => 'Verify Device Date & Time';
+
+  @override
+  String get licenseClockTamperMessage =>
+      'Device clock appears to be set earlier than previous activity. Restore automatic date & time to resume editing.';
+
+  @override
+  String get licenseExpiredDialogTitle => 'Trial or Subscription Expired';
+
+  @override
+  String get licenseExpiredDialogMessage =>
+      'StitchFlow is in Read-Only mode. All your workshop records are safely preserved and can still be viewed or exported.';
+
+  @override
+  String get licenseExpiredBannerTitle => 'Read-Only Mode — Trial Expired';
+
+  @override
+  String get licenseExpiredBannerSubtitle =>
+      'Your data is 100% safe. View reports or export backups anytime, or upgrade / enter a trial extension key to continue editing.';
+
+  @override
+  String get licenseQuotaReachedTitle => 'Plan Limit Reached';
+
+  @override
+  String get licenseQuotaReachedMessage =>
+      'You have reached your current plan\'s worker or active lot limit. Upgrade to Professional or Business for unlimited capacity.';
+
+  @override
+  String get licenseFeatureLockedTitle => 'Upgrade Required';
+
+  @override
+  String get licenseFeatureLockedMessage =>
+      'This feature requires a Professional or Business subscription plan.';
+
+  @override
+  String get licenseStatusExpired => 'Expired (Read-Only)';
+
+  @override
+  String get subscriptionPlansHeading => 'Subscription & Plans';
+
+  @override
+  String get subscriptionCurrentStatusLabel => 'Current Plan Status';
+
+  @override
+  String get subscriptionActiveLabel => 'Active Subscription';
+
+  @override
+  String subscriptionValidUntilLabel(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get subscriptionViewPlansAction => 'View Plans';
+
+  @override
+  String get subscriptionChoosePlanAction => 'Choose Plan';
+
+  @override
+  String get subscriptionRenewPlanAction => 'Renew Plan';
+
+  @override
+  String get subscriptionChooseCycleLabel => 'Billing Cycle';
+
+  @override
+  String get subscriptionYearlySavingsBadge => 'Save ~2 months yearly';
+
+  @override
+  String get subscriptionMonthlyLabel => 'Monthly';
+
+  @override
+  String get subscriptionYearlyLabel => 'Yearly';
+
+  @override
+  String get subscriptionRecommendedBadge => 'Popular';
+
+  @override
+  String get subscriptionCurrentBadge => 'Current';
+
+  @override
+  String get subscriptionPerMonthLabel => '/ month';
+
+  @override
+  String get subscriptionPerYearLabel => '/ year';
+
+  @override
+  String get subscriptionComparisonHeading => 'Plan Comparison';
+
+  @override
+  String get subscriptionComparisonFeatureCol => 'Capability';
+
+  @override
+  String get subscriptionTransactionsHeading => 'Payment History';
+
+  @override
+  String get subscriptionNoTransactionsLabel =>
+      'No subscription payments recorded on this device yet.';
+
+  @override
+  String get subscriptionActivatedSuccess =>
+      'Subscription activated successfully!';
+
+  @override
+  String get paymentGatewayPendingConfigNotice =>
+      'Online Razorpay checkout requires deploying the Supabase Edge Functions and setting RAZORPAY_KEY_ID. Local data and backups remain unaffected.';
+
+  @override
+  String get paymentBackendRequiredMessage =>
+      'Payment gateway backend is not yet configured for this build. See REMAINING_BACKEND_REQUIREMENTS.md.';
+
+  @override
+  String get paymentCancelledMessage =>
+      'Payment was cancelled. No changes were made.';
+
+  @override
+  String get paymentFailedMessage =>
+      'Payment verification failed or could not be completed. Please try again.';
+
+  @override
+  String get paymentStatusVerified => 'Verified';
+
+  @override
+  String get paymentStatusPending => 'Pending';
+
+  @override
+  String get paymentStatusCreated => 'Initiated';
+
+  @override
+  String get paymentStatusFailed => 'Failed';
+
+  @override
+  String get paymentStatusCancelled => 'Cancelled';
+
+  @override
+  String get planFeatureUnlimitedWorkers => 'Unlimited workers & rate history';
+
+  @override
+  String planFeatureMaxWorkers(int count) {
+    return 'Up to $count active workers';
+  }
+
+  @override
+  String get planFeatureUnlimitedLots => 'Unlimited active lots';
+
+  @override
+  String planFeatureMaxLots(int count) {
+    return 'Up to $count active lots';
+  }
+
+  @override
+  String get planFeatureCoreWorkshop =>
+      'Lots, designs, processes, stock & worker ledger';
+
+  @override
+  String get planFeaturePartiesAndPnl => 'Parties, dispatch challans & lot P&L';
+
+  @override
+  String get planFeatureCashbook => 'Workshop expenses & cash/bank book';
+
+  @override
+  String get planFeatureAdvancedReports =>
+      'Advanced analytics & Excel/PDF exports';
+
+  @override
+  String get planFeatureCloudSync => 'Automatic multi-device Cloud Sync';
+
+  @override
+  String get planFeatureTeamRbac => 'Team members & role-based access';
+
+  @override
+  String get cloudSyncConsentTitle => 'Enable Cloud Synchronization?';
+
+  @override
+  String get cloudSyncConsentBody =>
+      'Your Business plan includes encrypted Cloud Sync. With your permission, StitchFlow will back up and sync your workshop records and photos across your authorized devices.';
+
+  @override
+  String get cloudSyncConsentConfirmAction => 'Enable Cloud Sync';
+
+  @override
+  String get cloudSyncConsentKeepLocalAction => 'Keep Local Only';
+
+  @override
+  String get cloudSyncRequiresBusinessTitle => 'Business Plan Required';
+
+  @override
+  String get cloudSyncRequiresBusinessBody =>
+      'During your free trial, Starter, and Professional plans, all data stays safely offline on this device. Upgrade to the Business plan to unlock Cloud Sync.';
+
+  @override
+  String get teamRequiresBusinessBody =>
+      'Multi-user team roles and cloud invites unlock on the Business subscription plan.';
 }

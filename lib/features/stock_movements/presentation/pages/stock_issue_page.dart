@@ -15,6 +15,7 @@ import 'package:business_manager/core/widgets/widgets.dart';
 import 'package:business_manager/features/accounting/domain/calculators/labour_calculator.dart';
 import 'package:business_manager/features/business_profile/domain/entities/business_profile_entity.dart';
 import 'package:business_manager/features/business_profile/domain/repositories/business_profile_repository.dart';
+import 'package:business_manager/features/licensing/presentation/widgets/entitlement_guard.dart';
 import 'package:business_manager/features/processes/domain/entities/process_entities.dart';
 import 'package:business_manager/features/processes/domain/repositories/process_repository.dart';
 import 'package:business_manager/features/rates/domain/entities/rate_entities.dart';
@@ -353,6 +354,8 @@ final class _StockIssuePageState extends State<StockIssuePage> {
   }
 
   Future<void> _submit() async {
+    if (!await EntitlementGuard.ensureAllowed(context)) return;
+    if (!mounted) return;
     if (!_submittedOnce) {
       setState(() => _submittedOnce = true);
     }

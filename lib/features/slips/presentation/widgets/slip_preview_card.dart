@@ -58,13 +58,13 @@ final class SlipPreviewCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: AppRadius.lgBorder,
-          border: Border.all(color: AppColors.indigo600, width: 1.5),
+          border: Border.all(color: AppColors.brandNavy, width: 1.5),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Indigo Thread Header Banner
+            // StitchFlow Navy & Teal Header Banner
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
@@ -139,7 +139,7 @@ final class SlipPreviewCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: const BoxDecoration(
-                      color: AppColors.emerald600,
+                      color: AppColors.brandTeal,
                       borderRadius: AppRadius.fullBorder,
                     ),
                     child: Text(
@@ -223,7 +223,7 @@ final class SlipPreviewCard extends StatelessWidget {
                             Text(
                               period,
                               style: const TextStyle(
-                                color: AppColors.indigo600,
+                                color: AppColors.brandNavy,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -294,7 +294,7 @@ final class SlipPreviewCard extends StatelessWidget {
                                 Text(
                                   MoneyFormatter.formatPaise(item.amountPaise!),
                                   style: const TextStyle(
-                                    color: AppColors.indigo700,
+                                    color: AppColors.brandNavy,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -318,11 +318,11 @@ final class SlipPreviewCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: const BoxDecoration(
-                        color: AppColors.indigo50,
+                        color: AppColors.navy50,
                         borderRadius: AppRadius.smBorder,
                         border: Border(
                           left: BorderSide(
-                            color: AppColors.indigo600,
+                            color: AppColors.brandNavy,
                             width: 3.5,
                           ),
                         ),
@@ -333,7 +333,7 @@ final class SlipPreviewCard extends StatelessWidget {
                           Text(
                             isGu ? 'કુલ રકમ' : 'Slip Total',
                             style: const TextStyle(
-                              color: AppColors.indigo900,
+                              color: AppColors.navy900,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'NotoSansGujarati',
@@ -344,7 +344,7 @@ final class SlipPreviewCard extends StatelessWidget {
                               slip.primaryAmountPaise!,
                             ),
                             style: const TextStyle(
-                              color: AppColors.indigo900,
+                              color: AppColors.navy900,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
@@ -366,8 +366,8 @@ final class SlipPreviewCard extends StatelessWidget {
                       border: Border(
                         left: BorderSide(
                           color: slip.outstandingPayablePaise > 0
-                              ? AppColors.saffron500
-                              : AppColors.emerald600,
+                              ? AppColors.lightPending
+                              : AppColors.brandTeal,
                           width: 3.5,
                         ),
                       ),
