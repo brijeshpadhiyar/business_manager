@@ -5,27 +5,12 @@ on:
     tags:
       - 'v*.*.*'
   workflow_dispatch:
-    inputs:
-      flavor:
-        description: 'Build flavor (dev, prod, or both)'
-        required: true
-        default: 'both'
-        type: choice
-        options:
-          - both
-          - dev
-          - prod
 
 jobs:
   android_apk:
-    name: Android APK (${{ matrix.flavor }})
+    name: Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        flavor: [dev, prod]
-    if: github.event_name != 'workflow_dispatch' || inputs.flavor == 'both' || inputs.flavor == matrix.flavor
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,23 +30,22 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Write ${{ matrix.flavor }} config from secrets
+      - name: Write config from secrets
         env:
-          APP_CONFIG_JSON: ${{ matrix.flavor == 'prod' && secrets.APP_CONFIG_PROD || secrets.APP_CONFIG_DEV }}
-        run: printf '%s' "$APP_CONFIG_JSON" > "config/${{ matrix.flavor }}.local.json"
+          APP_CONFIG_JSON: ${{ secrets.APP_CONFIG_PROD }}
+        run: printf '%s' "$APP_CONFIG_JSON" > config/prod.local.json
 
-      - name: Build Android ${{ matrix.flavor }} release APK
+      - name: Build Android release APK
         run: |
           flutter build apk --release \
-            --flavor ${{ matrix.flavor }} \
-            -t lib/main_${{ matrix.flavor }}.dart \
-            --dart-define-from-file=config/${{ matrix.flavor }}.local.json
+            -t lib/main.dart \
+            --dart-define-from-file=config/prod.local.json
 
-      - name: Upload Android ${{ matrix.flavor }} APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: business-manager-android-${{ matrix.flavor }}-apk
-          path: build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-release.apk
+          name: business-manager-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
   windows_release:
@@ -81,21 +65,21 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Write prod config from secrets
+      - name: Write config from secrets
         shell: bash
         env:
           APP_CONFIG_JSON: ${{ secrets.APP_CONFIG_PROD }}
         run: printf '%s' "$APP_CONFIG_JSON" > config/prod.local.json
 
-      - name: Build Windows prod release
+      - name: Build Windows release
         run: |
           flutter build windows --release `
-            -t lib/main_prod.dart `
+            -t lib/main.dart `
             --dart-define-from-file=config/prod.local.json
 
       - name: Upload Windows release bundle
         uses: actions/upload-artifact@v4
         with:
-          name: business-manager-windows-prod
+          name: business-manager-windows
           path: build/windows/x64/runner/Release/
           retention-days: 30

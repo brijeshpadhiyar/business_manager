@@ -40,4 +40,4 @@ Any AI coding agent or human engineer operating on this repository **MUST** obey
 - **Do not add `sqlite3_flutter_libs`** (deprecated; `sqlite3 ^3.9.1` bundles native SQLite via build hooks).
 - **Do not add third-party UI kits** (e.g., `getwidget`, `fluent_ui`, etc.); use official `material_ui: ^1.11.1` + centralized `lib/core/widgets/`.
 - **Do not skip tests for domain calculators.** Every stock, labour, pricing, advance, and backup rule must have deterministic unit tests as specified in `docs/20_testing_strategy.md`.
-- **Flavor Isolation:** Never allow `dev` builds to read or write `prod` database or media directories.
+- **Single Active Flavor & Future Flavor Isolation:** The app currently ships a single active flavor (`prod`) backed by a single Supabase database, while retaining `AppFlavor` / `AppConfig` / storage namespace plumbing (`sf_<flavor>_*`) and backup `cross_flavor_blocked` checks so future flavors remain isolated and easy to re-introduce.

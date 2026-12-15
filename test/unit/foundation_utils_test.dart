@@ -15,10 +15,15 @@ void main() {
     IstDateTimeHelper.initialize();
   });
 
-  group('AppConfig & AppLogger flavor isolation', () {
-    test('dev and prod configs use distinct DB, media dir, and logging', () {
+  group('AppConfig & AppLogger configuration', () {
+    test('fromEnvironment defaults to prod and preserves flavor isolation helpers', () {
+      final envDefault = AppConfig.fromEnvironment();
       final dev = AppConfig.dev();
       final prod = AppConfig.prod();
+
+      expect(envDefault.flavor, AppFlavor.prod);
+      expect(envDefault.databaseName, 'business_manager_prod.sqlite');
+      expect(envDefault.mediaDirName, 'media_prod');
 
       expect(dev.flavor, AppFlavor.dev);
       expect(prod.flavor, AppFlavor.prod);
@@ -29,8 +34,9 @@ void main() {
       expect(dev.enableDebugLogs, isTrue);
       expect(prod.enableDebugLogs, isFalse);
 
+      // In Flutter test / debug runs (kDebugMode), AppLogger is enabled even for prod.
       expect(AppLogger(dev).isEnabled, isTrue);
-      expect(AppLogger(prod).isEnabled, isFalse);
+      expect(AppLogger(prod).isEnabled, isTrue);
     });
   });
 

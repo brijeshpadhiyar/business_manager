@@ -3,55 +3,26 @@
     Automated Flutter Web build & archive packaging for StitchFlow.
 
 .DESCRIPTION
-    Builds StitchFlow Web output for `dev` or `prod` in `release` (default) or `profile` mode,
-    then copies the built `build/web` directory and creates a timestamped `.zip` archive inside
-    `build/releases/<flavor>/web/`.
+    Builds StitchFlow Web output using `lib/main.dart` and `config/prod.local.json`
+    in `release` (default) or `profile` mode, then copies `build/web` and creates
+    a timestamped `.zip` archive inside `build/releases/prod/web/`.
 
 .USAGE
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_web.ps1 dev
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_web.ps1 prod
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_web.ps1
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_web.ps1 profile
 #>
 
 param(
     [Parameter(Position = 0)]
-    [string]$Flavor,
-
-    [Parameter(Position = 1)]
     [string]$Mode = "release"
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-function Show-Usage {
-    Write-Host ""
-    Write-Host "StitchFlow Web Build Automation" -ForegroundColor Cyan
-    Write-Host "===============================" -ForegroundColor Cyan
-    Write-Host "Usage:"
-    Write-Host "  .\scripts\build_web.ps1 <flavor> [mode]"
-    Write-Host ""
-    Write-Host "Flavors (required): dev, prod"
-    Write-Host "Modes (optional, default: release): release, profile"
-    Write-Host ""
-}
-
-if ([string]::IsNullOrWhiteSpace($Flavor)) {
-    Write-Host "[ERROR] Missing required <flavor> argument ('dev' or 'prod')." -ForegroundColor Red
-    Show-Usage
-    exit 1
-}
-
-$FlavorNorm = $Flavor.Trim().ToLowerInvariant()
-if ($FlavorNorm -notin @("dev", "prod")) {
-    Write-Host "[ERROR] Invalid flavor '$Flavor'. Supported flavors: 'dev', 'prod'." -ForegroundColor Red
-    Show-Usage
-    exit 1
-}
-
 $ModeNorm = $Mode.Trim().ToLowerInvariant()
 if ($ModeNorm -notin @("release", "profile")) {
     Write-Host "[ERROR] Invalid Web build mode '$Mode'. Supported modes: 'release', 'profile'." -ForegroundColor Red
-    Show-Usage
     exit 1
 }
 
@@ -64,16 +35,16 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $ProjectRoot
 
 try {
-    $TargetFile = "lib/main_$FlavorNorm.dart"
-    $ConfigFile = "config/$FlavorNorm.local.json"
-    $FlavorLabel = if ($FlavorNorm -eq "dev") { "Dev" } else { "Prod" }
+    $TargetFile = "lib/main.dart"
+    $ConfigFile = "config/prod.local.json"
 
     if (-not (Test-Path $TargetFile)) {
         Write-Host "[ERROR] Missing entrypoint file: $TargetFile" -ForegroundColor Red
         exit 1
     }
     if (-not (Test-Path $ConfigFile)) {
-        Write-Host "[ERROR] Missing flavor config file: $ConfigFile" -ForegroundColor Red
+        Write-Host "[ERROR] Missing config file: $ConfigFile" -ForegroundColor Red
+        Write-Host "Copy config/prod.example.json to config/prod.local.json and fill in your credentials." -ForegroundColor Yellow
         exit 1
     }
 
@@ -101,7 +72,7 @@ try {
         exit 1
     }
 
-    $OutputRoot = Join-Path $ProjectRoot "build\releases\$FlavorNorm\web"
+    $OutputRoot = Join-Path $ProjectRoot "build\releases\prod\web"
     if (-not (Test-Path $OutputRoot)) {
         New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
     }
@@ -110,7 +81,7 @@ try {
     $istNow = [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $istZone)
     $timestamp = $istNow.ToString("yyyyMMdd_HHmmss")
     $modeSuffix = if ($ModeNorm -eq "release") { "" } else { "_$ModeNorm" }
-    $bundleName = "StitchFlow_${FlavorLabel}_${timestamp}${modeSuffix}_web"
+    $bundleName = "StitchFlow_${timestamp}${modeSuffix}_web"
 
     $destDir = Join-Path $OutputRoot $bundleName
     $counter = 1
@@ -133,7 +104,6 @@ try {
     Write-Host "==================================================" -ForegroundColor Green
     Write-Host " WEB BUILD SUCCEEDED" -ForegroundColor Green
     Write-Host "==================================================" -ForegroundColor Green
-    Write-Host " Flavor        : $FlavorNorm"
     Write-Host " Mode          : $ModeNorm"
     Write-Host " Duration      : ${durationSec}s"
     Write-Host " Web Folder    : $destDir"

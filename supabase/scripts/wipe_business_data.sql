@@ -1,6 +1,11 @@
 -- ============================================================================
--- Wipe ALL business data from the Supabase cloud (go-live reset)
+-- Wipe ALL business data from the Supabase cloud (GLOBAL RESET — DANGEROUS)
 -- ============================================================================
+-- WARNING: Because StitchFlow now uses a single shared Production Supabase
+-- database, DO NOT run this script if real users exist in this project!
+-- To reset ONLY your manual test account's data, use:
+--   supabase/scripts/wipe_single_business_data.sql
+--
 -- DESTRUCTIVE. This permanently deletes every lot, worker, work stage, rate,
 -- stock movement, payment, audit log and attachment record for EVERY business
 -- in this Supabase project. It cannot be undone. Take a backup first

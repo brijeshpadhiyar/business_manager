@@ -50,10 +50,7 @@ final class _CashbookView extends StatelessWidget {
   const _CashbookView();
 
   Future<void> _openCreateExpense(BuildContext context) async {
-    if (!await EntitlementGuard.ensureAllowed(
-      context,
-      feature: AppFeature.cashbookAndExpenses,
-    )) {
+    if (!await EntitlementGuard.ensureAllowed(context, feature: AppFeature.cashbookAndExpenses)) {
       return;
     }
     if (!context.mounted) return;
@@ -64,10 +61,7 @@ final class _CashbookView extends StatelessWidget {
   }
 
   Future<void> _openCreateTransfer(BuildContext context) async {
-    if (!await EntitlementGuard.ensureAllowed(
-      context,
-      feature: AppFeature.cashbookAndExpenses,
-    )) {
+    if (!await EntitlementGuard.ensureAllowed(context, feature: AppFeature.cashbookAndExpenses)) {
       return;
     }
     if (!context.mounted) return;
@@ -77,10 +71,7 @@ final class _CashbookView extends StatelessWidget {
     }
   }
 
-  Future<void> _selectDatePreset(
-    BuildContext context,
-    ReportDatePreset preset,
-  ) async {
+  Future<void> _selectDatePreset(BuildContext context, ReportDatePreset preset) async {
     final cubit = context.read<CashbookCubit>();
     if (preset != ReportDatePreset.custom) {
       await cubit.setDatePreset(preset);
@@ -104,14 +95,8 @@ final class _CashbookView extends StatelessWidget {
     );
   }
 
-  Future<void> _editOpeningBalances(
-    BuildContext context,
-    CashbookSummary summary,
-  ) async {
-    if (!await EntitlementGuard.ensureAllowed(
-      context,
-      feature: AppFeature.cashbookAndExpenses,
-    )) {
+  Future<void> _editOpeningBalances(BuildContext context, CashbookSummary summary) async {
+    if (!await EntitlementGuard.ensureAllowed(context, feature: AppFeature.cashbookAndExpenses)) {
       return;
     }
     if (!context.mounted) return;
@@ -150,22 +135,14 @@ final class _CashbookView extends StatelessWidget {
       AppFeedback.showSuccess(context, l10n.cashbookOpeningSavedSuccess);
     } catch (e) {
       if (!context.mounted) return;
-      AppFeedback.showError(
-        context,
-        ValidationLocalizer.describeError(l10n, e),
-      );
+      AppFeedback.showError(context, ValidationLocalizer.describeError(l10n, e));
     }
   }
 
-  Future<void> _markBillPaid(
-    BuildContext context,
-    WorkshopExpenseView view,
-  ) async {
+  Future<void> _markBillPaid(BuildContext context, WorkshopExpenseView view) async {
     final l10n = context.l10n;
     final cubit = context.read<CashbookCubit>();
-    final result = await AppDialog.showCustom<
-      ({int amountPaise, PaymentMode mode, String referenceNo})
-    >(
+    final result = await AppDialog.showCustom<({int amountPaise, PaymentMode mode, String referenceNo})>(
       context,
       builder: (_) => _MarkBillPaidDialog(view: view),
     );
@@ -176,16 +153,9 @@ final class _CashbookView extends StatelessWidget {
       confirmLabel: l10n.cashbookMarkPaidAction,
       rows: [
         ConfirmRow(l10n.cashbookExpenseTitleLabel, view.expense.title),
-        ConfirmRow(
-          l10n.accountingAmountLabel,
-          MoneyFormatter.formatPaise(result.amountPaise),
-        ),
-        ConfirmRow(
-          l10n.accountingPaymentModeLabel,
-          DomainLabelLocalizer.paymentMode(l10n, result.mode),
-        ),
-        if (result.referenceNo.trim().isNotEmpty)
-          ConfirmRow(l10n.accountingReferenceLabel, result.referenceNo.trim()),
+        ConfirmRow(l10n.accountingAmountLabel, MoneyFormatter.formatPaise(result.amountPaise)),
+        ConfirmRow(l10n.accountingPaymentModeLabel, DomainLabelLocalizer.paymentMode(l10n, result.mode)),
+        if (result.referenceNo.trim().isNotEmpty) ConfirmRow(l10n.accountingReferenceLabel, result.referenceNo.trim()),
       ],
     );
     if (!ok || !context.mounted) return;
@@ -202,10 +172,7 @@ final class _CashbookView extends StatelessWidget {
       AppFeedback.showSuccess(context, l10n.cashbookPaidSuccess);
     } catch (e) {
       if (!context.mounted) return;
-      AppFeedback.showError(
-        context,
-        ValidationLocalizer.describeError(l10n, e),
-      );
+      AppFeedback.showError(context, ValidationLocalizer.describeError(l10n, e));
     }
   }
 
@@ -218,10 +185,7 @@ final class _CashbookView extends StatelessWidget {
     final l10n = context.l10n;
     final reason = await AppDialog.showCustom<String>(
       context,
-      builder: (_) => _ReverseReasonDialog(
-        title: title,
-        summaryText: summaryText,
-      ),
+      builder: (_) => _ReverseReasonDialog(title: title, summaryText: summaryText),
     );
     if (reason == null || reason.isEmpty || !context.mounted) return;
 
@@ -231,17 +195,11 @@ final class _CashbookView extends StatelessWidget {
       AppFeedback.showSuccess(context, l10n.cashbookReversedSuccess);
     } catch (e) {
       if (!context.mounted) return;
-      AppFeedback.showError(
-        context,
-        ValidationLocalizer.describeError(l10n, e),
-      );
+      AppFeedback.showError(context, ValidationLocalizer.describeError(l10n, e));
     }
   }
 
-  Future<void> _showReceiptPreview(
-    BuildContext context,
-    WorkshopExpenseView view,
-  ) async {
+  Future<void> _showReceiptPreview(BuildContext context, WorkshopExpenseView view) async {
     final l10n = context.l10n;
     final cubit = context.read<CashbookCubit>();
     final bytes = await cubit.readReceiptBytes(view.expense.id);
@@ -267,10 +225,7 @@ final class _CashbookView extends StatelessWidget {
     );
   }
 
-  Future<void> _openExpenseDetail(
-    BuildContext context,
-    WorkshopExpenseView view,
-  ) async {
+  Future<void> _openExpenseDetail(BuildContext context, WorkshopExpenseView view) async {
     final l10n = context.l10n;
     final cubit = context.read<CashbookCubit>();
     await ExpenseDetailSheet.show(
@@ -281,8 +236,7 @@ final class _CashbookView extends StatelessWidget {
       onReverseExpense: () => _confirmReverse(
         context: context,
         title: l10n.cashbookReverseExpenseTitle,
-        summaryText:
-            '${view.expense.title} • ${MoneyFormatter.formatPaise(view.expense.amountPaise)}',
+        summaryText: '${view.expense.title} • ${MoneyFormatter.formatPaise(view.expense.amountPaise)}',
         onConfirmed: (reason) => cubit.reverseExpense(
           expenseId: view.expense.id,
           reason: reason,
@@ -324,21 +278,14 @@ final class _CashbookView extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<CashbookCubit>();
         final summary = state.summary;
-        final totalInflow = summary == null
-            ? 0
-            : (summary.cashInflowPaise + summary.bankInflowPaise);
-        final totalOutflow = summary == null
-            ? 0
-            : (summary.cashOutflowPaise + summary.bankOutflowPaise);
+        final totalInflow = summary == null ? 0 : (summary.cashInflowPaise + summary.bankInflowPaise);
+        final totalOutflow = summary == null ? 0 : (summary.cashOutflowPaise + summary.bankOutflowPaise);
 
         return AppScaffold(
           scrollMode: AppScrollMode.collapsible,
           contentWidth: AppContentWidth.wide,
           onRefresh: () => cubit.load(),
-          primaryAction: PermissionGate.hasPermission(
-            context,
-            AppPermission.recordCashExpense,
-          )
+          primaryAction: PermissionGate.hasPermission(context, AppPermission.recordCashExpense)
               ? AppPrimaryAction(
                   label: l10n.cashbookRecordExpenseAction,
                   icon: AppIcons.add,
@@ -348,50 +295,30 @@ final class _CashbookView extends StatelessWidget {
           header: AppCollapsibleHeader(
             title: l10n.cashbookHeading,
             expandedHeight: 174,
-            actions: [
-              AppIconButton(
-                icon: AppIcons.refresh,
-                tooltip: l10n.actionRetry,
-                onPressed: () => cubit.load(),
-              ),
-            ],
+            actions: [AppIconButton(icon: AppIcons.refresh, tooltip: l10n.actionRetry, onPressed: () => cubit.load())],
             summary: summary == null
                 ? null
                 : AppSummaryStrip(
                     metrics: [
                       AppSummaryMetric(
                         label: l10n.cashbookCashInHandLabel,
-                        value: MoneyFormatter.formatPaise(
-                          summary.currentCashBalancePaise,
-                        ),
-                        tone: summary.currentCashBalancePaise >= 0
-                            ? AppStatusTone.good
-                            : AppStatusTone.damaged,
+                        value: MoneyFormatter.formatPaise(summary.currentCashBalancePaise),
+                        tone: summary.currentCashBalancePaise >= 0 ? AppStatusTone.good : AppStatusTone.damaged,
                       ),
                       AppSummaryMetric(
                         label: l10n.cashbookBankBalanceLabel,
-                        value: MoneyFormatter.formatPaise(
-                          summary.currentBankBalancePaise,
-                        ),
-                        tone: summary.currentBankBalancePaise >= 0
-                            ? AppStatusTone.info
-                            : AppStatusTone.damaged,
+                        value: MoneyFormatter.formatPaise(summary.currentBankBalancePaise),
+                        tone: summary.currentBankBalancePaise >= 0 ? AppStatusTone.info : AppStatusTone.damaged,
                       ),
                       AppSummaryMetric(
                         label: l10n.cashbookTotalBalanceLabel,
-                        value: MoneyFormatter.formatPaise(
-                          summary.totalLiquidBalancePaise,
-                        ),
+                        value: MoneyFormatter.formatPaise(summary.totalLiquidBalancePaise),
                         tone: AppStatusTone.neutral,
                       ),
                       AppSummaryMetric(
                         label: l10n.cashbookPendingBillsLabel,
-                        value: MoneyFormatter.formatPaise(
-                          summary.totalExpensesUnpaidPaise,
-                        ),
-                        tone: summary.totalExpensesUnpaidPaise > 0
-                            ? AppStatusTone.pending
-                            : AppStatusTone.good,
+                        value: MoneyFormatter.formatPaise(summary.totalExpensesUnpaidPaise),
+                        tone: summary.totalExpensesUnpaidPaise > 0 ? AppStatusTone.pending : AppStatusTone.good,
                       ),
                     ],
                   ),
@@ -434,13 +361,10 @@ final class _CashbookView extends StatelessWidget {
             if (summary != null)
               Builder(
                 builder: (context) {
-                  final dueCats = const CashbookSmartCalculator()
-                      .detectDueRecurringCategories(
-                        expenses: summary.expenses
-                            .map((e) => e.expense)
-                            .toList(),
-                        nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
-                      );
+                  final dueCats = const CashbookSmartCalculator().detectDueRecurringCategories(
+                    expenses: summary.expenses.map((e) => e.expense).toList(),
+                    nowUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+                  );
                   if (dueCats.isEmpty) {
                     return const SliverToBoxAdapter(child: SizedBox.shrink());
                   }
@@ -465,14 +389,9 @@ final class _CashbookView extends StatelessWidget {
                   );
                 },
               ),
-            if ((state.status == CashbookStatus.initial ||
-                    state.status == CashbookStatus.loading) &&
-                summary == null)
+            if ((state.status == CashbookStatus.initial || state.status == CashbookStatus.loading) && summary == null)
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: d.screenAll,
-                  child: const AppSkeletonList(itemCount: 4),
-                ),
+                child: Padding(padding: d.screenAll, child: const AppSkeletonList(itemCount: 4)),
               )
             else if (state.status == CashbookStatus.error && summary == null)
               SliverToBoxAdapter(
@@ -480,10 +399,7 @@ final class _CashbookView extends StatelessWidget {
                   padding: d.screenAll,
                   child: AppErrorView(
                     title: l10n.errorUnexpected,
-                    message: ValidationLocalizer.describeMessage(
-                      l10n,
-                      state.errorMessage,
-                    ),
+                    message: ValidationLocalizer.describeMessage(l10n, state.errorMessage),
                     retryLabel: l10n.actionRetry,
                     onRetry: () => cubit.load(),
                   ),
@@ -506,18 +422,14 @@ final class _CashbookView extends StatelessWidget {
                                   label: l10n.reportTotalInflowsLabel,
                                   value: totalInflow,
                                   color: context.semanticColors.goodStock,
-                                  displayValue: MoneyFormatter.formatPaise(
-                                    totalInflow,
-                                  ),
+                                  displayValue: MoneyFormatter.formatPaise(totalInflow),
                                 ),
                               if (totalOutflow > 0)
                                 AppProportionSegment(
                                   label: l10n.reportTotalOutflowsLabel,
                                   value: totalOutflow,
                                   color: context.semanticColors.damaged,
-                                  displayValue: MoneyFormatter.formatPaise(
-                                    totalOutflow,
-                                  ),
+                                  displayValue: MoneyFormatter.formatPaise(totalOutflow),
                                 ),
                             ],
                           ),
@@ -530,24 +442,16 @@ final class _CashbookView extends StatelessWidget {
                             AppSummaryMetric(
                               label: l10n.cashbookPeriodCashFlow,
                               value: l10n.cashbookPeriodInOutValue(
-                                MoneyFormatter.formatPaise(
-                                  summary.cashInflowPaise,
-                                ),
-                                MoneyFormatter.formatPaise(
-                                  summary.cashOutflowPaise,
-                                ),
+                                MoneyFormatter.formatPaise(summary.cashInflowPaise),
+                                MoneyFormatter.formatPaise(summary.cashOutflowPaise),
                               ),
                               tone: AppStatusTone.good,
                             ),
                             AppSummaryMetric(
                               label: l10n.cashbookPeriodBankFlow,
                               value: l10n.cashbookPeriodInOutValue(
-                                MoneyFormatter.formatPaise(
-                                  summary.bankInflowPaise,
-                                ),
-                                MoneyFormatter.formatPaise(
-                                  summary.bankOutflowPaise,
-                                ),
+                                MoneyFormatter.formatPaise(summary.bankInflowPaise),
+                                MoneyFormatter.formatPaise(summary.bankOutflowPaise),
                               ),
                               tone: AppStatusTone.info,
                             ),
@@ -560,8 +464,7 @@ final class _CashbookView extends StatelessWidget {
                         runSpacing: d.sm,
                         children: [
                           PermissionGate(
-                            permission:
-                                AppPermission.recordNonCashExpenseAndTransfers,
+                            permission: AppPermission.recordNonCashExpenseAndTransfers,
                             child: AppButton(
                               label: l10n.cashbookTransferAction,
                               icon: AppIcons.transfer,
@@ -575,8 +478,7 @@ final class _CashbookView extends StatelessWidget {
                               label: l10n.cashbookOpeningBalanceAction,
                               icon: AppIcons.bank,
                               variant: AppButtonVariant.outlined,
-                              onPressed: () =>
-                                  _editOpeningBalances(context, summary),
+                              onPressed: () => _editOpeningBalances(context, summary),
                             ),
                           ),
                         ],
@@ -589,8 +491,7 @@ final class _CashbookView extends StatelessWidget {
                         itemLabelBuilder: (tab) => switch (tab) {
                           0 => l10n.cashbookTabAll,
                           1 => l10n.cashbookTabExpenses,
-                          _ =>
-                            '${l10n.cashbookTabPendingBills} (${summary.pendingBills.length})',
+                          _ => '${l10n.cashbookTabPendingBills} (${summary.pendingBills.length})',
                         },
                       ),
                       const AppGap.md(),
@@ -598,20 +499,17 @@ final class _CashbookView extends StatelessWidget {
                         _AllCashbookTab(
                           summary: summary,
                           state: state,
-                          onOpenExpenseDetail: (view) =>
-                              _openExpenseDetail(context, view),
+                          onOpenExpenseDetail: (view) => _openExpenseDetail(context, view),
                           onConfirmReverseEntry: (entry) => _confirmReverse(
                             context: context,
                             title: l10n.cashbookReverseEntryTitle,
                             summaryText:
                                 '${DomainLabelLocalizer.cashbookEntryType(l10n, entry.entryType)} • ${MoneyFormatter.formatPaise(entry.amountPaise)}',
-                            onConfirmed: (reason) =>
-                                cubit.reverseCashbookEntry(
-                                  entryId: entry.id,
-                                  reason: reason,
-                                  transactionAtUtcMillis:
-                                      IstDateTimeHelper.nowUtcMillis(),
-                                ),
+                            onConfirmed: (reason) => cubit.reverseCashbookEntry(
+                              entryId: entry.id,
+                              reason: reason,
+                              transactionAtUtcMillis: IstDateTimeHelper.nowUtcMillis(),
+                            ),
                           ),
                           onConfirmReverseExpense: (view) => _confirmReverse(
                             context: context,
@@ -621,8 +519,7 @@ final class _CashbookView extends StatelessWidget {
                             onConfirmed: (reason) => cubit.reverseExpense(
                               expenseId: view.expense.id,
                               reason: reason,
-                              transactionAtUtcMillis:
-                                  IstDateTimeHelper.nowUtcMillis(),
+                              transactionAtUtcMillis: IstDateTimeHelper.nowUtcMillis(),
                             ),
                           ),
                         )
@@ -636,13 +533,11 @@ final class _CashbookView extends StatelessWidget {
                           onConfirmReverse: (v) => _confirmReverse(
                             context: context,
                             title: l10n.cashbookReverseExpenseTitle,
-                            summaryText:
-                                '${v.expense.title} • ${MoneyFormatter.formatPaise(v.expense.amountPaise)}',
+                            summaryText: '${v.expense.title} • ${MoneyFormatter.formatPaise(v.expense.amountPaise)}',
                             onConfirmed: (reason) => cubit.reverseExpense(
                               expenseId: v.expense.id,
                               reason: reason,
-                              transactionAtUtcMillis:
-                                  IstDateTimeHelper.nowUtcMillis(),
+                              transactionAtUtcMillis: IstDateTimeHelper.nowUtcMillis(),
                             ),
                           ),
                         )
@@ -664,10 +559,7 @@ final class _CashbookView extends StatelessWidget {
   }
 }
 
-(String, AppStatusTone) _expenseStatusBadge(
-  AppLocalizations l10n,
-  WorkshopExpenseView view,
-) {
+(String, AppStatusTone) _expenseStatusBadge(AppLocalizations l10n, WorkshopExpenseView view) {
   if (view.isReversed) {
     return (l10n.dispatchReversedBadge, AppStatusTone.neutral);
   }
@@ -680,41 +572,21 @@ final class _CashbookView extends StatelessWidget {
   return (l10n.cashbookExpenseUnpaidBadge, AppStatusTone.pending);
 }
 
-bool _matchesExpenseQuery(
-  AppLocalizations l10n,
-  WorkshopExpenseView view,
-  String rawQuery,
-) {
+bool _matchesExpenseQuery(AppLocalizations l10n, WorkshopExpenseView view, String rawQuery) {
   final q = rawQuery.trim().toLowerCase();
   if (q.isEmpty) return true;
   final e = view.expense;
   final catLabel = DomainLabelLocalizer.expenseCategory(l10n, e.category);
-  return _anyContains(q, [
-    e.title,
-    e.payeeName,
-    e.referenceNo,
-    e.notes,
-    catLabel,
-  ]);
+  return _anyContains(q, [e.title, e.payeeName, e.referenceNo, e.notes, catLabel]);
 }
 
-bool _matchesTimelineQuery(
-  AppLocalizations l10n,
-  CashbookTimelineItem item,
-  String rawQuery,
-) {
+bool _matchesTimelineQuery(AppLocalizations l10n, CashbookTimelineItem item, String rawQuery) {
   final q = rawQuery.trim().toLowerCase();
   if (q.isEmpty) return true;
   final typeLabel = item.cashbookEntry != null
-      ? DomainLabelLocalizer.cashbookEntryType(
-          l10n,
-          item.cashbookEntry!.entryType,
-        )
+      ? DomainLabelLocalizer.cashbookEntryType(l10n, item.cashbookEntry!.entryType)
       : item.expenseView != null
-      ? DomainLabelLocalizer.expenseCategory(
-          l10n,
-          item.expenseView!.expense.category,
-        )
+      ? DomainLabelLocalizer.expenseCategory(l10n, item.expenseView!.expense.category)
       : null;
   return _anyContains(q, [
     item.title,
@@ -754,12 +626,8 @@ final class _AllCashbookTab extends StatelessWidget {
 
   String _itemTitle(BuildContext context, CashbookTimelineItem item) {
     final l10n = context.l10n;
-    if (item.source == CashbookTimelineSource.cashbookEntry &&
-        item.cashbookEntry != null) {
-      final typeLabel = DomainLabelLocalizer.cashbookEntryType(
-        l10n,
-        item.cashbookEntry!.entryType,
-      );
+    if (item.source == CashbookTimelineSource.cashbookEntry && item.cashbookEntry != null) {
+      final typeLabel = DomainLabelLocalizer.cashbookEntryType(l10n, item.cashbookEntry!.entryType);
       if (item.title == item.cashbookEntry!.entryType.dbValue) {
         return typeLabel;
       }
@@ -798,18 +666,13 @@ final class _AllCashbookTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppChipGroup<CashbookAccountBucket?>(
-          items: const [
-            null,
-            CashbookAccountBucket.cash,
-            CashbookAccountBucket.bank,
-          ],
+          items: const [null, CashbookAccountBucket.cash, CashbookAccountBucket.bank],
           value: state.bucketFilter,
           onChanged: cubit.setBucketFilter,
           itemLabelBuilder: (b) => switch (b) {
             null => l10n.cashbookFilterAllBuckets,
             CashbookAccountBucket.cash => l10n.cashbookFilterCash,
-            CashbookAccountBucket.bank ||
-            CashbookAccountBucket.both => l10n.cashbookFilterBank,
+            CashbookAccountBucket.bank || CashbookAccountBucket.both => l10n.cashbookFilterBank,
           },
         ),
         const AppGap.xs(),
@@ -827,32 +690,21 @@ final class _AllCashbookTab extends StatelessWidget {
           itemLabelBuilder: (s) => switch (s) {
             null => l10n.cashbookFilterAllSources,
             CashbookTimelineSource.workshopExpense => l10n.cashbookSourceExpense,
-            CashbookTimelineSource.workerPayment =>
-              l10n.cashbookSourceWorkerPayment,
-            CashbookTimelineSource.partyPayment =>
-              l10n.cashbookSourcePartyReceipt,
-            CashbookTimelineSource.cashbookEntry =>
-              l10n.cashbookSourceTransfer,
+            CashbookTimelineSource.workerPayment => l10n.cashbookSourceWorkerPayment,
+            CashbookTimelineSource.partyPayment => l10n.cashbookSourcePartyReceipt,
+            CashbookTimelineSource.cashbookEntry => l10n.cashbookSourceTransfer,
           },
         ),
         const AppGap.md(),
         if (filtered.isEmpty)
-          AppEmptyState(
-            icon: AppIcons.cashbook,
-            title: l10n.cashbookEmptyTitle,
-            subtitle: l10n.cashbookEmptySubtitle,
-          )
+          AppEmptyState(icon: AppIcons.cashbook, title: l10n.cashbookEmptyTitle, subtitle: l10n.cashbookEmptySubtitle)
         else ...[
           Builder(
             builder: (context) {
-              final groups = AppDateGrouping.groupByIstDay(
-                filtered,
-                (i) => i.transactionAt,
-              );
+              final groups = AppDateGrouping.groupByIstDay(filtered, (i) => i.transactionAt);
               final flatItems = [
                 for (final group in groups)
-                  for (var i = 0; i < group.items.length; i++)
-                    (i == 0 ? group : null, group.items[i]),
+                  for (var i = 0; i < group.items.length; i++) (i == 0 ? group : null, group.items[i]),
               ];
               return AppLazySection<(AppDateGroup<CashbookTimelineItem>?, CashbookTimelineItem)>(
                 items: flatItems,
@@ -861,8 +713,7 @@ final class _AllCashbookTab extends StatelessWidget {
                   final group = entry.$1;
                   final item = entry.$2;
                   final netDelta = item.cashDeltaPaise + item.bankDeltaPaise;
-                  final isTransfer =
-                      item.accountBucket == CashbookAccountBucket.both;
+                  final isTransfer = item.accountBucket == CashbookAccountBucket.both;
                   final tone = (item.isReversed || item.isReversal)
                       ? AppStatusTone.neutral
                       : isTransfer
@@ -879,22 +730,14 @@ final class _AllCashbookTab extends StatelessWidget {
                       !item.isReversed &&
                       !item.isReversal &&
                       item.cashbookEntry != null &&
-                      item.cashbookEntry!.entryType !=
-                          CashbookEntryType.openingCash &&
-                      item.cashbookEntry!.entryType !=
-                          CashbookEntryType.openingBank &&
-                      PermissionGate.hasPermission(
-                        context,
-                        AppPermission.recordNonCashExpenseAndTransfers,
-                      );
+                      item.cashbookEntry!.entryType != CashbookEntryType.openingCash &&
+                      item.cashbookEntry!.entryType != CashbookEntryType.openingBank &&
+                      PermissionGate.hasPermission(context, AppPermission.recordNonCashExpenseAndTransfers);
                   final canReverseExp =
                       !item.isReversed &&
                       !item.isReversal &&
                       item.expenseView != null &&
-                      PermissionGate.hasPermission(
-                        context,
-                        AppPermission.recordNonCashExpenseAndTransfers,
-                      );
+                      PermissionGate.hasPermission(context, AppPermission.recordNonCashExpenseAndTransfers);
                   final subtitleText =
                       '${AppDateTimeFormatter.formatDateTime(item.transactionAt)} • ${DomainLabelLocalizer.paymentMode(l10n, item.paymentMode)}'
                       '${item.subtitle != null && item.subtitle!.isNotEmpty ? ' • ${item.subtitle}' : ''}';
@@ -902,51 +745,38 @@ final class _AllCashbookTab extends StatelessWidget {
                   final card = Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                     child: AppCard.listItem(
-                      onTap: item.expenseView != null
-                          ? () => onOpenExpenseDetail(item.expenseView!)
-                          : null,
+                      onTap: item.expenseView != null ? () => onOpenExpenseDetail(item.expenseView!) : null,
                       child: AppActionRow(
                         content: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            AppText(
-                              _itemTitle(context, item),
-                              fontWeight: FontWeight.w700,
-                            ),
+                            AppText(_itemTitle(context, item), fontWeight: FontWeight.w700),
                             AppText(
                               subtitleText,
                               variant: AppTextVariant.bodySmall,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ],
                         ),
                         actions: [
                           AppStatusBadge(
-                            label:
-                                '$amountPrefix${MoneyFormatter.formatPaise(item.grossAmountPaise)}',
+                            label: '$amountPrefix${MoneyFormatter.formatPaise(item.grossAmountPaise)}',
                             tone: tone,
                           ),
                           if (item.isReversed || item.isReversal)
-                            AppStatusBadge(
-                              label: l10n.dispatchReversedBadge,
-                              tone: AppStatusTone.neutral,
-                            ),
+                            AppStatusBadge(label: l10n.dispatchReversedBadge, tone: AppStatusTone.neutral),
                           if (canReverseEntry)
                             AppIconButton(
                               icon: AppIcons.reverse,
                               tooltip: l10n.stockReverseAction,
-                              onPressed: () =>
-                                  onConfirmReverseEntry(item.cashbookEntry!),
+                              onPressed: () => onConfirmReverseEntry(item.cashbookEntry!),
                             ),
                           if (canReverseExp)
                             AppIconButton(
                               icon: AppIcons.reverse,
                               tooltip: l10n.stockReverseAction,
-                              onPressed: () =>
-                                  onConfirmReverseExpense(item.expenseView!),
+                              onPressed: () => onConfirmReverseExpense(item.expenseView!),
                             ),
                         ],
                       ),
@@ -961,8 +791,7 @@ final class _AllCashbookTab extends StatelessWidget {
                         label: AppDateGrouping.formatDayHeading(
                           context,
                           istDate: group.istDate,
-                          sampleTimestampUtcMillis:
-                              group.sampleTimestampUtcMillis,
+                          sampleTimestampUtcMillis: group.sampleTimestampUtcMillis,
                         ),
                         trailing: AppText(
                           '${group.items.length}',
@@ -1006,8 +835,7 @@ final class _ExpensesTab extends StatelessWidget {
     final cubit = context.read<CashbookCubit>();
 
     final filtered = summary.expenses.where((v) {
-      if (state.categoryFilter != null &&
-          v.expense.category != state.categoryFilter) {
+      if (state.categoryFilter != null && v.expense.category != state.categoryFilter) {
         return false;
       }
       if (!_matchesExpenseQuery(l10n, v, state.searchQuery)) {
@@ -1024,44 +852,30 @@ final class _ExpensesTab extends StatelessWidget {
           items: const [null, ...ExpenseCategory.values],
           value: state.categoryFilter,
           onChanged: cubit.setCategoryFilter,
-          itemLabelBuilder: (cat) => cat == null
-              ? l10n.cashbookFilterAllBuckets
-              : DomainLabelLocalizer.expenseCategory(l10n, cat),
+          itemLabelBuilder: (cat) =>
+              cat == null ? l10n.cashbookFilterAllBuckets : DomainLabelLocalizer.expenseCategory(l10n, cat),
         ),
         if (summary.categoryBreakdowns.isNotEmpty) ...[
           const AppGap.md(),
-          AppHeading(
-            l10n.cashbookCategoryBreakdownHeading,
-            level: AppHeadingLevel.h3,
-          ),
+          AppHeading(l10n.cashbookCategoryBreakdownHeading, level: AppHeadingLevel.h3),
           const AppGap.xs(),
           Builder(
             builder: (context) {
-              final palette = AppChartPalette.categorical(
-                Theme.of(context).brightness,
-              );
+              final palette = AppChartPalette.categorical(Theme.of(context).brightness);
               final segments = <AppProportionSegment>[
                 for (var i = 0; i < summary.categoryBreakdowns.length; i++)
                   if (summary.categoryBreakdowns[i].totalPaise > 0)
                     AppProportionSegment(
-                      label: DomainLabelLocalizer.expenseCategory(
-                        l10n,
-                        summary.categoryBreakdowns[i].category,
-                      ),
+                      label: DomainLabelLocalizer.expenseCategory(l10n, summary.categoryBreakdowns[i].category),
                       value: summary.categoryBreakdowns[i].totalPaise,
-                      displayValue: MoneyFormatter.formatPaise(
-                        summary.categoryBreakdowns[i].totalPaise,
-                      ),
+                      displayValue: MoneyFormatter.formatPaise(summary.categoryBreakdowns[i].totalPaise),
                       color: palette[i % palette.length],
                     ),
               ];
               if (segments.isEmpty) return const SizedBox.shrink();
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: AppProportionBar(
-                  segments: segments,
-                  semanticLabel: l10n.cashbookCategoryBreakdownHeading,
-                ),
+                child: AppProportionBar(segments: segments, semanticLabel: l10n.cashbookCategoryBreakdownHeading),
               );
             },
           ),
@@ -1073,20 +887,14 @@ final class _ExpensesTab extends StatelessWidget {
                 AppStatusBadge(
                   label:
                       '${DomainLabelLocalizer.expenseCategory(l10n, b.category)}: ${MoneyFormatter.formatPaise(b.totalPaise)}',
-                  tone: b.unpaidPaise > 0
-                      ? AppStatusTone.pending
-                      : AppStatusTone.neutral,
+                  tone: b.unpaidPaise > 0 ? AppStatusTone.pending : AppStatusTone.neutral,
                 ),
             ],
           ),
         ],
         const AppGap.md(),
         if (filtered.isEmpty)
-          AppEmptyState(
-            icon: AppIcons.expense,
-            title: l10n.cashbookEmptyTitle,
-            subtitle: l10n.cashbookEmptySubtitle,
-          )
+          AppEmptyState(icon: AppIcons.expense, title: l10n.cashbookEmptyTitle, subtitle: l10n.cashbookEmptySubtitle)
         else
           AppLazySection<WorkshopExpenseView>(
             items: filtered,
@@ -1094,27 +902,19 @@ final class _ExpensesTab extends StatelessWidget {
             itemBuilder: (context, view, index) {
               final e = view.expense;
               final (statusLabel, statusTone) = _expenseStatusBadge(l10n, view);
-              final isPartial =
-                  !view.isReversed &&
-                  view.settledPaise > 0 &&
-                  view.remainingUnpaidPaise > 0;
+              final isPartial = !view.isReversed && view.settledPaise > 0 && view.remainingUnpaidPaise > 0;
               final subtitleParts = <String>[
                 DomainLabelLocalizer.expenseCategory(l10n, e.category),
                 AppDateTimeFormatter.formatDateTime(e.transactionAt),
-                if (e.payeeName != null && e.payeeName!.isNotEmpty)
-                  e.payeeName!,
-                if (e.paymentMode != null)
-                  DomainLabelLocalizer.paymentMode(l10n, e.paymentMode!),
+                if (e.payeeName != null && e.payeeName!.isNotEmpty) e.payeeName!,
+                if (e.paymentMode != null) DomainLabelLocalizer.paymentMode(l10n, e.paymentMode!),
                 if (isPartial)
                   l10n.cashbookExpenseSettledValue(
                     MoneyFormatter.formatPaise(view.settledPaise),
                     MoneyFormatter.formatPaise(e.amountPaise),
                   ),
               ];
-              final canAct = PermissionGate.hasPermission(
-                context,
-                AppPermission.recordNonCashExpenseAndTransfers,
-              );
+              final canAct = PermissionGate.hasPermission(context, AppPermission.recordNonCashExpenseAndTransfers);
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -1132,22 +932,16 @@ final class _ExpensesTab extends StatelessWidget {
                             AppText(
                               subtitleParts.join(' • '),
                               variant: AppTextVariant.bodySmall,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ],
                         ),
                         actions: [
-                          AppStatusBadge(
-                            label: MoneyFormatter.formatPaise(e.amountPaise),
-                            tone: AppStatusTone.neutral,
-                          ),
+                          AppStatusBadge(label: MoneyFormatter.formatPaise(e.amountPaise), tone: AppStatusTone.neutral),
                           AppStatusBadge(label: statusLabel, tone: statusTone),
                         ],
                       ),
-                      if (view.hasReceiptAttachment ||
-                          (!view.isReversed && canAct)) ...[
+                      if (view.hasReceiptAttachment || (!view.isReversed && canAct)) ...[
                         const AppGap.xs(),
                         Wrap(
                           spacing: AppSpacing.xs,
@@ -1160,9 +954,7 @@ final class _ExpensesTab extends StatelessWidget {
                                 variant: AppButtonVariant.text,
                                 onPressed: () => onShowReceipt(view),
                               ),
-                            if (!view.isReversed &&
-                                !view.isFullySettled &&
-                                canAct)
+                            if (!view.isReversed && !view.isFullySettled && canAct)
                               AppButton(
                                 label: l10n.cashbookMarkPaidAction,
                                 icon: AppIcons.confirm,
@@ -1206,9 +998,7 @@ final class _PendingBillsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final filtered = pendingBills
-        .where((v) => _matchesExpenseQuery(l10n, v, searchQuery))
-        .toList();
+    final filtered = pendingBills.where((v) => _matchesExpenseQuery(l10n, v, searchQuery)).toList();
 
     if (filtered.isEmpty) {
       return AppEmptyState(
@@ -1242,14 +1032,9 @@ final class _PendingBillsTab extends StatelessWidget {
                 ),
                 actions: [
                   if (view.settledPaise > 0)
-                    AppStatusBadge(
-                      label: l10n.cashbookExpensePartialBadge,
-                      tone: AppStatusTone.info,
-                    ),
+                    AppStatusBadge(label: l10n.cashbookExpensePartialBadge, tone: AppStatusTone.info),
                   AppStatusBadge(
-                    label: MoneyFormatter.formatPaise(
-                      view.remainingUnpaidPaise,
-                    ),
+                    label: MoneyFormatter.formatPaise(view.remainingUnpaidPaise),
                     tone: AppStatusTone.pending,
                   ),
                   PermissionGate(
@@ -1288,11 +1073,7 @@ final class _MarkBillPaidDialogState extends State<_MarkBillPaidDialog> {
   @override
   void initState() {
     super.initState();
-    _amountCtrl = TextEditingController(
-      text: MoneyFormatter.formatPaiseForInput(
-        widget.view.remainingUnpaidPaise,
-      ),
-    );
+    _amountCtrl = TextEditingController(text: MoneyFormatter.formatPaiseForInput(widget.view.remainingUnpaidPaise));
   }
 
   @override
@@ -1323,15 +1104,11 @@ final class _MarkBillPaidDialogState extends State<_MarkBillPaidDialog> {
             AppTextField(
               controller: _amountCtrl,
               label: l10n.cashbookSettlementAmountLabel,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [AppInputFormatters.currencyDecimal],
               validator: (v) {
                 final parsed = AppValidators.parseRupeesToPaiseExact(v);
-                if (!parsed.validation.isValid ||
-                    parsed.paise == null ||
-                    parsed.paise! <= 0) {
+                if (!parsed.validation.isValid || parsed.paise == null || parsed.paise! <= 0) {
                   return ValidationLocalizer.localize(l10n, parsed.validation);
                 }
                 if (parsed.paise! > view.remainingUnpaidPaise) {
@@ -1344,22 +1121,14 @@ final class _MarkBillPaidDialogState extends State<_MarkBillPaidDialog> {
             AppDropdown<PaymentMode>(
               label: l10n.accountingPaymentModeLabel,
               value: _selectedMode,
-              items: const [
-                PaymentMode.cash,
-                PaymentMode.upi,
-                PaymentMode.bankTransfer,
-                PaymentMode.cheque,
-              ],
+              items: const [PaymentMode.cash, PaymentMode.upi, PaymentMode.bankTransfer, PaymentMode.cheque],
               itemLabelBuilder: (m) => DomainLabelLocalizer.paymentMode(l10n, m),
               onChanged: (v) {
                 if (v != null) setState(() => _selectedMode = v);
               },
             ),
             const AppGap.sm(),
-            AppTextField(
-              controller: _refCtrl,
-              label: l10n.accountingReferenceLabel,
-            ),
+            AppTextField(controller: _refCtrl, label: l10n.accountingReferenceLabel),
           ],
         ),
       ),
@@ -1368,26 +1137,17 @@ final class _MarkBillPaidDialogState extends State<_MarkBillPaidDialog> {
       onConfirm: () {
         if (!(_formKey.currentState?.validate() ?? false)) return;
         final parsed = AppValidators.parseRupeesToPaiseExact(_amountCtrl.text);
-        if (!parsed.validation.isValid ||
-            parsed.paise == null ||
-            parsed.paise! <= 0) {
+        if (!parsed.validation.isValid || parsed.paise == null || parsed.paise! <= 0) {
           return;
         }
-        Navigator.of(context).pop((
-          amountPaise: parsed.paise!,
-          mode: _selectedMode,
-          referenceNo: _refCtrl.text,
-        ));
+        Navigator.of(context).pop((amountPaise: parsed.paise!, mode: _selectedMode, referenceNo: _refCtrl.text));
       },
     );
   }
 }
 
 final class _ReverseReasonDialog extends StatefulWidget {
-  const _ReverseReasonDialog({
-    required this.title,
-    required this.summaryText,
-  });
+  const _ReverseReasonDialog({required this.title, required this.summaryText});
 
   final String title;
   final String summaryText;
@@ -1432,9 +1192,7 @@ final class _ReverseReasonDialogState extends State<_ReverseReasonDialog> {
               controller: _reasonCtrl,
               label: l10n.stockReverseReasonLabel,
               maxLines: 2,
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? l10n.validationRequired
-                  : null,
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.validationRequired : null,
             ),
           ],
         ),

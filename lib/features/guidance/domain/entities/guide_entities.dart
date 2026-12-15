@@ -39,7 +39,7 @@ enum GuideSpeechRate {
     };
   }
 
-  /// Native mobile/desktop `flutter_tts` rate value (0.0..1.0 scale).
+  /// Native mobile/desktop TTS rate value (0.0..1.0 scale).
   double get nativeRate => switch (this) {
     GuideSpeechRate.slow => 0.38,
     GuideSpeechRate.normal => 0.50,

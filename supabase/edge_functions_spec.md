@@ -1,6 +1,6 @@
 # StitchFlow Subscription, Trial & Payment Edge Functions Specification
 
-These Supabase Edge Functions must be deployed to `stitchflow-dev` and `stitchflow-prod` before enabling live Razorpay payments and online server-authoritative trial verification. **Never store `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, or `TRIAL_EXTEND_ADMIN_SECRET` inside the Flutter client.**
+These Supabase Edge Functions must be deployed to your single StitchFlow Supabase project before enabling live Razorpay payments and online server-authoritative trial verification. **Never store `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, or `TRIAL_EXTEND_ADMIN_SECRET` inside the Flutter client.**
 
 ---
 

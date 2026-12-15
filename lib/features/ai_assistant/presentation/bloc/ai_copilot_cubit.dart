@@ -45,8 +45,7 @@ final class AiCopilotState {
 
 @injectable
 final class AiCopilotCubit extends Cubit<AiCopilotState> {
-  AiCopilotCubit(this._repo, this._voiceService, this._idGen)
-    : super(const AiCopilotState());
+  AiCopilotCubit(this._repo, this._voiceService, this._idGen) : super(const AiCopilotState());
 
   final AiAssistantRepository _repo;
   final GuideVoiceService _voiceService;
@@ -56,20 +55,10 @@ final class AiCopilotCubit extends Cubit<AiCopilotState> {
     final hasKey = await _repo.hasApiKey();
     final autoSpeak = _repo.isAutoSpeakEnabled();
     if (isClosed) return;
-    emit(
-      state.copyWith(
-        hasApiKey: hasKey,
-        autoSpeak: autoSpeak,
-        missingKey: !hasKey,
-      ),
-    );
+    emit(state.copyWith(hasApiKey: hasKey, autoSpeak: autoSpeak, missingKey: !hasKey));
   }
 
-  Future<void> ask({
-    required String question,
-    required BusinessRole role,
-    required String localeCode,
-  }) async {
+  Future<void> ask({required String question, required BusinessRole role, required String localeCode}) async {
     final trimmed = question.trim();
     if (trimmed.isEmpty || state.isBusy) return;
 
@@ -79,18 +68,9 @@ final class AiCopilotCubit extends Cubit<AiCopilotState> {
       text: trimmed,
       timestampUtcMillis: IstDateTimeHelper.nowUtcMillis(),
     );
-    emit(
-      state.copyWith(
-        messages: [...state.messages, userMsg],
-        isBusy: true,
-      ),
-    );
+    emit(state.copyWith(messages: [...state.messages, userMsg], isBusy: true));
 
-    final response = await _repo.askQuestion(
-      question: trimmed,
-      role: role,
-      localeCode: localeCode,
-    );
+    final response = await _repo.askQuestion(question: trimmed, role: role, localeCode: localeCode);
     if (isClosed) return;
 
     final aiMsg = AiChatMessage(

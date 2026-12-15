@@ -1,16 +1,18 @@
 import 'dart:developer' as developer;
 
 import 'package:business_manager/core/config/app_config.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
-/// Centralized logger that is strictly silenced in production builds.
+/// Centralized logger that is active in Flutter debug builds and silenced in release builds.
 @lazySingleton
 final class AppLogger {
   AppLogger(this._config);
 
   final AppConfig _config;
 
-  bool get isEnabled => _config.enableDebugLogs && _config.isDev;
+  bool get isEnabled =>
+      !kReleaseMode && (kDebugMode || _config.enableDebugLogs || _config.isDev);
 
   void debug(String message, {String name = 'BusinessManager'}) {
     if (!isEnabled) return;

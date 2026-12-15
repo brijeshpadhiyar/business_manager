@@ -168,9 +168,9 @@ void main() {
     }
 
     final gradleText = gradle.readAsStringSync();
-    expect(gradleText, contains('StitchFlow Dev'));
     expect(gradleText, contains('"StitchFlow"'));
     expect(gradleText, contains('com.brijesh.stitchflow'));
+    expect(gradleText, isNot(contains('productFlavors')));
   });
 
   test('Help & Guidance catalog contains all 23 bilingual workshop topics', () {

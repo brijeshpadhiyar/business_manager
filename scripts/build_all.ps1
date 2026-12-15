@@ -4,21 +4,17 @@
 
 .DESCRIPTION
     Builds all platforms supported natively on Windows (`apk`, `windows`, `web`, and
-    optionally `aab`) for the chosen flavour (`dev` or `prod`).
+    optionally `aab`) using `lib/main.dart` and `config/prod.local.json`.
     macOS/iOS (`build_ios.sh`, `build_macos.sh`) and Linux (`build_linux.sh`) must be
     run on their native OS hosts.
 
 .USAGE
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1 dev
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1 prod
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1 dev -Targets apk,windows,web
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1 prod -Targets apk,aab,windows,web -SkipChecks
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1 -Mode debug -Targets apk,windows,web
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_all.ps1 -Targets apk,aab,windows,web -SkipChecks
 #>
 
 param(
-    [Parameter(Position = 0)]
-    [string]$Flavor,
-
     [Parameter()]
     [ValidateSet("release", "debug")]
     [string]$Mode = "release",
@@ -27,31 +23,22 @@ param(
     [string[]]$Targets = @(),
 
     [Parameter()]
-    [switch]$SkipChecks
+    [switch]$SkipChecks,
+
+    [Parameter()]
+    [switch]$AllowDebugSigning
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-if ([string]::IsNullOrWhiteSpace($Flavor)) {
-    Write-Host "Usage: .\scripts\build_all.ps1 <dev|prod> [-Mode release|debug] [-Targets apk,aab,windows,web] [-SkipChecks]" -ForegroundColor Cyan
-    exit 1
-}
-
-$FlavorNorm = $Flavor.Trim().ToLowerInvariant()
-if ($FlavorNorm -notin @("dev", "prod")) {
-    Write-Host "[ERROR] Invalid flavor '$Flavor'. Use 'dev' or 'prod'." -ForegroundColor Red
-    exit 1
-}
-
 if ($Targets.Count -eq 0) {
-    $Targets = if ($FlavorNorm -eq "prod" -and $Mode -eq "release") {
+    $Targets = if ($Mode -eq "release") {
         @("apk", "aab", "windows", "web")
     } else {
         @("apk", "windows", "web")
     }
 } else {
-    # Handle comma-separated string passed from batch/CLI
     $Targets = $Targets | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ }
 }
 
@@ -71,25 +58,27 @@ try {
     foreach ($target in $Targets) {
         switch ($target) {
             "apk" {
-                & "$PSScriptRoot\build_apk.ps1" -Flavor $FlavorNorm -Mode $Mode
+                $apkArgs = @{ Mode = $Mode }
+                if ($AllowDebugSigning) { $apkArgs["AllowDebugSigning"] = $true }
+                & "$PSScriptRoot\build_apk.ps1" @apkArgs
                 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                $results += "Android APK ($FlavorNorm/$Mode)"
+                $results += "Android APK ($Mode)"
             }
             "aab" {
-                & "$PSScriptRoot\build_aab.ps1" -Flavor $FlavorNorm -Mode $Mode
+                & "$PSScriptRoot\build_aab.ps1" -Mode $Mode
                 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                $results += "Android AAB ($FlavorNorm/$Mode)"
+                $results += "Android AAB ($Mode)"
             }
             "windows" {
-                & "$PSScriptRoot\build_windows.ps1" -Flavor $FlavorNorm -Mode $Mode
+                & "$PSScriptRoot\build_windows.ps1" -Mode $Mode
                 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                $results += "Windows EXE ($FlavorNorm/$Mode)"
+                $results += "Windows EXE ($Mode)"
             }
             "web" {
                 $webMode = if ($Mode -eq "debug") { "profile" } else { "release" }
-                & "$PSScriptRoot\build_web.ps1" -Flavor $FlavorNorm -Mode $webMode
+                & "$PSScriptRoot\build_web.ps1" -Mode $webMode
                 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                $results += "Web ($FlavorNorm/$webMode)"
+                $results += "Web ($webMode)"
             }
             "ios" {
                 Write-Host "[SKIP] iOS builds require a macOS host with Xcode. Run scripts/build_ios.sh on macOS." -ForegroundColor Yellow
@@ -109,12 +98,12 @@ try {
 
     Write-Host ""
     Write-Host "==================================================" -ForegroundColor Green
-    Write-Host " ALL SELECTED BUILDS SUCCEEDED ($FlavorNorm)" -ForegroundColor Green
+    Write-Host " ALL SELECTED BUILDS SUCCEEDED" -ForegroundColor Green
     Write-Host "==================================================" -ForegroundColor Green
     foreach ($item in $results) {
         Write-Host "  [OK] $item" -ForegroundColor Green
     }
-    Write-Host " Outputs saved under: $ProjectRoot\build\releases\$FlavorNorm\" -ForegroundColor Cyan
+    Write-Host " Outputs saved under: $ProjectRoot\build\releases\prod\" -ForegroundColor Cyan
     Write-Host "==================================================" -ForegroundColor Green
     Write-Host ""
     exit 0

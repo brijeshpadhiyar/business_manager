@@ -3,54 +3,26 @@
     Automated Android App Bundle (.aab) build & release packaging for StitchFlow.
 
 .DESCRIPTION
-    Builds StitchFlow Android App Bundle for Google Play (`prod` or `dev`),
-    and copies the timestamped `.aab` to `build/releases/<flavor>/`.
+    Builds the single-flavor StitchFlow Android App Bundle (`com.brijesh.stitchflow`)
+    using `lib/main.dart` and `config/prod.local.json`, then copies the timestamped
+    `.aab` into `build/releases/prod/`.
 
 .USAGE
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_aab.ps1 prod
-    powershell -ExecutionPolicy Bypass -File .\scripts\build_aab.ps1 dev
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_aab.ps1
+    powershell -ExecutionPolicy Bypass -File .\scripts\build_aab.ps1 release
 #>
 
 param(
     [Parameter(Position = 0)]
-    [string]$Flavor,
-
-    [Parameter(Position = 1)]
     [string]$Mode = "release"
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-function Show-Usage {
-    Write-Host ""
-    Write-Host "StitchFlow Android App Bundle (.aab) Build Automation" -ForegroundColor Cyan
-    Write-Host "=====================================================" -ForegroundColor Cyan
-    Write-Host "Usage:"
-    Write-Host "  .\scripts\build_aab.ps1 <flavor> [mode]"
-    Write-Host ""
-    Write-Host "Flavors (required): dev, prod"
-    Write-Host "Modes (optional, default: release): release, debug"
-    Write-Host ""
-}
-
-if ([string]::IsNullOrWhiteSpace($Flavor)) {
-    Write-Host "[ERROR] Missing required <flavor> argument ('dev' or 'prod')." -ForegroundColor Red
-    Show-Usage
-    exit 1
-}
-
-$FlavorNorm = $Flavor.Trim().ToLowerInvariant()
-if ($FlavorNorm -notin @("dev", "prod")) {
-    Write-Host "[ERROR] Invalid flavor '$Flavor'. Supported flavors: 'dev', 'prod'." -ForegroundColor Red
-    Show-Usage
-    exit 1
-}
-
 $ModeNorm = $Mode.Trim().ToLowerInvariant()
 if ($ModeNorm -notin @("release", "debug")) {
     Write-Host "[ERROR] Invalid build mode '$Mode'. Supported modes: 'release', 'debug'." -ForegroundColor Red
-    Show-Usage
     exit 1
 }
 
@@ -63,28 +35,27 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $ProjectRoot
 
 try {
-    $TargetFile = "lib/main_$FlavorNorm.dart"
-    $ConfigFile = "config/$FlavorNorm.local.json"
-    $FlavorLabel = if ($FlavorNorm -eq "dev") { "Dev" } else { "Prod" }
+    $TargetFile = "lib/main.dart"
+    $ConfigFile = "config/prod.local.json"
 
     if (-not (Test-Path $TargetFile)) {
         Write-Host "[ERROR] Missing entrypoint file: $TargetFile" -ForegroundColor Red
         exit 1
     }
     if (-not (Test-Path $ConfigFile)) {
-        Write-Host "[ERROR] Missing flavor config file: $ConfigFile" -ForegroundColor Red
+        Write-Host "[ERROR] Missing config file: $ConfigFile" -ForegroundColor Red
+        Write-Host "Copy config/prod.example.json to config/prod.local.json and fill in your credentials." -ForegroundColor Yellow
         exit 1
     }
 
     $KeyPropsFile = Join-Path $ProjectRoot "android\key.properties"
-    if ($FlavorNorm -eq "prod" -and $ModeNorm -eq "release" -and -not (Test-Path $KeyPropsFile)) {
-        Write-Host "[ERROR] Missing android/key.properties for production release signing." -ForegroundColor Red
+    if ($ModeNorm -eq "release" -and -not (Test-Path $KeyPropsFile)) {
+        Write-Host "[ERROR] Missing android/key.properties for Play Store release signing." -ForegroundColor Red
         Write-Host "Copy android/key.properties.example to android/key.properties and configure your upload keystore." -ForegroundColor Yellow
         exit 1
     }
 
-    $ModePascal = if ($ModeNorm -eq "release") { "Release" } else { "Debug" }
-    $ExpectedAab = Join-Path $ProjectRoot "build\app\outputs\bundle\${FlavorNorm}${ModePascal}\app-$FlavorNorm-$ModeNorm.aab"
+    $ExpectedAab = Join-Path $ProjectRoot "build\app\outputs\bundle\${ModeNorm}\app-$ModeNorm.aab"
     if (Test-Path $ExpectedAab) {
         Remove-Item -Force $ExpectedAab
     }
@@ -93,7 +64,6 @@ try {
     $buildArgs = @(
         "build", "appbundle",
         "--$ModeNorm",
-        "--flavor", $FlavorNorm,
         "-t", $TargetFile,
         "--dart-define-from-file=$ConfigFile"
     )
@@ -112,7 +82,7 @@ try {
         exit 1
     }
 
-    $OutputDir = Join-Path $ProjectRoot "build\releases\$FlavorNorm"
+    $OutputDir = Join-Path $ProjectRoot "build\releases\prod"
     if (-not (Test-Path $OutputDir)) {
         New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
     }
@@ -121,7 +91,7 @@ try {
     $istNow = [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $istZone)
     $timestamp = $istNow.ToString("yyyyMMdd_HHmmss")
     $modeSuffix = if ($ModeNorm -eq "debug") { "_debug" } else { "" }
-    $destPath = Join-Path $OutputDir "StitchFlow_${FlavorLabel}_${timestamp}${modeSuffix}.aab"
+    $destPath = Join-Path $OutputDir "StitchFlow_${timestamp}${modeSuffix}.aab"
 
     Copy-Item -Path $ExpectedAab -Destination $destPath -Force
     $destItem = Get-Item $destPath
@@ -132,7 +102,6 @@ try {
     Write-Host "==================================================" -ForegroundColor Green
     Write-Host " ANDROID AAB BUILD SUCCEEDED" -ForegroundColor Green
     Write-Host "==================================================" -ForegroundColor Green
-    Write-Host " Flavor      : $FlavorNorm"
     Write-Host " Mode        : $ModeNorm"
     Write-Host " Duration    : ${durationSec}s"
     Write-Host " Size        : ${sizeMb} MB"

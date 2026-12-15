@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
 import org.gradle.api.GradleException
 
@@ -44,24 +45,11 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        resValue("string", "app_name", "StitchFlow")
     }
 
     buildFeatures {
         resValues = true
-    }
-
-    flavorDimensions += "environment"
-    productFlavors {
-        create("dev") {
-            dimension = "environment"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-            resValue("string", "app_name", "StitchFlow Dev")
-        }
-        create("prod") {
-            dimension = "environment"
-            resValue("string", "app_name", "StitchFlow")
-        }
     }
 
     signingConfigs {
@@ -83,26 +71,39 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             } else {
-                // Fail safely on production or generic release tasks instead of silently
-                // shipping a debug-signed production artifact. Allow dev release builds
-                // (com.brijesh.stitchflow.dev) to fall back to debug signing for local QA
-                // with an explicit console warning.
+                // Fail safely on release tasks instead of silently shipping a debug-signed
+                // release artifact. Allow local QA APK builds only when -PallowDebugSigning=true
+                // or --dart-define=ALLOW_DEBUG_SIGNING=true is explicitly passed (never for AAB).
+                val dartDefines = mutableMapOf<String, String>()
+                if (project.hasProperty("dart-defines")) {
+                    project.property("dart-defines").toString().split(",").forEach { entry ->
+                        val decoded = String(
+                            Base64.getDecoder().decode(entry),
+                            Charsets.UTF_8
+                        )
+                        val parts = decoded.split("=", limit = 2)
+                        if (parts.size == 2) dartDefines[parts[0]] = parts[1]
+                    }
+                }
+                val allowDebugSigning =
+                    (project.findProperty("allowDebugSigning")?.toString()?.toBoolean() == true) ||
+                    (dartDefines["ALLOW_DEBUG_SIGNING"]?.toBoolean() == true)
                 val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
                 val releaseTasks = taskNames.filter { it.contains("release") }
-                val hasProdOrGenericReleaseTask = releaseTasks.any { !it.contains("devrelease") }
-                if (hasProdOrGenericReleaseTask) {
-                    throw GradleException(
-                        "Missing or incomplete Android release signing config for production release. " +
-                            "Create android/key.properties (see android/key.properties.example) " +
-                            "pointing to your local upload keystore before building a prod release artifact."
-                    )
-                }
-                if (releaseTasks.isNotEmpty()) {
+                val isBundleTask = taskNames.any { it.contains("bundle") }
+                if (releaseTasks.isNotEmpty() && allowDebugSigning && !isBundleTask) {
                     logger.warn(
-                        "WARNING: android/key.properties not found. Signing dev release APK " +
-                            "(com.brijesh.stitchflow.dev) with debug keystore for local QA only."
+                        "WARNING: android/key.properties not found. Signing release APK " +
+                            "(com.brijesh.stitchflow) with debug keystore for local QA only."
                     )
                     signingConfig = signingConfigs.getByName("debug")
+                } else if (releaseTasks.isNotEmpty()) {
+                    throw GradleException(
+                        "Missing or incomplete Android release signing config. " +
+                            "Create android/key.properties (see android/key.properties.example) " +
+                            "pointing to your local upload keystore before building a release artifact, " +
+                            "or pass -PallowDebugSigning=true for local QA APK builds."
+                    )
                 }
             }
         }

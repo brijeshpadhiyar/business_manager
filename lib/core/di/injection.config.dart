@@ -76,8 +76,8 @@ import 'package:business_manager/features/dashboard/presentation/bloc/dashboard_
     as _i736;
 import 'package:business_manager/features/guidance/data/repositories/shared_prefs_guide_repository.dart'
     as _i97;
-import 'package:business_manager/features/guidance/data/services/flutter_tts_guide_voice_service.dart'
-    as _i69;
+import 'package:business_manager/features/guidance/data/services/noop_guide_voice_service.dart'
+    as _i805;
 import 'package:business_manager/features/guidance/domain/repositories/guide_preferences_repository.dart'
     as _i339;
 import 'package:business_manager/features/guidance/domain/services/guide_voice_service.dart'
@@ -252,9 +252,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.appDatabase(gh<_i516.AppConfig>()),
       dispose: _i453.disposeAppDatabase,
     );
-    gh.lazySingleton<_i398.GuideVoiceService>(
-      () => _i69.FlutterTtsGuideVoiceService(),
-    );
     gh.lazySingleton<_i790.AppLogger>(
       () => _i790.AppLogger(gh<_i516.AppConfig>()),
     );
@@ -295,6 +292,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i177.AppDatabase>(),
         gh<_i790.AppLogger>(),
       ),
+    );
+    gh.lazySingleton<_i398.GuideVoiceService>(
+      () => const _i805.NoopGuideVoiceService(),
     );
     gh.lazySingleton<_i588.LocaleCubit>(
       () => _i588.LocaleCubit(gh<_i460.SharedPreferences>()),

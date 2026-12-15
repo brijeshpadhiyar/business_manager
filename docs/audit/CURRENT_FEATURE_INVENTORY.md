@@ -14,7 +14,7 @@
 | **Backup, Restore & Data Health** | `NativeBackupRestoreService`, `BackupRestorePage`, `DataHealthPage` | **Working correctly** | Atomic rollback, SHA-256 manifest; must remain unlocked even when trial expires. |
 | **Authentication & Team RBAC** | `AuthCubit`, `LoginPage`, `RbacPolicy`, `TeamManagementPage`, Supabase migrations | **Needs improvement** | Currently ungated (anyone can access cloud/team without paid subscription). |
 | **Cloud Sync Engine** | `SyncEngine`, `SyncCubit`, `SyncCenterPage`, `SyncConflictInspectorPage`, `sync_outbox` | **Needs improvement** | Technical sync engine is solid, but must be gated behind Business plan + explicit user upload consent. |
-| **Interactive Guide, Voice & AI Copilot** | `GuideCubit`, `GuideSpotlightOverlay`, `FlutterTtsGuideVoiceService`, `AiCopilotCubit` | **Working correctly** | Needs minor branding token alignment; AI Assistant aligns with Pro/Business plan policy. |
+| **Interactive Guide, Voice & AI Copilot** | `GuideCubit`, `GuideSpotlightOverlay`, `NoopGuideVoiceService`, `AiCopilotCubit` | **Working correctly** | Needs minor branding token alignment; AI Assistant aligns with Pro/Business plan policy. |
 | **App Security (PIN & Biometrics)** | `AppLockCubit`, `SecureStorageSecurityRepository`, `PinSetupPage`, `AppLockScreen` | **Working correctly** | Keystore-backed PIN/biometrics; preserve completely. |
 | **Localization (EN + GU)** | `AppLocalizations` (`app_en.arb`, `app_gu.arb`), `NotoSansGujarati`, guard test | **Working correctly** | All new trial/subscription/extension strings must be added in both EN & GU. |
 | **Central Entitlement & Access Layer** | None | **Not implemented** | **Critical gap** — needed for Trial / Active Sub / Expired Read-Only control. |

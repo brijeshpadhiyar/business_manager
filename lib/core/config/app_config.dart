@@ -128,18 +128,16 @@ final class AppConfig {
     );
   }
 
-  /// Reads `APP_FLAVOR` from `--dart-define-from-file`. There is no silent
-  /// default: a build without a flavor fails fast instead of quietly running
-  /// against the dev database.
+  /// Reads `APP_FLAVOR` from `--dart-define-from-file` or `--dart-define`.
+  /// Defaults to `prod` for the single-flavor build, while preserving explicit
+  /// flavor dispatch so additional flavors (e.g. `dev`) can be added easily later.
   factory AppConfig.fromEnvironment() {
-    const flavorName = String.fromEnvironment('APP_FLAVOR');
+    const flavorName = String.fromEnvironment('APP_FLAVOR', defaultValue: 'prod');
     return switch (flavorName) {
-      'prod' => AppConfig.prod(),
+      '' || 'prod' => AppConfig.prod(),
       'dev' => AppConfig.dev(),
       _ => throw StateError(
-        'APP_FLAVOR is not set. Run with '
-        '--dart-define-from-file=config/<dev|prod>.local.json, '
-        'or use lib/main_dev.dart / lib/main_prod.dart.',
+        'Unknown APP_FLAVOR="$flavorName". Supported values: prod, dev.',
       ),
     };
   }

@@ -1,101 +1,61 @@
 {
   "version": "0.2.0",
   "configurations": [
-    
     {
-      "name": "Business Manager — Android (Dev)",
+      "name": "Business Manager — Android",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "args": [
-        "--flavor",
-        "dev",
-        "--dart-define-from-file=config/dev.local.json"
-      ]
-    },
-    {
-      "name": "Business Manager — Android (Prod)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/main_prod.dart",
-      "flutterMode": "debug",
-      "args": [
-        "--flavor",
-        "prod",
         "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Android (Dev Profile)",
+      "name": "Business Manager — Android (Profile)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "profile",
       "args": [
-        "--flavor",
-        "dev",
-        "--dart-define-from-file=config/dev.local.json"
-      ]
-    },
-    {
-      "name": "Business Manager — Android (Dev Release)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/main_dev.dart",
-      "flutterMode": "release",
-      "args": [
-        "--flavor",
-        "dev",
-        "--dart-define-from-file=config/dev.local.json"
-      ]
-    },
-    {
-      "name": "Business Manager — iOS (Dev)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/main_dev.dart",
-      "flutterMode": "debug",
-      "args": [
-        "--dart-define-from-file=config/dev.local.json"
-      ]
-    },
-    {
-      "name": "Business Manager — iOS (Prod)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/main_prod.dart",
-      "flutterMode": "debug",
-      "args": [
         "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — iOS (Prod Release)",
+      "name": "Business Manager — Android (Release)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_prod.dart",
+      "program": "lib/main.dart",
       "flutterMode": "release",
       "args": [
         "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Web Chrome (Dev)",
+      "name": "Business Manager — iOS",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
-      "deviceId": "chrome",
       "args": [
-        "--dart-define-from-file=config/dev.local.json"
+        "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Web Chrome (Prod)",
+      "name": "Business Manager — iOS (Release)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_prod.dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": [
+        "--dart-define-from-file=config/prod.local.json"
+      ]
+    },
+    {
+      "name": "Business Manager — Web Chrome",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "deviceId": "chrome",
       "args": [
@@ -103,44 +63,33 @@
       ]
     },
     {
-      "name": "Business Manager — Web Edge (Dev)",
+      "name": "Business Manager — Web Edge",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "deviceId": "edge",
       "args": [
-        "--dart-define-from-file=config/dev.local.json"
+        "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Web Server (Dev)",
+      "name": "Business Manager — Web Server",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "deviceId": "web-server",
       "args": [
         "--web-port=8080",
-        "--dart-define-from-file=config/dev.local.json"
+        "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Windows Desktop (Dev)",
+      "name": "Business Manager — Windows Desktop",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
-      "flutterMode": "debug",
-      "deviceId": "windows",
-      "args": [
-        "--dart-define-from-file=config/dev.local.json"
-      ]
-    },
-    {
-      "name": "Business Manager — Windows Desktop (Prod)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/main_prod.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "deviceId": "windows",
       "args": [
@@ -148,42 +97,32 @@
       ]
     },
     {
-      "name": "Business Manager — macOS Desktop (Dev)",
+      "name": "Business Manager — macOS Desktop",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "deviceId": "macos",
       "args": [
-        "--dart-define-from-file=config/dev.local.json"
+        "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Linux Desktop (Dev)",
+      "name": "Business Manager — Linux Desktop",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "deviceId": "linux",
       "args": [
-        "--dart-define-from-file=config/dev.local.json"
+        "--dart-define-from-file=config/prod.local.json"
       ]
     },
     {
-      "name": "Business Manager — Selected Device (Dev)",
+      "name": "Business Manager — Selected Device",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
-      "flutterMode": "debug",
-      "args": [
-        "--dart-define-from-file=config/dev.local.json"
-      ]
-    },
-    {
-      "name": "Business Manager — Selected Device (Prod)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/main_prod.dart",
+      "program": "lib/main.dart",
       "flutterMode": "debug",
       "args": [
         "--dart-define-from-file=config/prod.local.json"
@@ -192,24 +131,24 @@
   ],
   "compounds": [
     {
-      "name": "All: Web Chrome + Android (Dev)",
+      "name": "All: Web Chrome + Android",
       "configurations": [
-        "Business Manager — Web Chrome (Dev)",
-        "Business Manager — Android (Dev)"
+        "Business Manager — Web Chrome",
+        "Business Manager — Android"
       ]
     },
     {
-      "name": "All: Web Chrome + iOS (Dev)",
+      "name": "All: Web Chrome + iOS",
       "configurations": [
-        "Business Manager — Web Chrome (Dev)",
-        "Business Manager — iOS (Dev)"
+        "Business Manager — Web Chrome",
+        "Business Manager — iOS"
       ]
     },
     {
-      "name": "All: Web Chrome + Windows Desktop (Dev)",
+      "name": "All: Web Chrome + Windows Desktop",
       "configurations": [
-        "Business Manager — Web Chrome (Dev)",
-        "Business Manager — Windows Desktop (Dev)"
+        "Business Manager — Web Chrome",
+        "Business Manager — Windows Desktop"
       ]
     }
   ]

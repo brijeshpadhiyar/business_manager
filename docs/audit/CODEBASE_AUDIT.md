@@ -28,7 +28,7 @@ The project uses **Feature-First Clean Architecture** enforced automatically by 
 - **State & Navigation:** `flutter_bloc: ^9.1.1`, `go_router: ^18.1.4`, `freezed_annotation: ^3.1.0`, `json_annotation: ^4.12.0`.
 - **DI:** `get_it: ^9.3.0`, `injectable: ^3.0.0`.
 - **Database & Storage:** `drift: ^2.35.3`, `drift_flutter: ^0.3.1`, `sqlite3: ^3.9.1`, `shared_preferences: ^2.5.3`, `flutter_secure_storage: ^11.2.0`, `path_provider: ^2.1.6`.
-- **Cloud & Platform:** `supabase_flutter: ^2.18.3`, `google_sign_in: ^7.2.0`, `connectivity_plus: ^7.3.2`, `device_info_plus: ^13.3.0`, `http: ^1.6.0`, `local_auth: ^3.0.2`, `flutter_local_notifications: ^23.0.4`, `flutter_tts: ^4.2.5` (local override in `packages/flutter_tts`).
+- **Cloud & Platform:** `supabase_flutter: ^2.18.3`, `google_sign_in: ^7.2.0`, `connectivity_plus: ^7.3.2`, `device_info_plus: ^13.3.0`, `http: ^1.6.0`, `local_auth: ^3.0.2`, `flutter_local_notifications: ^23.0.4`.
 - **Backup & Export:** `archive: ^4.6.0`, `file_picker: ^13.4.1`, `image_picker: ^1.2.4`, `share_plus: ^13.3.1`, `excel_plus: ^2.29.3`, `crypto: ^3.0.6`, `uuid: ^4.6.0`.
 
 **Observation:** No unnecessary packages need to be added for Trial, Entitlements, or Payment Abstraction (`crypto`, `flutter_secure_storage`, `device_info_plus`, `connectivity_plus`, `http`, `supabase_flutter`, `drift` are already present).
